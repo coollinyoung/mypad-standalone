@@ -15,7 +15,7 @@ if (existsSync(target))
 const setup = path.join(
   root,
   "release",
-  "MyPad-Standalone-Setup-1.0.3-x64.exe",
+  "MyPad-Standalone-Setup-1.0.4-x64.exe",
 );
 await execute(setup, ["/S", "/D=" + target], {
   windowsHide: true,

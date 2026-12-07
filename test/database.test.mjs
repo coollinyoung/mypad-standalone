@@ -151,6 +151,43 @@ test("joined courses survive database reopen and code changes; exclude other use
   const root=store.board("");root.meta.status="deleted";store.saveBoard(root);
   assert.deepEqual(list(student).boards.map(b => b.id), [course.boardId]);
 });
+test("shared dashboard filters membership per board, hides private data and protects student management", (t) => {
+  const { call, store } = fixture(t),
+    co = call("createBlankBoard", [{ operationId: operation(), title: "協同課程" }]),
+    hidden = call("createBlankBoard", [{ operationId: operation(), title: "未加入課程" }]);
+  call("setCoTeacher", [{ operationId: operation(), action: "add", email: student.email, baseRevision: 1 }], teacher, co.boardId);
+  const owned = call("createBlankBoard", [{ operationId: operation(), title: "協同建立課程" }], student, co.boardId);
+  post(call, teacher); post(call, student); post(call, other);
+  const result = call("listMyBoards", [], student);
+  assert.equal(result.boards.length, 3);
+  assert.equal(result.canCreate, true);
+  assert.equal(result.boards.find(b => b.id === "").role, "student");
+  assert.equal(result.boards.find(b => b.id === "").postCount, 2);
+  assert.equal(result.boards.find(b => b.id === owned.boardId).canManage, true);
+  assert.equal(result.boards.find(b => b.id === co.boardId).canManage, true);
+  assert.equal(result.boards.some(b => b.id === hidden.boardId), false);
+  for (const b of result.boards) {
+    assert.equal(b.joinCode, undefined); assert.equal(b.members, undefined);
+    assert.equal(b.posts, undefined);
+  }
+  const outsider = { sub: "outsider", email: "outsider@example.test" };
+  assert.deepEqual(call("listMyBoards", [], outsider).boards, []);
+  const bg = call("uploadBoardBackground", [{ id: operation(), name: "封面.png", mime: "image/png", base64: png.toString("base64") }]);
+  call("setBoardAppearance", [{ operationId: operation(), baseRevision: 1, title: "封面課程", description: "", backgroundId: bg.id, backgroundTheme: { type: "upload" } }]);
+  assert.equal(call("getBoardCardBackground", ["", bg.id], student).base64, png.toString("base64"));
+  assert.throws(() => call("getBoardCardBackground", ["", bg.id], outsider), e => e.code === "JOIN_REQUIRED");
+  assert.equal(call("listMyBoards", [], other).canCreate, false);
+  assert.throws(() => call("deleteBoard", [{ boardId: "", operationId: operation() }], student), e => e.code === "FORBIDDEN");
+  const root = store.board(""); root.meta.status = "deleted"; store.saveBoard(root);
+  assert.equal(call("listMyBoards", [], student).boards.length, 2);
+  assert.equal(call("listMyBoards", [], student).deletedBoards.length, 0);
+  assert.equal(call("listMyBoards").deletedBoards.length, 1);
+  const revoked = store.board(co.boardId); revoked.data.coTeachers = []; store.saveBoard(revoked);
+  assert.equal(call("listMyBoards", [], student).boards.some(b => b.id === co.boardId), false);
+  const removed = store.board(owned.boardId); removed.meta.status = "preparing"; store.saveBoard(removed);
+  assert.deepEqual(call("listMyBoards", [], student).boards, []);
+  assert.throws(() => call("listMyBoards", [], null), e => e.code === "LOGIN_REQUIRED");
+});
 test("100 MiB resumable attachment survives lost acknowledgment and reopen, exact SHA256", (t) => {
   const { call, store, directory } = fixture(t),
     bytes = Buffer.alloc(100 * 1024 * 1024, 0x51),

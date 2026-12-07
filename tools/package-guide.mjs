@@ -18,9 +18,9 @@ collect("docs");
 files["MyPad-Standalone-Guide/README.md"] = new Uint8Array(
   readFileSync("README.md"),
 );
-const zip = "release/MyPad-Standalone-Guide-1.0.3.zip";
+const zip = "release/MyPad-Standalone-Guide-1.0.4.zip";
 writeFileSync(zip, zipSync(files, { level: 9 }));
-const assets = ["release/MyPad-Standalone-Setup-1.0.3-x64.exe", zip];
+const assets = ["release/MyPad-Standalone-Setup-1.0.4-x64.exe", zip];
 writeFileSync(
   "release/SHA256SUMS.txt",
   assets

@@ -101,6 +101,21 @@ export class BoardService {
   roster(row, identity) {
     return C.teacherRoster(row.data, identity, this.store.profiles());
   }
+  /** 首頁只傳摘要。學生的貼文數也遵循可見性，不能洩漏別人的待審內容。 */
+  card(row, identity, origin) {
+    const b = row.data, canManage = C.isTeacher(b, identity);
+    return {
+      id: row.id, title: b.title, description: b.description || "",
+      isOwner: C.isOwner(b, identity), canManage,
+      role: canManage ? "teacher" : "student",
+      createdAt: b.createdAt, sectionCount: b.sections.length,
+      postCount: b.posts.filter(p => !p.deletedAt &&
+        (canManage || p.status === "published" || p.authorSub === identity.sub)).length,
+      appearance: C.publicAppearance(b), url: this.url(origin, row.id),
+      revision: row.meta.revision || 1, deleted: row.meta.status === "deleted",
+      storageReady: true, folderUrl: null,
+    };
+  }
   /** API 白名單由明確分派構成，不允許用請求字串任意執行共用模組函式。 */
   call(id, name, args, identity, origin) {
     return this.store.transaction(() =>
@@ -125,6 +140,29 @@ export class BoardService {
   }
   dispatch(id, name, args, identity, origin) {
     if (!identity) fail("LOGIN_REQUIRED", "請先使用 Google 登入。");
+    // 師生共用首頁：每個看板分別驗證角色，不因某處是教師而公開其他課程。
+    // 查詢不依附預設看板，因此預設看板刪除後仍能列出其他參加的看板。
+    if (name === "listMyBoards") {
+      const entries = this.store.boards().filter(r =>
+        r.meta.status !== "preparing" && (C.isTeacher(r.data, identity) ||
+          (r.meta.status === "ready" && C.memberOf(r.data, identity)?.status === "active")));
+      const items = entries.map(r => this.card(r, identity, origin));
+      return {
+        identity, homeUrl: this.url(origin, "", "home"),
+        canCreate: items.some(b => b.canManage),
+        sourceBoardId: items.find(b => b.canManage)?.id ?? "",
+        boards: items.filter(b => !b.deleted),
+        deletedBoards: items.filter(b => b.deleted && b.canManage),
+      };
+    }
+    // 卡片背景依目標看板的成員資格讀取，不公開本機實體路徑。
+    if (name === "getBoardCardBackground") {
+      const target = this.entry(args[0]);
+      C.requireMember(target.data, identity);
+      const asset = C.backgroundAsset(target.data);
+      if (!asset || asset.id !== args[1]) fail("NOT_FOUND", "背景已變更");
+      return this.background(asset);
+    }
     // 課程資格存於 SQLite，以 Google sub 識別身分；不依賴分頁記憶或保存班級代碼。
     // 只回傳此帳號仍可進入的課程摘要，刪除／準備中看板與已移除學生一律排除。
     if (name === "listJoinedBoards") {
@@ -176,21 +214,7 @@ export class BoardService {
           (r) => r.meta.status !== "preparing" && C.isTeacher(r.data, identity),
         );
       if (!entries.length) fail("FORBIDDEN", "只有教師可以查看我的看板。");
-      const items = entries.map((r) => ({
-        id: r.id,
-        title: r.data.title,
-        description: r.data.description || "",
-        isOwner: C.isOwner(r.data, identity),
-        createdAt: r.data.createdAt,
-        sectionCount: r.data.sections.length,
-        postCount: r.data.posts.filter((p) => !p.deletedAt).length,
-        appearance: C.publicAppearance(r.data),
-        url: this.url(origin, r.id),
-        revision: r.meta.revision || 1,
-        deleted: r.meta.status === "deleted",
-        storageReady: true,
-        folderUrl: null,
-      }));
+      const items = entries.map(r => this.card(r, identity, origin));
       return {
         identity,
         homeUrl: this.url(origin, "", "home"),
@@ -261,13 +285,6 @@ export class BoardService {
       };
       this.store.put("management", input.operationId, { sig, result });
       return result;
-    }
-    if (name === "getBoardCardBackground") {
-      const target = this.entry(input);
-      C.requireTeacher(target.data, identity);
-      const asset = C.backgroundAsset(target.data);
-      if (!asset || asset.id !== args[1]) fail("NOT_FOUND", "背景已變更");
-      return this.background(asset);
     }
     if (name === "getShareInfo") {
       C.requireMember(b, identity);
