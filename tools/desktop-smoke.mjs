@@ -106,7 +106,7 @@ try {
       db.close();
     }
   });
-  assert.deepEqual(launcher.opened, [state.localUrl + "?view=home"]);
+  assert.deepEqual(launcher.opened, [state.shareUrl + "?view=home"]);
   assert.equal(launcher.preserved, "preserved");
   assert.equal(
     (await fetch(state.localUrl + "health").then((r) => r.json())).ok,

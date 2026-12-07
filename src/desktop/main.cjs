@@ -11,12 +11,13 @@ const {
 const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
+const { teachingHomeUrl } = require("./launch-url.cjs");
 let window,
   service,
   pendingGoogle,
   pendingLaunch = false;
 const managementOnly = process.argv.includes("--manage");
-const boardUrl = () => (service ? service.localUrl + "?view=home" : null);
+const boardUrl = () => (service ? teachingHomeUrl(service) : null);
 async function openTeachingSite() {
   if (!service) {
     pendingLaunch = true;

@@ -392,3 +392,38 @@ test("browser: teacher changes word cloud and student receives automatic title/c
     .filter({ hasText: "同步新題" })
     .waitFor();
 });
+
+
+test("browser: teacher and student shortcut tabs restore identity and always show the board chooser", async (t) => {
+  const { service, browser, call } = await browserFixture(t);
+  call("createBlankBoard", [{ operationId: operation(), title: "捷徑第二門課" }]);
+  for (const identity of [teacher, student]) {
+    const context = await browser.newContext();
+    context.setDefaultTimeout(10000);
+    const token = randomId();
+    service.store.put("session", hash(token), { identity }, 600000);
+    const original = await context.newPage();
+    await original.goto(service.localUrl + "?view=board");
+    await original.evaluate(async (token) => {
+      const r = await fetch('/api/rpc', { method: 'POST', headers: {'Content-Type':'application/json','X-MyPad-Request':'1'}, body: JSON.stringify({name:'resumeLogin',args:[token]}) });
+      if (!r.ok) throw Error('could not establish test session');
+    }, token);
+    // 與桌面捷徑一樣，新分頁沒有 sessionStorage，只帶同站 Cookie。
+    const page = await context.newPage();
+    await page.goto(service.localUrl + "?view=home");
+    await page.locator("#homeGrid .home-card").first().waitFor();
+    assert.equal(await page.locator("#homeTotal").innerText(), identity === teacher ? "2" : "1");
+    assert.equal(await page.locator("#loginButton").isVisible(), false);
+    assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('mypad:session')).identity.sub), identity.sub);
+    assert.equal(await page.evaluate(() => document.cookie.includes('mypad_session')), false);
+    await page.reload();
+    await page.locator("#homeGrid .home-card").first().waitFor();
+    await page.evaluate(async (token) => fetch('/api/rpc', {method:'POST',headers:{'Content-Type':'application/json','X-MyPad-Request':'1'},body:JSON.stringify({name:'logout',args:[token]})}), token);
+    const loggedOut = await context.newPage();
+    await loggedOut.goto(service.localUrl + "?view=home");
+    await loggedOut.locator("#loginPanel:not([hidden])").waitFor();
+    assert.equal(await loggedOut.locator("#boardTitle").innerText(), "我的看板");
+    assert.equal(await loggedOut.locator("#teacherHome").isVisible(), false);
+    await context.close();
+  }
+});

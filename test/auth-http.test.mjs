@@ -285,3 +285,44 @@ test("campus NIC discovery includes assigned public IPv4, puts virtual last, ign
     ],
   );
 });
+
+
+test("new-tab login restoration validates sessions, rejects cross-origin calls and respects logout/expiry", async (t) => {
+  const s = await startServer({ directory: temporary(), dist: path.resolve("dist"), port: 0, host: "127.0.0.1", vault });
+  t.after(() => s.close());
+  s.auth.configure(config);
+  s.boards.initialize(teacher);
+  const token = randomId(), second = randomId();
+  s.store.put("session", hash(token), { identity: teacher }, 600000);
+  s.store.put("session", hash(second), { identity: student }, 600000);
+  async function rpc(name, args = [], cookie = "", origin = s.localUrl.slice(0, -1)) {
+    const r = await fetch(s.localUrl + "api/rpc", { method: "POST", headers: {
+      "Content-Type": "application/json", "X-MyPad-Request": "1", Origin: origin, Cookie: cookie,
+    }, body: JSON.stringify({ name, args }) });
+    return { status: r.status, cookie: r.headers.get("set-cookie"), body: await r.json() };
+  }
+  assert.equal((await rpc("resumeLogin")).body.value, null);
+  const saved = await rpc("resumeLogin", [token]);
+  assert.equal(saved.body.value.identity.sub, teacher.sub);
+  assert.match(saved.cookie, /HttpOnly; SameSite=Strict; Max-Age=43200/);
+  const cookie = saved.cookie.split(";")[0];
+  assert.equal((await rpc("resumeLogin", [], cookie)).body.value.token, token);
+  assert.equal((await rpc("resumeLogin", [], cookie, "https://evil.example")).body.error.code, "ORIGIN");
+  // Cookie 只能用來恢復登入，不能當作教學 API 的隱含授權。
+  assert.equal((await rpc("getBoard", [], cookie)).status, 401);
+  assert.equal((await rpc("resumeLogin", [second], cookie)).body.value.identity.sub, student.sub);
+  // 不同分頁的另一個帳號登出，不能清除目前 Cookie 對應的帳號。
+  assert.equal((await rpc("logout", [second], cookie)).cookie, null);
+  const logout = await rpc("logout", [token], cookie);
+  assert.match(logout.cookie, /Max-Age=0/);
+  assert.equal((await rpc("resumeLogin", [], cookie)).body.value, null);
+  s.store.put("session", hash(token), { identity: teacher }, -1);
+  assert.equal((await rpc("resumeLogin", [], cookie)).body.value, null);
+  // 原 OAuth 交接成功時立即設置 Cookie；額外 Drive 授權不替換登入。
+  const verifier = randomId(), handoff = randomId();
+  s.store.put("handoff", hash(handoff), { boardId: "", verifierHash: digest(verifier), kind: "login", identity: teacher }, 600000);
+  const finish = await rpc("finishLogin", [handoff, verifier]);
+  assert.equal(finish.body.value.identity.sub, teacher.sub);
+  assert.ok(finish.cookie.startsWith("mypad_session=" + finish.body.value.token));
+  assert.equal((await rpc("finishLogin", [handoff, verifier])).body.error.code, "OAUTH");
+});

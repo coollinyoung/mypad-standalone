@@ -72,6 +72,17 @@ export async function startServer({
   const scheme = tls ? "https" : "http",
     rate = new Map();
   let listenPort = port;
+  // 新分頁以 HttpOnly Cookie 恢復既有登入；所有教學 API 仍要求明確 token。
+  // Cookie 不延長資料庫中的 12 小時期限，也不在不同主機或 Chrome 設定檔間搬移身分。
+  const sessionCookie = (req) => {
+    const value = (req.headers.cookie || "").split(";")
+      .map((part) => part.trim()).find((part) => part.startsWith("mypad_session="))
+      ?.slice("mypad_session=".length);
+    return /^[a-f0-9]{64}$/.test(value || "") ? value : null;
+  };
+  const rememberSession = (res, token) => res.setHeader("Set-Cookie",
+    "mypad_session=" + (token || "") + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" +
+    (token ? 43200 : 0) + (tls ? "; Secure" : ""));
   const originFor = (req) => {
     const url = new URL(scheme + "://" + req.headers.host);
     if (
@@ -124,7 +135,7 @@ export async function startServer({
       let value;
       if (name === "getPublicInfo")
         value = {
-          version: "1.0.4",
+          version: "1.0.5",
           ready: !!auth.config(),
           pollSeconds: 3,
           standalone: true,
@@ -136,8 +147,26 @@ export async function startServer({
           req.mypadOrigin,
           args[1] === "home" ? "home" : "board",
         );
-      else if (name === "finishLogin") value = auth.finish(boardId, ...args);
-      else if (name === "logout") value = auth.logout(args[0]);
+      else if (name === "finishLogin") {
+        value = auth.finish(boardId, ...args);
+        if (value.token) rememberSession(res, value.token);
+      } else if (name === "resumeLogin") {
+        // 原分頁的明確身分優先，避免同一瀏覽器其他分頁換帳號時替換既有課程身分。
+        const token = args[0] || sessionCookie(req);
+        value = null;
+        if (token) {
+          try {
+            value = { token, identity: auth.session(token).identity };
+            rememberSession(res, token);
+          } catch (error) {
+            if (error.code !== "LOGIN_REQUIRED") throw error;
+            if (!args[0] || sessionCookie(req) === token) rememberSession(res, null);
+          }
+        }
+      } else if (name === "logout") {
+        value = auth.logout(args[0]);
+        if (sessionCookie(req) === args[0]) rememberSession(res, null);
+      }
       else if (name === "beginDriveConnect" || name === "beginClassroomConnect")
         value = auth.begin(
           boardId,
@@ -233,7 +262,7 @@ export async function startServer({
       fallthrough: false,
     }),
   );
-  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.4" }));
+  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.5" }));
   app.use((err, req, res, next) => {
     if (!res.headersSent)
       errorReply(res, {

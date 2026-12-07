@@ -2206,6 +2206,12 @@ window.addEventListener('online', () => {
  * init：啟動看板，接回登入、載入公開設定並恢復可用的 session。
  */
 async function init() {
+  if (homeIntent) {
+    $('boardTitle').textContent = '我的看板';
+    $('description').textContent = '選擇您的課程，開始今天的教學與學習。';
+    $('loginPanel').querySelector('h2').textContent = '歡迎使用 MyPad';
+    $('loginPanel').querySelector('p').textContent = '使用 Google 帳號登入，即可查看您管理或已加入的所有看板。';
+  }
   if (window.MYPAD_DEMO) {
     loginUI.signedIn();
     document.body.classList.add('demo-mode');
@@ -2262,15 +2268,20 @@ async function init() {
       tell('這個看板尚未完成設定，請老師依安裝指引完成部署。', true);
       return;
     }
-    const saved = JSON.parse(store.get('mypad:session') || 'null');
+    let saved = JSON.parse(store.get('mypad:session') || 'null');
+    // 桌面捷徑每次可能開新分頁，由服務端檢查 Cookie／原分頁 token 後恢復登入。
+    // 不把 Google 憑證寫進網頁儲存區，也不延長原登入期限。
+    if (info.standalone) saved = await api('resumeLogin', saved?.token || null);
     if (saved?.token && saved?.identity) {
       state.token = saved.token;
       state.identity = saved.identity;
+      remember();
       loginUI.signedIn();
       syncAccount();
       $('logoutButton').hidden = false;
       await openLanding();
     } else {
+      store.remove('mypad:session');
       loginUI.showLogin();
       syncAccount(null);
     }

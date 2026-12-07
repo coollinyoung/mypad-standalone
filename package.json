@@ -1,6 +1,6 @@
 {
   "name": "mypad-standalone",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "MyPad Windows 11 共學牆：Google 登入、SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
@@ -26,7 +26,7 @@
     "electron": "45.6.1",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
-    "happy-dom": "21.0.4",
+    "happy-dom": "21.0.5",
     "playwright": "1.65.2",
     "prettier": "3.10.2"
   },

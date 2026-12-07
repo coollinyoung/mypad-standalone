@@ -2,7 +2,7 @@
 
 ## 1. 安裝程式
 
-到 [v1.0.4 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.4) 下載 `MyPad-Standalone-Setup-1.0.4-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+到 [v1.0.5 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.5) 下載 `MyPad-Standalone-Setup-1.0.5-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
 
 可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
 
@@ -95,3 +95,12 @@ https://www.googleapis.com/auth/classroom.profile.emails
 請用授課教師、另一位學生的真實 Google 帳號，在一般 Chrome 完成登入與重新整理；再用另一台同校園網路裝置掃碼、投稿與開啟附件。此版自動測試涵蓋 Google 協定的模擬回應，但尚未代替您學校的真實帳號與網路驗收。詳細結果見 [VALIDATION.md](VALIDATION.md)。
 
 官方參考：[Google 網頁伺服器 OAuth 流程](https://developers.google.com/identity/protocols/oauth2/web-server)、[Google OAuth 政策](https://developers.google.com/identity/protocols/oauth2/policies)。
+
+
+## 桌面捷徑與初始畫面
+
+「MyPad 一鍵開啟看板」與管理頁的「開啟教師看板」使用目前選定的校園網路位址，固定開啟 `?view=home`，不沿用上一門課程。沒有可用網卡時使用本機位址。未登入時顯示 MyPad 登入首頁；登入後列出所有可進入的看板。
+
+同一瀏覽器設定檔、同一網站位址的新分頁會在原登入有效期間恢復身分。服務端以 HttpOnly、SameSite=Strict Cookie 驗證，原本 12 小時到期時間不會延長。登出或到期後須重新登入；不同 Chrome 設定檔、無痕視窗或換網路位址不共用登入。
+
+從 v1.0.4 升級時，請先在原本已登入的看板分頁重新整理一次，讓新版建立可供新分頁使用的登入 Cookie。若舊登入已過期，正常完成 Google 登入即可。若同一設定檔登入多個帳號，新分頁使用最近確認的帳號，已開啟的分頁仍保留各自身分。
