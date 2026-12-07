@@ -2,7 +2,7 @@
 
 ## 1. 安裝程式
 
-到 [v1.0.6 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.6) 下載 `MyPad-Standalone-Setup-1.0.6-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+到 [v1.0.7 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.7) 下載 `MyPad-Standalone-Setup-1.0.7-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
 
 可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
 
@@ -75,6 +75,8 @@ https://www.googleapis.com/auth/classroom.profile.emails
 這不是舊 Drive 全資料庫的原位移轉。若要保留過去學生互動紀錄，請另保留原線上看板或其匯出備份。
 
 ## 6. 一鍵 ZIP 備份與換電腦還原
+
+也可使用 24 頁 HTML 安裝教學：[霧藍光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) · [離線下載](https://coollinyoung.github.io/mypad-standalone/installation/)。
 
 ![完整備份與還原管理畫面](assets/desktop-backup.png)
 

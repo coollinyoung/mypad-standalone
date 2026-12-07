@@ -7,6 +7,21 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
+const version = JSON.parse(
+  readFileSync(path.join(root, "package.json"), "utf8"),
+).version;
+const tag = "v" + version;
+const names = JSON.parse(
+  readFileSync(path.join(root, "release/assets.json"), "utf8"),
+);
+// 打包清單只接受發布檔名，不允許路徑逃逸或上傳任意資料。
+if (
+  !Array.isArray(names) ||
+  names.some(
+    (n) => !/^(MyPad-[A-Za-z0-9.-]+\.(exe|zip)|SHA256SUMS\.txt)$/.test(n),
+  )
+)
+  throw Error("Invalid release asset manifest");
 const credentials = execFileSync("git", ["credential", "fill"], {
   cwd: root,
   input: "protocol=https\nhost=github.com\n\n",
@@ -60,7 +75,7 @@ if (pageResponse.status === 404) {
   console.log("Enabled GitHub Pages from main/docs.");
 } else if (!pageResponse.ok)
   throw Error("Cannot inspect Pages " + pageResponse.status);
-const existing = await fetch(base + "/releases/tags/v1.0.6", { headers });
+const existing = await fetch(base + "/releases/tags/" + tag, { headers });
 let release;
 if (existing.ok) {
   release = await existing.json();
@@ -70,21 +85,20 @@ if (existing.ok) {
   release = await json(
     base + "/releases",
     body({
-      tag_name: "v1.0.6",
+      tag_name: tag,
       target_commitish: commit,
-      name: "MyPad Standalone v1.0.6｜Windows 11 教師試用版",
+      name: "MyPad Standalone " + tag + "｜Windows 11 教師試用版",
       draft: true,
       prerelease: true,
-      body: readFileSync(path.join(root, "docs/releases/v1.0.6.md"), "utf8"),
+      body: readFileSync(
+        path.join(root, "docs/releases/" + tag + ".md"),
+        "utf8",
+      ),
     }),
   );
 } else throw Error("Cannot inspect release " + existing.status);
 const assets = [];
-for (const name of [
-  "MyPad-Standalone-Setup-1.0.6-x64.exe",
-  "MyPad-Standalone-Guide-1.0.6.zip",
-  "SHA256SUMS.txt",
-]) {
+for (const name of names) {
   const bytes = readFileSync(path.join(root, "release", name));
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   let asset = release.assets?.find((a) => a.name === name);

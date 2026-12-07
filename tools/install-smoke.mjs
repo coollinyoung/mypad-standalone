@@ -6,7 +6,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 const execute = promisify(execFile),
   root = path.resolve(import.meta.dirname, "..");
-const target = path.join(root, "artifacts", "installed-1.0.6");
+const target = path.join(root, "artifacts", "installed-1.0.7");
 // NSIS 的同一 appId 即使 /D 不同也可能升級／移除原安裝，不能當成真正隔離安裝。
 // 已安裝的教師電腦請使用 desktop-smoke / backup-desktop-smoke 的 --user-data-dir。
 const normalInstallation = path.join(process.env.LOCALAPPDATA || "", "Programs", "MyPad Standalone", "MyPad Standalone.exe");
@@ -19,7 +19,7 @@ if (existsSync(target))
 const setup = path.join(
   root,
   "release",
-  "MyPad-Standalone-Setup-1.0.6-x64.exe",
+  "MyPad-Standalone-Setup-1.0.7-x64.exe",
 );
 await execute(setup, ["/S", "/D=" + target], {
   windowsHide: true,

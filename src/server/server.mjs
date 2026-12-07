@@ -135,7 +135,7 @@ export async function startServer({
       let value;
       if (name === "getPublicInfo")
         value = {
-          version: "1.0.6",
+          version: "1.0.7",
           ready: !!auth.config(),
           pollSeconds: 3,
           standalone: true,
@@ -262,7 +262,7 @@ export async function startServer({
       fallthrough: false,
     }),
   );
-  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.6" }));
+  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.7" }));
   app.use((err, req, res, next) => {
     if (!res.headersSent)
       errorReply(res, {
