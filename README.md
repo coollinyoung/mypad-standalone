@@ -4,13 +4,25 @@
 
 這是 [MyPad](https://github.com/coollinyoung/mypad) 的獨立 Windows 版本。看板資料改存 **SQLite**，附件與背景存放在教師電腦；不需要部署 Apps Script，也不會修改原本的 Google 線上看板。
 
-> **v1.0.6 教師試用版**：已通過 57 項自動測試、桌面程式及安裝測試。已以真實 Google 老師與學生帳號完成登入、投稿、核准及重新整理保存；手機從主入口選課、投稿與重新整理保存亦已核對，證據範圍另列紀錄。不宣稱 250 人負載或全班 5 秒同步達標。詳見[測試紀錄](docs/VALIDATION.md)。
+> **v1.0.7 教師試用版**：57 項回歸測試通過。本版新增雙配色安裝教學，並收錄真實師生 ZIP 還原驗收。先前版本已完成正常安裝、Google 師生登入、投稿與重整驗證；本版打包程式採隔離環境查核，不在授課中的電腦重做安裝／解除安裝。不宣稱 250 人負載或全班 5 秒同步達標。詳見[測試紀錄](docs/VALIDATION.md)。
+
+## 安裝教學簡報
+
+[公開教學首頁](https://coollinyoung.github.io/mypad-standalone/installation/) · [霧藍光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html)
+
+每套 24 頁，包含 Google 設定、編號步驟、操作截圖、學生連線與完整 ZIP 換機還原。支援方向鍵、全螢幕、圖片放大、目錄及 QR 碼分享。
+
+- [完整離線說明包（含兩套簡報）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Standalone-Guide-1.0.7.zip)
+- [霧藍光白離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Install-Slides-Blue-1.0.7.zip)
+- [墨綠米金離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Install-Slides-Forest-1.0.7.zip)
+
+解壓縮後開啟「開始簡報.html」；完整說明包先開啟 index.html。教學圖片都在包內，下載安裝程式與 Google 登入仍需網路。
 
 ## 下載與開始
 
-- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.6/MyPad-Standalone-Setup-1.0.6-x64.exe)
+- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Standalone-Setup-1.0.7-x64.exe)
 - [公開安裝教學](https://coollinyoung.github.io/mypad-standalone/)
-- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.6)
+- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.7)
 
 1. 下載並安裝 `.exe`，開啟 **MyPad Standalone**。不用自行安裝 Node.js 或資料庫。
 2. 第一次由教師在 Google Cloud 建立自己的 OAuth 網頁應用程式，匯入 JSON 並填寫教師 Email。**Google 登入仍需要這一次設定，安裝檔不包含任何人的密鑰。**
@@ -66,9 +78,9 @@ npm run dist
 node tools/desktop-smoke.mjs
 ```
 
-`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.6-x64.exe`。一般教師直接下載安裝檔即可。
+`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.7-x64.exe`。一般教師直接下載安裝檔即可。
 
-[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.6.md)
+[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.7.md)
 
 原作與維護：coollinyoung。程式由原 MyPad 前端及教學規則延伸，後端與儲存重新實作。本倉庫未另授予開源授權；第三方套件依各自授權使用，見 `licenses/` 及套件內 LICENSE。
 

@@ -1,26 +1,47 @@
-/** 建立可直接開啟的離線教學包及安裝檔校驗碼。只收錄 docs、README，不收錄憑證。 */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+/** 打包離線說明與兩套 HTML 簡報。只從公開 docs 收集，不讀取 artifacts 或真實資料。 */
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { zipSync } from "fflate";
-const files = {};
-function collect(folder, prefix = "") {
+const version = JSON.parse(readFileSync("package.json", "utf8")).version;
+mkdirSync("release", { recursive: true });
+function collect(folder, prefix, files = {}) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    const name = prefix + entry.name;
-    if (entry.isDirectory()) collect(path.join(folder, entry.name), name + "/");
+    const filename = path.join(folder, entry.name),
+      key = prefix + entry.name;
+    if (entry.isDirectory()) collect(filename, key + "/", files);
     else if (!entry.name.startsWith("oauth."))
-      files["MyPad-Standalone-Guide/" + name] = new Uint8Array(
-        readFileSync(path.join(folder, entry.name)),
-      );
+      files[key] = new Uint8Array(readFileSync(filename));
   }
+  return files;
 }
-collect("docs");
+const files = collect("docs", "MyPad-Standalone-Guide/");
 files["MyPad-Standalone-Guide/README.md"] = new Uint8Array(
   readFileSync("README.md"),
 );
-const zip = "release/MyPad-Standalone-Guide-1.0.6.zip";
-writeFileSync(zip, zipSync(files, { level: 9 }));
-const assets = ["release/MyPad-Standalone-Setup-1.0.6-x64.exe", zip];
+files["MyPad-Standalone-Guide/開始閱讀.txt"] = new TextEncoder().encode(
+  "請先解壓縮整個資料夾。雙擊 index.html 開啟安裝網站；installation/index.html 可選擇兩套簡報。\r\n本包不含安裝程式，請使用網站中的 GitHub Release 下載連結。Google 登入與外部網站需要網路。\r\n",
+);
+const guide = `release/MyPad-Standalone-Guide-${version}.zip`;
+writeFileSync(guide, zipSync(files, { level: 9 }));
+const assets = [`release/MyPad-Standalone-Setup-${version}-x64.exe`, guide];
+for (const [theme, label] of [
+  ["blue", "Blue"],
+  ["forest", "Forest"],
+]) {
+  const prefix = `MyPad-Install-${label}/`,
+    deck = collect("docs/installation", prefix);
+  // 保留相對資源路徑，直接 file:// 開啟；另一配色可從工具列切換。
+  deck[prefix + "開始簡報.html"] = new Uint8Array(
+    readFileSync(`docs/installation/${theme}.html`),
+  );
+  deck[prefix + "開始閱讀.txt"] = new TextEncoder().encode(
+    "請先解壓縮整個資料夾，再雙擊「開始簡報.html」。\r\n方向鍵換頁、F 全螢幕、Esc 返回；目錄可跳頁，圖片可點擊放大。\r\n兩種配色內容相同，工具列可切換。教學圖片隨包提供，無須安裝或架設伺服器。\r\n下載程式、Google 登入及外部連結仍需要網路。\r\n",
+  );
+  const filename = `release/MyPad-Install-Slides-${label}-${version}.zip`;
+  writeFileSync(filename, zipSync(deck, { level: 9 }));
+  assets.push(filename);
+}
 writeFileSync(
   "release/SHA256SUMS.txt",
   assets
@@ -32,4 +53,14 @@ writeFileSync(
     )
     .join("\n") + "\n",
 );
-console.log("Packaged offline guide and SHA256SUMS.");
+writeFileSync(
+  "release/assets.json",
+  JSON.stringify(
+    assets.map((p) => path.basename(p)).concat("SHA256SUMS.txt"),
+    null,
+    2,
+  ),
+);
+console.log(
+  JSON.stringify({ version, assets: assets.map((p) => path.basename(p)) }),
+);
