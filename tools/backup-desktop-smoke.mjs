@@ -186,4 +186,3 @@ try {
     .catch(() => {});
   await app.close().catch(() => {});
 }
-
