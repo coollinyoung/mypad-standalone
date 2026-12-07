@@ -125,6 +125,18 @@ release = await json(base + "/releases/" + release.id, {
   ...body({ draft: false, prerelease: true, make_latest: "false" }),
   method: "PATCH",
 });
+// 草稿中的 browser_download_url 使用 untagged 臨時路徑；發布後必須採用正式標籤網址。
+for (const asset of assets) {
+  const published = release.assets.find((item) => item.name === asset.name);
+  if (!published) throw Error("Published asset missing: " + asset.name);
+  asset.url = published.browser_download_url;
+  const publicResponse = await fetch(asset.url, { method: "HEAD" });
+  if (
+    !publicResponse.ok ||
+    Number(publicResponse.headers.get("content-length")) !== asset.bytes
+  )
+    throw Error("Anonymous download not yet available: " + asset.name);
+}
 await json(base, {
   ...body({
     description:
