@@ -5,6 +5,7 @@
  * 閱讀索引：README.md、docs/READING-GUIDE.md；v0.2.67 文字雲可靠保存變更見 docs/WORD-CLOUD-RELIABILITY.md。
  */
 import { setupTeacherHome } from './teacher-home-client.js';
+import { classCodeText } from './class-code.js';
 import sha256 from 'node-forge/lib/sha256.js';
 import { wantsTeacherHome } from './teacher-home.js';
 import { setupActivitySchedules } from './activity-schedule-client.js';
@@ -59,6 +60,7 @@ const homeIntent = wantsTeacherHome({
   wordcloud: document.body.dataset.wordcloud,
   embed: embedMode,
 });
+const joinFromHome = homeIntent && !boardId;
 const hostedStorage = createHostedStorage(
   window,
   document.body.dataset.entryOrigin,
@@ -755,18 +757,28 @@ async function readLatestBoard() {
   } catch (e) {
     if (!current()) return;
     if (e.code === 'JOIN_REQUIRED') {
-      postViewerUI.reset();
-      albumUI.reset();
-      $('loginPanel').hidden = true;
-      $('joinPanel').hidden = false;
-      syncAccount();
-      $('logoutButton').hidden = false;
-      menuUI.sync();
+      showJoinPanel();
     } else {
       state.failures++;
       handle(e);
     }
   }
+}
+/** 主入口的學生先選課程，即使已加入預設看板，也不強制回到預設課程。 */
+function showJoinPanel() {
+  postViewerUI.reset();
+  albumUI.reset();
+  boardPolling.stop();
+  $('loginPanel').hidden = true;
+  $('loginLoading').hidden = true;
+  $('joinPanel').hidden = false;
+  $('joinHeading').textContent = joinFromHome ? '輸入班級代碼，進入課程' : '加入老師的班級';
+  $('joinHint').textContent = joinFromHome
+    ? '輸入老師提供的 6 位數字，自動找到這台電腦上的對應課程。'
+    : '請輸入這個看板的班級代碼；各課程的代碼不同。';
+  syncAccount();
+  $('logoutButton').hidden = false;
+  menuUI.sync();
 }
 /**
  * blobFrom：把附件回應轉成瀏覽器 Blob，供預覽或下載使用。
@@ -1971,12 +1983,23 @@ $('logoutButton').onclick = async () => {
   resetLogin();
   tell('已登出。');
 };
+$('joinCode').addEventListener('input', () => {
+  $('joinCode').value = classCodeText($('joinCode').value);
+});
 $('joinForm').onsubmit = async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector('button');
   btn.disabled = true;
   try {
-    await api('joinClass', state.token, $('joinCode').value);
+    const result = await api(joinFromHome ? 'joinByCode' : 'joinClass', state.token, $('joinCode').value);
+    if (joinFromHome) {
+      // 同源切換保留此分頁的登入；只接受本站根路徑，不能成為任意網址跳轉入口。
+      const destination = new URL(result.url, location.href);
+      if (destination.origin !== location.origin || destination.pathname !== '/')
+        throw new Error('課程連結不正確，請重新整理後再試。');
+      location.assign(destination.href);
+      return;
+    }
     await refresh();
     tell('');
   } catch (error) {
@@ -2519,6 +2542,7 @@ async function openLanding() {
   if (homeIntent && !wordCloudUI.pendingTarget()) {
     const shown = await homeUI.open({ automatic: true });
     if (shown || !state.token) return;
+    if (joinFromHome) return showJoinPanel();
   }
   return refresh();
 }

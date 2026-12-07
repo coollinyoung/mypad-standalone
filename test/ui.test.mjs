@@ -122,6 +122,33 @@ test("browser: unauthenticated has one login action and navigates directly to Go
   );
   assert.equal(url.searchParams.get("prompt"), "select_account");
 });
+test("browser: main entrance code opens selected course and keeps login, post and course after reload", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    course = call("createBlankBoard", [{ operationId: operation(), title: "代碼選課測試" }]),
+    row = service.store.board(course.boardId),
+    page = await pageFor(student);
+  row.meta.joinCode = "012345";
+  service.store.saveBoard(row);
+  // 此學生已加入預設看板，主入口仍須提供代碼選課，不逕自進入預設課程。
+  await page.goto(service.localUrl);
+  await page.getByRole("heading", { name: "輸入班級代碼，進入課程" }).waitFor();
+  await page.locator("#joinCode").fill(" ０１２３４５ ");
+  assert.equal(await page.locator("#joinCode").inputValue(), "012345");
+  await page.locator("#joinForm button").click();
+  await page.waitForURL(url => url.searchParams.get("board") === course.boardId);
+  await page.locator("#board:not([hidden])").waitFor();
+  assert.equal(await page.locator("#loginButton").isVisible(), false);
+  await page.locator("#newPostButton").click();
+  await page.locator("#postTitle").fill("依代碼選課後投稿");
+  await page.locator("#postBody").fill("刷新後保留同一門課的內容。");
+  await page.locator("#postForm").evaluate(form => form.requestSubmit());
+  await page.getByRole("heading", { name: "依代碼選課後投稿", exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "依代碼選課後投稿", exact: true }).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
+  assert.equal(service.store.board("").data.posts.length, 0);
+  assert.equal(service.store.board(course.boardId).data.posts.length, 1);
+});
 test("browser: private PDF opens, changes pages, zooms and Escape returns to board", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
     page = await pageFor(student),

@@ -75,6 +75,52 @@ test("wrong join attempts are counted; no enrollment or content leak", (t) => {
     (e) => e.code === "JOIN_REQUIRED",
   );
 });
+test("home code selects only its course; normalizes fullwidth digits without losing a leading zero", (t) => {
+  const { call, store } = fixture(t),
+    outsider = { sub: "new-student", email: "new@example.test" },
+    course = call("createBlankBoard", [{ operationId: operation(), title: "另一門課程" }]),
+    row = store.board(course.boardId);
+  row.meta.joinCode = "012345";
+  store.saveBoard(row);
+  assert.deepEqual(call("joinByCode", ["no-code"], outsider), { joinError: true });
+  assert.deepEqual(call("joinClass", ["012345"], outsider), { joinError: true });
+  const result = call("joinByCode", [" ０１２３４５ \n"], outsider);
+  assert.equal(result.boardId, course.boardId);
+  assert.equal(new URL(result.url).searchParams.get("board"), course.boardId);
+  assert.equal(store.board(course.boardId).data.members.length, 1);
+  assert.equal(store.board("").data.members.some(m => m.sub === outsider.sub), false);
+  assert.equal(call("getBoard", [], outsider, course.boardId).role, "student");
+  assert.throws(() => call("getBoard", [], outsider), e => e.code === "JOIN_REQUIRED");
+  call("joinByCode", ["012345"], outsider); // 回應遺失後重試不重複加入。
+  assert.equal(store.board(course.boardId).data.members.length, 1);
+  assert.throws(() => call("joinByCode", ["012345"], outsider, course.boardId), e => e.code === "INVALID_INPUT");
+  assert.throws(() => call("joinByCode", ["012345"], null), e => e.code === "LOGIN_REQUIRED");
+});
+test("home join does not expose deleted/preparing courses and shares attempt limits with direct links", (t) => {
+  const { call, store } = fixture(t),
+    outsider = { sub: "not-enrolled", email: "outsider@example.test" },
+    course = call("createBlankBoard", [{ operationId: operation(), title: "私有課程" }]);
+  for (const status of ["deleted", "preparing"]) {
+    const row = store.board(course.boardId);
+    row.meta.status = status;
+    store.saveBoard(row);
+    assert.deepEqual(call("joinByCode", [course.joinCode], outsider), { joinError: true });
+  }
+  for (const input of [null, {}, 12345, "12345", "012-345", "012 345", "0123457", "x".repeat(40)])
+    assert.deepEqual(call("joinByCode", [input], outsider), { joinError: true });
+  assert.throws(() => call("joinClass", [store.board("").meta.joinCode], outsider), e => e.code === "RATE_LIMIT");
+  assert.equal(store.board(course.boardId).data.members.length, 0);
+  assert.equal(store.board("").data.members.some(m => m.sub === outsider.sub), false);
+});
+test("home join keeps removed-member restrictions and root-course routing", (t) => {
+  const { call, store } = fixture(t);
+  const result = call("joinByCode", [store.board("").meta.joinCode], student);
+  assert.equal(new URL(result.url).searchParams.get("view"), "board");
+  const root = store.board("");
+  root.data.members.find(m => m.sub === student.sub).status = "removed";
+  store.saveBoard(root);
+  assert.throws(() => call("joinByCode", [root.meta.joinCode], student), e => e.code === "MEMBER_REMOVED");
+});
 test("100 MiB resumable attachment survives lost acknowledgment and reopen, exact SHA256", (t) => {
   const { call, store, directory } = fixture(t),
     bytes = Buffer.alloc(100 * 1024 * 1024, 0x51),

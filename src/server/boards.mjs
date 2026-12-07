@@ -6,6 +6,7 @@
 import * as C from "../web/bundle.js";
 import { randomId, hash, md5 } from "./database.mjs";
 import { randomInt } from "node:crypto";
+import { validClassCode } from "../web/class-code.js";
 
 export const CHUNK = 4 * 1024 * 1024;
 const now = () => new Date().toISOString();
@@ -106,8 +107,36 @@ export class BoardService {
       this.dispatch(id, name, args, identity, origin),
     );
   }
+  /**
+   * 全部加入入口共用同一身分的猜碼限制，避免切換看板繞過限制。
+   * 錯誤須回傳 joinError，由 HTTP 層在交易提交後回覆，才能保存失敗次數。
+   */
+  verifyJoinCode(row, input, identity) {
+    const key = hash("join:" + identity.sub),
+      attempt = this.store.record("join-attempt", key) || { count: 0 };
+    if (attempt.count >= 10)
+      fail("RATE_LIMIT", "班級代碼輸入次數過多，請稍後再試。");
+    if (!row || validClassCode(input) !== row.meta.joinCode) {
+      this.store.put("join-attempt", key, { count: attempt.count + 1 }, 60000);
+      return false;
+    }
+    this.store.remove("join-attempt", key);
+    return true;
+  }
   dispatch(id, name, args, identity, origin) {
     if (!identity) fail("LOGIN_REQUIRED", "請先使用 Google 登入。");
+    // 一般主入口尚未選定課程：只用正確代碼尋找可加入的看板，不能公開課程清單。
+    // 特定看板網址仍使用 joinClass，不能拿另一門課的代碼默默切換課程。
+    if (name === "joinByCode") {
+      if (id) fail("INVALID_INPUT", "請由 MyPad 主入口使用代碼選擇課程。");
+      const code = validClassCode(args[0]),
+        target = code && this.store.boards().find(
+          (r) => r.meta.status === "ready" && r.meta.joinCode === code,
+        );
+      if (!this.verifyJoinCode(target, args[0], identity)) return { joinError: true };
+      if (C.joinBoard(target.data, identity, now())) this.store.saveBoard(target);
+      return { saved: true, boardId: target.id, url: this.url(origin, target.id) };
+    }
     const row = this.entry(
         id,
         [
@@ -180,22 +209,8 @@ export class BoardService {
       return this.view(row, identity, name === "getStudentBoard");
     }
     if (name === "joinClass") {
-      if (!C.isTeacher(b, identity)) {
-        const key = hash(id + ":" + identity.sub),
-          attempt = this.store.record("join-attempt", key) || { count: 0 };
-        if (attempt.count >= 10)
-          fail("RATE_LIMIT", "班級代碼輸入次數過多，請稍後再試。");
-        if (input !== row.meta.joinCode) {
-          this.store.put(
-            "join-attempt",
-            key,
-            { count: attempt.count + 1 },
-            60000,
-          );
-          return { joinError: true };
-        }
-        this.store.remove("join-attempt", key);
-      }
+      if (!C.isTeacher(b, identity) && !this.verifyJoinCode(row, input, identity))
+        return { joinError: true };
       if (C.joinBoard(b, identity, now())) save();
       return true;
     }

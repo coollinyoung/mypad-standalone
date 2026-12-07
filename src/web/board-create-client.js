@@ -1,7 +1,7 @@
 /**
  * 【繁體中文註解版】建立全新空白看板的對話框
  * 收集看板名稱，以唯一 operationId 請求伺服器建立，成功後前往該看板的正式分享入口。
- * 空白牆從一個「新欄位」開始，資料夾與 board.json 由服務端建立；不能只在瀏覽器複製空白畫面。
+ * 空白牆從一個「新欄位」開始，由本機服務建立獨立看板並提交至 SQLite；不能只在瀏覽器複製空白畫面。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 /**
@@ -75,7 +75,7 @@ export function setupBlankBoards({ api, context, id, store, handle, onCreated = 
     $('blankBoardName').disabled = true;
     $('blankBoardCreate').disabled = true;
     $('blankBoardClose').disabled = true;
-    $('blankBoardStatus').textContent = '正在建立空白看板及同名 Drive 資料夾…';
+    $('blankBoardStatus').textContent = '正在建立空白看板並保存至這台電腦…';
     try {
       const r = await api('createBlankBoard', token, pending);
       if (run !== generation || token !== context().token || !allowed()) return;
@@ -89,7 +89,7 @@ export function setupBlankBoards({ api, context, id, store, handle, onCreated = 
       $('blankBoardStatus').textContent =
         '已建立「' +
         r.title +
-        '」及同名資料夾。1 個空欄位、0 篇貼文；班級代碼 ' +
+        '」，已獨立保存至這台電腦。1 個空欄位、0 篇貼文；班級代碼 ' +
         r.joinCode +
         '。';
       $('blankBoardOpen').focus();

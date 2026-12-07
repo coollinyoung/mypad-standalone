@@ -2,7 +2,7 @@
 
 ## 1. 安裝程式
 
-到 [v1.0.1 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.1) 下載 `MyPad-Standalone-Setup-1.0.1-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+到 [v1.0.2 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.2) 下載 `MyPad-Standalone-Setup-1.0.2-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
 
 可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
 
@@ -43,6 +43,8 @@ Windows 版免 Apps Script 部署，但保留 Google 身分驗證，所以仍需
 3. 按「開啟教師看板」，登入後選擇課程或新建空白看板。
 4. 齒輪 → 分享／QR 碼，提供看板網址與六位班級代碼。
 5. 學生以 Google 登入並輸入代碼；代碼不是教師權限。教師身分由已驗證 Google 帳號與看板權限決定。
+
+**也可以只分享管理畫面的「學生連線網址」**：學生從主入口登入，再輸入六位代碼，程式會自動加入並開啟對應課程；不必手動輸入長的看板網址。各課程的代碼不同。若使用老師分享的特定看板連結，代碼必須符合該看板；錯誤代碼不會自動加入其他課程。全形數字及前後空白會自動整理，開頭的 0 會保留。
 
 預設埠為 TCP **43110**。Windows 首次提示網路存取時，由使用者依校方規則允許適當網路；若仍無法連線，請資訊人員檢查防火牆、無線基地台用戶端隔離與 VLAN。`127.0.0.1` 只能教師電腦本機使用，不能分享給學生。
 

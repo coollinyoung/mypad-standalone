@@ -4,21 +4,21 @@
 
 這是 [MyPad](https://github.com/coollinyoung/mypad) 的獨立 Windows 版本。看板資料改存 **SQLite**，附件與背景存放在教師電腦；不需要部署 Apps Script，也不會修改原本的 Google 線上看板。
 
-> **v1.0.1 教師試用版**：已通過 38 項自動測試、桌面程式及安裝測試。Google 真實帳號、校園跨裝置連線仍需在使用學校完成驗收；不宣稱 250 人負載或全班 5 秒同步達標。詳見[測試紀錄](docs/VALIDATION.md)。
+> **v1.0.2 教師試用版**：已通過 42 項自動測試、桌面程式及安裝測試。已以真實 Google 老師與學生帳號完成登入、投稿、核准及重新整理保存；手機從主入口選課、投稿與重新整理保存亦已核對，證據範圍另列紀錄。不宣稱 250 人負載或全班 5 秒同步達標。詳見[測試紀錄](docs/VALIDATION.md)。
 
 ## 下載與開始
 
-- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.1/MyPad-Standalone-Setup-1.0.1-x64.exe)
+- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.2/MyPad-Standalone-Setup-1.0.2-x64.exe)
 - [公開安裝教學](https://coollinyoung.github.io/mypad-standalone/)
-- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.1)
+- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.2)
 
 1. 下載並安裝 `.exe`，開啟 **MyPad Standalone**。不用自行安裝 Node.js 或資料庫。
 2. 第一次由教師在 Google Cloud 建立自己的 OAuth 網頁應用程式，匯入 JSON 並填寫教師 Email。**Google 登入仍需要這一次設定，安裝檔不包含任何人的密鑰。**
 3. 按「開啟教師看板」，在一般瀏覽器使用 Google 登入，建立或選擇課程。
+4. 選擇正確 Wi-Fi／乙太網路，分享看板中的網址、QR 碼與六位班級代碼。也可分享主入口，學生登入後輸入代碼即可進入對應課程。
+5. 授課期間保持程式開啟、電腦喚醒，並讓學生連接同一網路。
 
 設定完成後，桌面的 **「MyPad 一鍵開啟看板」** 捷徑會自動啟動服務並開啟網站。再次點擊不會重啟服務，學生可以繼續上課。
-4. 選擇正確 Wi-Fi／乙太網路，分享看板中的網址、QR 碼與六位班級代碼。
-5. 授課期間保持程式開啟、電腦喚醒，並讓學生連接同一網路。
 
 ![Windows 管理介面](docs/assets/desktop-classroom.png)
 
@@ -62,8 +62,8 @@ npm run dist
 node tools/desktop-smoke.mjs
 ```
 
-`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.1-x64.exe`。一般教師直接下載安裝檔即可。
+`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.2-x64.exe`。一般教師直接下載安裝檔即可。
 
-[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.1.md)
+[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.2.md)
 
 原作與維護：coollinyoung。程式由原 MyPad 前端及教學規則延伸，後端與儲存重新實作。本倉庫未另授予開源授權；第三方套件依各自授權使用，見 `licenses/` 及套件內 LICENSE。
