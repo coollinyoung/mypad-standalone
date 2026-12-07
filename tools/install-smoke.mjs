@@ -1,4 +1,4 @@
-/** 對此專案新建的測試目錄安裝、啟動與解除安裝；不碰既有 Google 版。 */
+/** 僅在沒有安裝 MyPad 的測試機執行 NSIS 安裝／解除安裝測試。 */
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { existsSync, writeFileSync } from "node:fs";
@@ -6,7 +6,11 @@ import path from "node:path";
 import assert from "node:assert/strict";
 const execute = promisify(execFile),
   root = path.resolve(import.meta.dirname, "..");
-const target = path.join(root, "artifacts", "installed-final");
+const target = path.join(root, "artifacts", "installed-1.0.6");
+// NSIS 的同一 appId 即使 /D 不同也可能升級／移除原安裝，不能當成真正隔離安裝。
+// 已安裝的教師電腦請使用 desktop-smoke / backup-desktop-smoke 的 --user-data-dir。
+const normalInstallation = path.join(process.env.LOCALAPPDATA || "", "Programs", "MyPad Standalone", "MyPad Standalone.exe");
+if (existsSync(normalInstallation)) throw Error("此電腦已有正式 MyPad，請改在乾淨的 Windows 測試機執行安裝／解除安裝測試。");
 assert.ok(target.startsWith(root + path.sep));
 if (existsSync(target))
   throw Error(
@@ -15,7 +19,7 @@ if (existsSync(target))
 const setup = path.join(
   root,
   "release",
-  "MyPad-Standalone-Setup-1.0.5-x64.exe",
+  "MyPad-Standalone-Setup-1.0.6-x64.exe",
 );
 await execute(setup, ["/S", "/D=" + target], {
   windowsHide: true,

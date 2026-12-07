@@ -13,6 +13,13 @@ contextBridge.exposeInMainWorld(
     openData: () => ipcRenderer.invoke("open-data"),
     backup: () => ipcRenderer.invoke("backup"),
     restore: () => ipcRenderer.invoke("restore"),
+    restoreFolder: () => ipcRenderer.invoke("restore-folder"),
+    onBackupProgress: (callback) => {
+      if (typeof callback !== "function") return;
+      ipcRenderer.on("backup-progress", (_event, message) =>
+        callback(String(message)),
+      );
+    },
     copy: (value) => ipcRenderer.invoke("copy", value),
   }),
 );

@@ -11,12 +11,39 @@ const {
 const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
+const { Worker } = require("node:worker_threads");
 const { teachingHomeUrl } = require("./launch-url.cjs");
 let window,
   service,
   pendingGoogle,
   pendingLaunch = false;
 const managementOnly = process.argv.includes("--manage");
+let backupBusy = false;
+function backupJob(input) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(path.join(__dirname, "backup-worker.mjs"), {
+      workerData: input,
+    });
+    let settled = false;
+    worker.on("message", (message) => {
+      if (message.progress && window && !window.isDestroyed())
+        window.webContents.send("backup-progress", message.progress);
+      if (message.error) {
+        settled = true;
+        reject(Error(message.error));
+      }
+      if (message.result) {
+        settled = true;
+        resolve(message.result);
+      }
+    });
+    worker.on("error", reject);
+    worker.on("exit", (code) => {
+      if (!settled)
+        reject(Error("備份工作未完成（" + code + "），目前資料未變更。"));
+    });
+  });
+}
 const boardUrl = () => (service ? teachingHomeUrl(service) : null);
 async function openTeachingSite() {
   if (!service) {
@@ -84,6 +111,9 @@ if (!app.requestSingleInstanceLock()) {
     try {
       service = await startServer({
         directory,
+        // 隔離資料目錄可搭配隨機連接埠，打包測試不會占用教師正式的 43110。
+        port:
+          customData && process.argv.includes("--test-random-port") ? 0 : 43110,
         dist: path.join(app.getAppPath(), "dist"),
         vault,
         tls,
@@ -133,6 +163,8 @@ if (!app.requestSingleInstanceLock()) {
           event.senderFrame.url !== pathToFileURL(panel).href
         )
           throw Error("無法執行這個本機操作");
+        if (backupBusy && !["state", "copy", "open-help"].includes(name))
+          throw Error("備份或還原正在進行，請等待完成。");
         return work(...args);
       });
     function state() {
@@ -227,63 +259,113 @@ if (!app.requestSingleInstanceLock()) {
       clipboard.writeText(value);
     });
     handler("backup", async () => {
-      const result = await dialog.showOpenDialog(window, {
-        title: "選擇存放備份的資料夾",
-        properties: ["openDirectory", "createDirectory"],
-      });
-      if (result.canceled) return null;
-      const folder = path.join(
-        result.filePaths[0],
-        "MyPad-backup-" + new Date().toISOString().replace(/[:.]/g, "-"),
-      );
-      return service.store.backup(folder);
-    });
-    handler("restore", async () => {
-      const result = await dialog.showOpenDialog(window, {
-        title: "選擇含 backup.json 的 MyPad 備份資料夾",
-        properties: ["openDirectory"],
-      });
-      if (result.canceled) return null;
-      const { validateBackup } = await import("../server/backup.mjs");
-      const source = result.filePaths[0];
-      const relative = path.relative(directory, source);
-      if (
-        !relative ||
-        (!relative.startsWith(".." + path.sep) && !path.isAbsolute(relative))
-      )
-        throw Error("請先將備份移至 MyPad 資料目錄以外，再進行還原。");
-      const manifest = validateBackup(source);
-      const answer = await dialog.showMessageBox(window, {
-        type: "warning",
-        buttons: ["取消", "還原並重新啟動"],
-        defaultId: 0,
-        cancelId: 0,
-        title: "還原 MyPad 備份",
-        message: "還原後將使用備份中的全部看板。",
-        detail:
-          "目前資料會另存保留；Google 設定與登入須重新完成。請先請學生停止操作。備份包含 " +
-          manifest.files.length +
-          " 份附件。",
-      });
-      if (answer.response !== 1) return null;
-      await service.close();
-      service = null;
-      const backup = directory + "-before-restore-" + Date.now();
-      fs.renameSync(directory, backup);
+      backupBusy = true;
       try {
-        fs.cpSync(source, directory, { recursive: true });
-      } catch (error) {
-        if (fs.existsSync(directory))
-          fs.renameSync(directory, directory + "-incomplete-" + Date.now());
-        fs.renameSync(backup, directory);
-        dialog.showErrorBox(
-          "還原未完成",
-          "原資料已保留，程式將重新啟動。原因：" + error.message,
-        );
+        const result = await dialog.showSaveDialog(window, {
+          title: "匯出完整備份 ZIP",
+          defaultPath: path.join(
+            app.getPath("documents"),
+            "MyPad-backup-" +
+              new Date().toISOString().replace(/[:.]/g, "-") +
+              ".zip",
+          ),
+          filters: [{ name: "MyPad 完整備份", extensions: ["zip"] }],
+        });
+        if (result.canceled) return null;
+        return await backupJob({
+          action: "export",
+          directory,
+          destination: result.filePath,
+        });
+      } finally {
+        backupBusy = false;
       }
-      app.relaunch();
-      app.exit(0);
     });
+    async function restoreBackup(folder = false) {
+      backupBusy = true;
+      let prepared;
+      const { discardStage, preserveLocalConfiguration, activateBackup } =
+        await import("../server/backup-archive.mjs");
+      try {
+        const result = await dialog.showOpenDialog(window, {
+          title: folder ? "選擇舊版備份資料夾" : "匯入備份 ZIP",
+          properties: [folder ? "openDirectory" : "openFile"],
+          ...(folder
+            ? {}
+            : { filters: [{ name: "MyPad 完整備份", extensions: ["zip"] }] }),
+        });
+        if (result.canceled) return null;
+        const source = result.filePaths[0];
+        prepared = await backupJob({
+          action: folder ? "folder" : "import",
+          source,
+          parent: path.dirname(directory),
+        });
+        const teacherEmail = service.auth.config()?.teacherEmail;
+        if (
+          teacherEmail &&
+          teacherEmail.toLowerCase() !== prepared.ownerEmail?.toLowerCase()
+        )
+          throw Error(
+            "此備份屬於另一位教師。請在原授課教師帳號設定的電腦還原；分享教材請用課程分享包。",
+          );
+        const answer = await dialog.showMessageBox(window, {
+          type: "warning",
+          buttons: ["取消", "還原並重新啟動"],
+          defaultId: 0,
+          cancelId: 0,
+          title: "還原 MyPad 備份",
+          message: "要以備份取代目前所有看板嗎？",
+          detail: `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n保留這台電腦的 Google 設定；師生須重新登入原帳號。未設定 Google 的新電腦須先完成設定。\n請先請學生停止操作。`,
+        });
+        if (answer.response !== 1) return null;
+        const localSettings = Object.fromEntries(
+          ["google", "vaultKey", "shareOrigin"].map((key) => [
+            key,
+            service.store.setting(key),
+          ]),
+        );
+        preserveLocalConfiguration(
+          prepared.stage,
+          localSettings,
+          teacherEmail,
+          prepared.ownerEmail,
+        );
+        await service.close();
+        service = null;
+        try {
+          const previous = activateBackup(prepared.stage, directory);
+          prepared = null;
+          await dialog.showMessageBox(window, {
+            type: "info",
+            buttons: ["重新啟動 MyPad"],
+            title: "還原完成",
+            message: "所有看板已還原。",
+            detail:
+              "原資料另存於：\n" +
+              previous +
+              "\n重新啟動後請使用原 Google 帳號登入。新電腦的學生連線網址請重新分享。",
+          });
+        } catch (error) {
+          dialog.showErrorBox(
+            "還原未完成",
+            "原資料已保留，程式將重新啟動。原因：" + error.message,
+          );
+        }
+        if (prepared) {
+          discardStage(prepared.stage, path.dirname(directory));
+          prepared = null;
+        }
+        backupBusy = false;
+        app.relaunch();
+        app.exit(0);
+      } finally {
+        if (prepared) discardStage(prepared.stage, path.dirname(directory));
+        backupBusy = false;
+      }
+    }
+    handler("restore", () => restoreBackup());
+    handler("restore-folder", () => restoreBackup(true));
     await window.loadFile(panel);
     // 桌面捷徑：服務就緒後直接進入網站；未設定 Google 時留在首次設定畫面。
     if (!managementOnly || pendingLaunch) {
@@ -291,6 +373,14 @@ if (!app.requestSingleInstanceLock()) {
       await openTeachingSite();
     }
     window.on("close", (event) => {
+      if (backupBusy) {
+        event.preventDefault();
+        dialog.showMessageBox(window, {
+          type: "info",
+          message: "正在處理備份或還原，請等待完成後再結束 MyPad。",
+        });
+        return;
+      }
       if (service && !app.isQuitting) {
         event.preventDefault();
         dialog
@@ -312,6 +402,10 @@ if (!app.requestSingleInstanceLock()) {
     });
   });
   app.on("before-quit", (event) => {
+    if (backupBusy) {
+      event.preventDefault();
+      return;
+    }
     if (service) {
       event.preventDefault();
       const current = service;

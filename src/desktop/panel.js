@@ -110,15 +110,33 @@ $("copyCallback").onclick = async () => {
   tell("已複製 Google 重新導向 URI。");
 };
 $("backup").onclick = () =>
-  run($("backup"), async () => {
+  storageRun($("backup"), async () => {
     tell("正在建立並核對備份…");
     const result = await window.desktop.backup();
-    tell(result ? "備份完成：" + result.folder : "已取消備份。");
+    tell(
+      result
+        ? `備份完成：${result.boards} 個看板、${result.posts} 篇貼文、${result.files} 份附件／背景。ZIP：${result.file}`
+        : "已取消備份。",
+    );
   });
-$("restore").onclick = () =>
-  run($("restore"), async () => {
-    await window.desktop.restore();
-  });
+async function storageRun(button, fn) {
+  for (const id of ["backup", "restore", "restoreFolder"])
+    $(id).disabled = true;
+  try {
+    await run(button, fn);
+  } finally {
+    for (const id of ["backup", "restore", "restoreFolder"])
+      $(id).disabled = false;
+  }
+}
+window.desktop.onBackupProgress((message) => tell(message));
+for (const id of ["restore", "restoreFolder"])
+  $(id).onclick = () =>
+    storageRun($(id), async () => {
+      tell("請選擇完整備份，檢查通過後會顯示還原確認視窗…");
+      await window.desktop[id]();
+      tell("已取消還原，目前資料未變更。");
+    });
 reload()
   .then(() => {
     if (!state.configured) selectPanel("google");

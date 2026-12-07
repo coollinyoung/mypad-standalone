@@ -12,7 +12,7 @@ const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 const app = await electron.launch({
   executablePath,
-  args: ["--user-data-dir=" + directory],
+  args: ["--user-data-dir=" + directory, "--test-random-port", "--manage"],
   env,
 });
 try {

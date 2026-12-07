@@ -25,6 +25,8 @@ Google OAuth → 公開 HTTPS 中繼頁 → 本機 /auth/callback → 驗證 →
 | `src/server/boards.mjs` | 業務操作、教師／學生權限、複製看板、匯入課程、附件授權 |
 | `src/server/google.mjs` | Drive 選檔匯入與 Classroom 班級／名單讀取 |
 | `src/server/backup.mjs` | 還原前的唯讀檔案清單、schema 及 SHA-256 驗證 |
+| `src/server/backup-archive.mjs` | ZIP64 串流匯出、受限解壓、目的端設定保留與目錄切換回復 |
+| `src/desktop/backup-worker.mjs` | 背景執行緒處理快照、壓縮與校驗，不阻塞桌面及學生 HTTP |
 | `src/web/client.js` | 看板 UI、登入與 JSON RPC；沿用原教學體驗 |
 | `src/web/core.js`、各功能 `.js` | 原 MyPad 純函式教學規則，前後端共同驗證 |
 | `docs/oauth.js` | 只轉送 code/state 至受限的區網 callback，不持有憑證 |
@@ -38,7 +40,9 @@ SQLite 採 WAL 與 FULL synchronous。一次修改在同步交易內完成，com
 
 看板複製使用新識別碼及新附件實體。刪除看板為可還原狀態，不刪原始附件。課程匯入先處於 preparing，附件全部驗證成功才轉 ready，學生看不到匯入中的半成品。
 
-完整備份使用 SQLite 一致快照，移除憑證、session、未完成作業；逐一校驗實體檔案。還原在停止服務後執行，原資料另存。不要在程式運作中只複製 `mypad.sqlite`，忽略 WAL 或附件。
+完整備份使用 SQLite VACUUM INTO 一致快照；附件索引取自同一快照。刪除憑證後 secure_delete + VACUUM 移除空閒頁殘留。固定大小緩衝區雜湊，yazl/yauzl 串流 ZIP64。匯入先檢查可用空間，僅接受固定檔名及 64 位十六進位附件名，拒絕重複項目、路徑穿越、連結、加密項目與非預期資料庫 schema。全部 SHA-256 驗證通過才顯示確認。
+
+取消只移除本次暫存目錄；確認後加入目的電腦原 Google 設定，關閉服務，再於同磁碟更名切換資料目錄。原目錄保留，切換失敗回復；完成後重啟。匯入不合併資料、不變更教師擁有權、不帶入來源 session。備份校驗可偵測損壞，不是來源簽章或內容可信度證明。不要在程式運作中只複製 `mypad.sqlite`，忽略 WAL 或附件。
 
 ## 認證與授權邊界
 

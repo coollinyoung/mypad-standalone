@@ -65,6 +65,8 @@ for (const [pkg, file] of [
   ["node-forge", "LICENSE"],
   ["qrcode", "license"],
   ["fflate", "LICENSE"],
+  ["yazl", "LICENSE"],
+  ["yauzl", "LICENSE"],
 ])
   await copyFile(
     path.join(root, "node_modules", pkg, file),

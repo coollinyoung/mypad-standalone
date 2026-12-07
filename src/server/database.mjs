@@ -24,6 +24,20 @@ import { createHash, randomBytes } from "node:crypto";
 export const randomId = () => randomBytes(32).toString("hex");
 export const hash = (value) => createHash("sha256").update(value).digest("hex");
 export const md5 = (value) => createHash("md5").update(value).digest("hex");
+/** 固定 1 MiB 緩衝區核對檔案，避免備份大型附件時把整份檔案載入記憶體。 */
+export function fileHash(file) {
+  const digest = createHash("sha256"),
+    buffer = Buffer.allocUnsafe(1024 * 1024);
+  const fd = openSync(file, "r");
+  try {
+    let count;
+    while ((count = readSync(fd, buffer, 0, buffer.length, null)))
+      digest.update(buffer.subarray(0, count));
+    return digest.digest("hex");
+  } finally {
+    closeSync(fd);
+  }
+}
 export class Store {
   constructor(directory) {
     this.directory = path.resolve(directory);
@@ -251,30 +265,37 @@ export class Store {
     if (existsSync(dbPath)) throw Error("請選擇新的備份目錄");
     this.db.exec(`VACUUM INTO '${dbPath.replaceAll("'", "''")}'`);
     const backupDb = new DatabaseSync(dbPath);
-    backupDb.exec(
-      "DELETE FROM records; DELETE FROM settings WHERE key IN ('google','vaultKey','shareOrigin');",
-    );
-    // 尚未完成的匯入與上傳不算教材；備份保留所有已確認保存的看板與附件。
-    for (const row of backupDb.prepare("SELECT * FROM boards").all()) {
-      if (JSON.parse(row.meta).status === "preparing") {
-        backupDb.prepare("DELETE FROM boards WHERE id=?").run(row.id);
-        continue;
+    let entries;
+    try {
+      // 必須清除 SQLite 空閒頁中的舊密鑰，不能只讓 SQL 查不到該筆資料。
+      backupDb.exec(
+        "PRAGMA journal_mode=DELETE; PRAGMA secure_delete=ON; DELETE FROM records; DELETE FROM settings WHERE key IN ('google','vaultKey','shareOrigin');",
+      );
+      // 尚未完成的匯入與上傳不算教材；備份保留所有已確認保存的看板與附件。
+      for (const row of backupDb.prepare("SELECT * FROM boards").all()) {
+        if (JSON.parse(row.meta).status === "preparing") {
+          backupDb.prepare("DELETE FROM boards WHERE id=?").run(row.id);
+          continue;
+        }
+        const data = JSON.parse(row.data);
+        data.assets = (data.assets || []).filter((a) => a.status === "ready");
+        backupDb
+          .prepare("UPDATE boards SET data=? WHERE id=?")
+          .run(JSON.stringify(data), row.id);
       }
-      const data = JSON.parse(row.data);
-      data.assets = (data.assets || []).filter((a) => a.status === "ready");
-      backupDb
-        .prepare("UPDATE boards SET data=? WHERE id=?")
-        .run(JSON.stringify(data), row.id);
+      // 附件清單與資料庫使用同一個快照，匯出期間新增的資料留待下一次備份。
+      entries = backupDb.prepare("SELECT * FROM files ORDER BY id").all();
+      backupDb.exec("VACUUM");
+    } finally {
+      backupDb.close();
     }
-    backupDb.close();
     mkdirSync(path.join(destination, "files"), { recursive: true });
-    const entries = [];
-    for (const row of this.db.prepare("SELECT * FROM files").all()) {
+    for (const row of entries) {
       const source = this.filePath(row.id);
-      const bytes = readFileSync(source);
-      if (hash(bytes) !== row.sha256) throw Error("備份時附件完整性檢查失敗");
-      copyFileSync(source, path.join(destination, "files", row.id + ".bin"));
-      entries.push(row);
+      const target = path.join(destination, "files", row.id + ".bin");
+      copyFileSync(source, target);
+      if (statSync(target).size !== row.size || fileHash(target) !== row.sha256)
+        throw Error("備份時附件完整性檢查失敗");
     }
     writeFileSync(
       path.join(destination, "backup.json"),
@@ -283,7 +304,7 @@ export class Store {
           format: "mypad-standalone-backup",
           version: 1,
           createdAt: new Date().toISOString(),
-          databaseSha256: hash(readFileSync(dbPath)),
+          databaseSha256: fileHash(dbPath),
           files: entries,
         },
         null,

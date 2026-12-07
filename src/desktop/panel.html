@@ -154,20 +154,30 @@
         </article>
         <div class="grid">
           <article class="card">
-            <h2>建立完整備份</h2>
+            <h2>一鍵匯出 · 帶走整個教學空間</h2>
             <p>
-              包含所有看板、學生作品、留言及附件。備份會核對每份檔案，並排除登入密鑰與
-              session。
+              將所有看板、SQLite
+              資料庫、貼文、留言、按讚、學生名單、附件與背景圖片打包成一個
+              ZIP。保留已保存的內容；不包含 Google
+              密鑰、登入狀態或尚未完成的上傳。
             </p>
-            <button id="backup" class="primary">選擇位置並備份</button>
+            <button id="backup" class="primary">匯出完整備份 ZIP</button>
           </article>
           <article class="card">
-            <h2>還原備份</h2>
+            <h2>一鍵匯入 · 換電腦繼續教學</h2>
             <p>
-              還原前會驗證完整性並顯示確認；目前資料會另外保留，完成後重新啟動並設定
-              Google 登入。
+              選擇 ZIP
+              即可還原，不用自行解壓縮。先核對完整性，再確認取代全部看板；原資料會另外保留。沿用這台電腦的
+              Google 設定，重新登入原帳號即可使用。
             </p>
-            <button id="restore" class="secondary">選擇備份資料夾</button>
+            <button id="restore" class="secondary">匯入備份 ZIP</button>
+            <details>
+              <summary>舊版資料夾備份</summary>
+              <p class="hint">選擇含 backup.json 的完整備份資料夾。</p>
+              <button id="restoreFolder" class="secondary">
+                匯入舊版備份資料夾
+              </button>
+            </details>
           </article>
         </div>
         <p class="hint">
