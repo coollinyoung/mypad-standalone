@@ -5489,3 +5489,6 @@ body.sticky-viewing {
 #coTeacherLink {
   margin-top: 8px;
 }
+
+/* 學生課程清單只呈現伺服器已驗證的成員課程，行動版亦可直接點選。 */
+.student-course-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:24px 0}.student-course-card{display:block;padding:22px;border:1px solid #c8dad7;border-radius:16px;background:#f1f8f6;color:#154b47;text-decoration:none;font-weight:700;overflow-wrap:anywhere}.student-course-card:hover,.student-course-card:focus-visible{background:#e0f0eb;outline:2px solid #217c73;outline-offset:2px}

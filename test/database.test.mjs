@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Store, hash, randomId } from "../src/server/database.mjs";
+import { BoardService } from "../src/server/boards.mjs";
 import { validateBackup } from "../src/server/backup.mjs";
 import {
   fixture,
@@ -120,6 +121,35 @@ test("home join keeps removed-member restrictions and root-course routing", (t) 
   root.data.members.find(m => m.sub === student.sub).status = "removed";
   store.saveBoard(root);
   assert.throws(() => call("joinByCode", [root.meta.joinCode], student), e => e.code === "MEMBER_REMOVED");
+});
+test("joined courses survive database reopen and code changes; exclude other users, removed and deleted courses", (t) => {
+  const { call, store, directory } = fixture(t),
+    course = call("createBlankBoard", [{ operationId: operation(), title: "已加入的課程" }]),
+    privateCourse = call("createBlankBoard", [{ operationId: operation(), title: "未加入的課程" }]);
+  call("joinClass", [course.joinCode], student, course.boardId);
+  const row = store.board(course.boardId);
+  row.meta.joinCode = "999999";
+  store.saveBoard(row);
+  const reopened = new Store(directory), service = new BoardService(reopened);
+  t.after(() => reopened.close());
+  const list = identity => service.call("", "listJoinedBoards", [], identity, "http://127.0.0.1:43110");
+  assert.deepEqual(list(student).boards.map(b => b.id).sort(), ["", course.boardId].sort());
+  assert.equal(list(student).boards.some(b => b.id === privateCourse.boardId), false);
+  assert.equal(JSON.stringify(list(student)).includes("999999"), false);
+  assert.deepEqual(list({ sub: "different-google-id", email: student.email }).boards, []);
+  assert.throws(() => list(null), e => e.code === "LOGIN_REQUIRED");
+  for (const status of ["deleted", "preparing"]) {
+    row.meta.status = status; store.saveBoard(row);
+    assert.deepEqual(list(student).boards.map(b => b.id), [""]);
+  }
+  row.meta.status = "ready";
+  row.data.members.find(m => m.sub === student.sub).status = "removed";
+  store.saveBoard(row);
+  assert.deepEqual(list(student).boards.map(b => b.id), [""]);
+  // 預設看板刪除不影響查詢仍有效的其他課程。
+  row.data.members.find(m => m.sub === student.sub).status = "active";store.saveBoard(row);
+  const root=store.board("");root.meta.status="deleted";store.saveBoard(root);
+  assert.deepEqual(list(student).boards.map(b => b.id), [course.boardId]);
 });
 test("100 MiB resumable attachment survives lost acknowledgment and reopen, exact SHA256", (t) => {
   const { call, store, directory } = fixture(t),

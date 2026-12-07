@@ -125,6 +125,15 @@ export class BoardService {
   }
   dispatch(id, name, args, identity, origin) {
     if (!identity) fail("LOGIN_REQUIRED", "請先使用 Google 登入。");
+    // 課程資格存於 SQLite，以 Google sub 識別身分；不依賴分頁記憶或保存班級代碼。
+    // 只回傳此帳號仍可進入的課程摘要，刪除／準備中看板與已移除學生一律排除。
+    if (name === "listJoinedBoards") {
+      return {
+        boards: this.store.boards()
+          .filter((r) => r.meta.status === "ready" && C.memberOf(r.data, identity)?.status === "active")
+          .map((r) => ({ id: r.id, title: r.data.title, url: this.url(origin, r.id) })),
+      };
+    }
     // 一般主入口尚未選定課程：只用正確代碼尋找可加入的看板，不能公開課程清單。
     // 特定看板網址仍使用 joinClass，不能拿另一門課的代碼默默切換課程。
     if (name === "joinByCode") {

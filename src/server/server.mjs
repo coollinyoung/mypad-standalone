@@ -124,7 +124,7 @@ export async function startServer({
       let value;
       if (name === "getPublicInfo")
         value = {
-          version: "1.0.2",
+          version: "1.0.3",
           ready: !!auth.config(),
           pollSeconds: 3,
           standalone: true,
@@ -211,7 +211,7 @@ export async function startServer({
     const allowed = {
       board: /^[a-f0-9]{64}$/,
       wordcloud: /^[a-f0-9]{64}$/,
-      view: /^(home|board)$/,
+      view: /^(home|board|courses)$/,
       embed: /^(board|slides|preview)$/,
       autoplay: /^1$/,
     };
@@ -233,7 +233,7 @@ export async function startServer({
       fallthrough: false,
     }),
   );
-  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.2" }));
+  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.3" }));
   app.use((err, req, res, next) => {
     if (!res.headersSent)
       errorReply(res, {

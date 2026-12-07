@@ -61,6 +61,7 @@ const homeIntent = wantsTeacherHome({
   embed: embedMode,
 });
 const joinFromHome = homeIntent && !boardId;
+let studentLandingGeneration = 0;
 const hostedStorage = createHostedStorage(
   window,
   document.body.dataset.entryOrigin,
@@ -535,6 +536,10 @@ function stopCamera() {
  * resetLogin — 登出／登入過期時停止排程、關閉功能視窗並清除身分與媒體快取。已在途的請求還可能回來，因此其他回呼仍需做身分檢查。
  */
 function resetLogin() {
+  studentLandingGeneration++;
+  $('studentCourses').hidden = true;
+  $('studentCourseList').replaceChildren();
+  $('studentCoursesButton').hidden = true;
   homeUI.reset();
   viewAccess.reset();
   state.previewTeacher = false;
@@ -780,6 +785,52 @@ function showJoinPanel() {
   $('logoutButton').hidden = false;
   menuUI.sync();
 }
+/** 只開啟伺服器核可的同源課程；課程網址不帶班級代碼或登入憑證。 */
+function enterCourse(url) {
+  const destination = new URL(url, location.href);
+  if (destination.origin !== location.origin || destination.pathname !== '/')
+    throw new Error('課程連結不正確，請重新整理後再試。');
+  location.assign(destination.href);
+}
+/**
+ * 以伺服器保存的加入紀錄恢復課程。新分頁／重新登入不需重填代碼；
+ * 一門課直接開啟，多門課列出選項。明確要求「我的課程」時保留選課畫面。
+ */
+async function openStudentCourses() {
+  const token = state.token, generation = ++studentLandingGeneration;
+  boardPolling.stop();
+  $('joinPanel').hidden = true;
+  try {
+    const result = await api('listJoinedBoards', token);
+    if (token !== state.token || generation !== studentLandingGeneration) return;
+    if (result.boards.length === 1 && document.body.dataset.view !== 'courses') {
+      enterCourse(result.boards[0].url);
+      return;
+    }
+    $('studentCourseList').replaceChildren();
+    for (const course of result.boards) {
+      const link = document.createElement('a');
+      link.className = 'student-course-card';
+      link.textContent = course.title;
+      const url = new URL(course.url, location.href);
+      if (url.origin !== location.origin || url.pathname !== '/') continue;
+      link.href = url.href;
+      $('studentCourseList').append(link);
+    }
+    $('studentCourses').hidden = result.boards.length === 0;
+    $('loginPanel').hidden = true;
+    $('loginLoading').hidden = true;
+    syncAccount();
+    if (!result.boards.length) showJoinPanel();
+  } catch (error) {
+    if (token !== state.token || generation !== studentLandingGeneration) return;
+    // 網路錯誤不是未加入；提供重試，不要求使用者重新輸入已用過的班級代碼。
+    $('loginLoading').hidden = true;
+    $('studentCourses').hidden = false;
+    $('studentCourseList').replaceChildren();
+    handle(error);
+  }
+}
 /**
  * blobFrom：把附件回應轉成瀏覽器 Blob，供預覽或下載使用。
  */
@@ -983,6 +1034,8 @@ function render(force = false) {
   copyUI.sync();
   $('loginPanel').hidden = true;
   $('joinPanel').hidden = true;
+  $('studentCourses').hidden = true;
+  $('studentCoursesButton').hidden = b.role !== 'student' || !!b.studentView;
   $('board').hidden = false;
   $('boardTools').hidden = false;
   syncAccount();
@@ -1994,10 +2047,7 @@ $('joinForm').onsubmit = async (e) => {
     const result = await api(joinFromHome ? 'joinByCode' : 'joinClass', state.token, $('joinCode').value);
     if (joinFromHome) {
       // 同源切換保留此分頁的登入；只接受本站根路徑，不能成為任意網址跳轉入口。
-      const destination = new URL(result.url, location.href);
-      if (destination.origin !== location.origin || destination.pathname !== '/')
-        throw new Error('課程連結不正確，請重新整理後再試。');
-      location.assign(destination.href);
+      enterCourse(result.url);
       return;
     }
     await refresh();
@@ -2535,14 +2585,19 @@ function goTeacherHome() {
   link.click();
 }
 $('teacherHomeButton').onclick = goTeacherHome;
+$('studentCoursesButton').onclick = () => enterCourse('/?view=courses');
+$('studentCourseJoin').onclick = showJoinPanel;
+$('studentCourseRetry').onclick = openStudentCourses;
+$('studentCourseLogout').onclick = () => $('logoutButton').click();
 /**
  * openLanding：依登入角色與明確指定的目的地決定首頁或課程畫面。
  */
 async function openLanding() {
+  const token = state.token;
   if (homeIntent && !wordCloudUI.pendingTarget()) {
     const shown = await homeUI.open({ automatic: true });
-    if (shown || !state.token) return;
-    if (joinFromHome) return showJoinPanel();
+    if (shown || !state.token || token !== state.token) return;
+    if (joinFromHome) return openStudentCourses();
   }
   return refresh();
 }

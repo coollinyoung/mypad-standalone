@@ -126,10 +126,10 @@ test("browser: main entrance code opens selected course and keeps login, post an
   const { service, call, pageFor } = await browserFixture(t),
     course = call("createBlankBoard", [{ operationId: operation(), title: "代碼選課測試" }]),
     row = service.store.board(course.boardId),
-    page = await pageFor(student);
+    page = await pageFor({ sub: "new-student", email: "new@example.test", name: "新同學" });
   row.meta.joinCode = "012345";
   service.store.saveBoard(row);
-  // 此學生已加入預設看板，主入口仍須提供代碼選課，不逕自進入預設課程。
+  // 新學生還沒有課程，只有第一次加入才需要代碼。
   await page.goto(service.localUrl);
   await page.getByRole("heading", { name: "輸入班級代碼，進入課程" }).waitFor();
   await page.locator("#joinCode").fill(" ０１２３４５ ");
@@ -148,6 +148,64 @@ test("browser: main entrance code opens selected course and keeps login, post an
   assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
   assert.equal(service.store.board("").data.posts.length, 0);
   assert.equal(service.store.board(course.boardId).data.posts.length, 1);
+});
+test("browser: returning student opens one joined course across main entry, new login and changed class code", async (t) => {
+  const { service, pageFor } = await browserFixture(t);
+  const row=service.store.board("");row.meta.joinCode="876543";service.store.saveBoard(row);
+  for (let login = 0; login < 2; login++) {
+    const page=await pageFor(student); // 獨立瀏覽器 context 與新 session，不能靠舊分頁記憶。
+    for (let visit=0; visit<2; visit++) {
+      await page.goto(service.localUrl);
+      await page.waitForURL(url=>url.searchParams.get("view")==="board");
+      await page.locator("#board:not([hidden])").waitFor();
+      assert.equal(await page.locator("#joinPanel").isVisible(),false);
+      assert.equal(await page.locator("#loginButton").isVisible(),false);
+    }
+    await page.reload();
+    await page.locator("#board:not([hidden])").waitFor();
+    assert.equal(await page.locator("#joinPanel").isVisible(),false);
+    await page.locator("#menuButton").click();
+    await page.locator('[data-settings-page="account"]').click();
+    await page.locator("#studentCoursesButton").click();
+    await page.waitForURL(url=>url.searchParams.get("view")==="courses");
+    await page.locator("#studentCourses:not([hidden])").waitFor();
+    assert.equal(await page.locator("#studentCourseList a").count(),1);
+    await page.locator("#studentCourseJoin").click();
+    await page.locator("#joinPanel:not([hidden])").waitFor();
+  }
+});
+test("browser: multiple joined courses can be chosen without code and another course can still be joined", async (t) => {
+  const { service, call, pageFor }=await browserFixture(t),
+    course=call("createBlankBoard",[{operationId:operation(),title:"自然課程"}]),
+    otherCourse=call("createBlankBoard",[{operationId:operation(),title:"下一門課程"}]);
+  service.boards.call(course.boardId,"joinClass",[course.joinCode],student,service.localUrl);
+  const page=await pageFor(student);
+  await page.goto(service.localUrl);
+  await page.locator("#studentCourses:not([hidden])").waitFor();
+  assert.equal(await page.locator("#studentCourseList a").count(),2);
+  assert.equal(await page.locator("#joinPanel").isVisible(),false);
+  assert.equal(await page.getByRole("link",{name:"下一門課程",exact:true}).count(),0);
+  await page.getByRole("link",{name:"自然課程",exact:true}).click();
+  await page.waitForURL(url=>url.searchParams.get("board")===course.boardId);
+  await page.locator("#board:not([hidden])").waitFor();
+  await page.goto(service.localUrl+"?view=courses");
+  await page.locator("#studentCourses:not([hidden])").waitFor();
+  await page.locator("#studentCourseJoin").click();
+  await page.locator("#joinCode").fill(otherCourse.joinCode);
+  await page.locator("#joinForm button").click();
+  await page.waitForURL(url=>url.searchParams.get("board")===otherCourse.boardId);
+  await page.locator("#board:not([hidden])").waitFor();
+});
+test("browser: joined-course network failure offers retry without claiming a new class code is required", async (t) => {
+  const { service,pageFor }=await browserFixture(t),page=await pageFor(student);
+  await page.route("**/api/rpc",route=>route.request().postDataJSON().name==="listJoinedBoards"?route.abort():route.continue());
+  await page.goto(service.localUrl);
+  await page.locator("#studentCourses:not([hidden])").waitFor();
+  assert.equal(await page.locator("#joinPanel").isVisible(),false);
+  await page.unroute("**/api/rpc");
+  await page.locator("#studentCourseRetry").click();
+  await page.waitForURL(url=>url.searchParams.get("view")==="board");
+  await page.locator("#board:not([hidden])").waitFor();
 });
 test("browser: private PDF opens, changes pages, zooms and Escape returns to board", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
