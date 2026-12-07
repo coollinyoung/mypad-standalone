@@ -11,7 +11,37 @@ const {
 const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
-let window, service, pendingGoogle;
+let window,
+  service,
+  pendingGoogle,
+  pendingLaunch = false;
+const managementOnly = process.argv.includes("--manage");
+const boardUrl = () => (service ? service.localUrl + "?view=home" : null);
+async function openTeachingSite() {
+  if (!service) {
+    pendingLaunch = true;
+    return;
+  }
+  try {
+    if (!service.auth.config()) {
+      if (window) {
+        if (window.isMinimized()) window.restore();
+        window.show();
+        window.focus();
+      }
+      return;
+    }
+    // 已有服務時直接開網站；不重啟伺服器，不中斷正在上課的學生。
+    await shell.openExternal(boardUrl());
+  } catch (error) {
+    if (window) {
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+    }
+    dialog.showErrorBox("無法開啟 MyPad 看板", error.message);
+  }
+}
 app.setName("MyPad Standalone");
 // 標準 Chromium --user-data-dir 也適用於桌面管理資料，供資訊人員與隔離測試使用。
 const customData = app.commandLine.getSwitchValue("user-data-dir");
@@ -22,7 +52,11 @@ if (customData) {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
+  app.on("second-instance", (_event, argv) => {
+    if (!argv.includes("--manage")) {
+      void openTeachingSite();
+      return;
+    }
     if (window) {
       if (window.isMinimized()) window.restore();
       window.show();
@@ -178,7 +212,7 @@ if (!app.requestSingleInstanceLock()) {
       service.store.setSetting("shareOrigin", url);
       return state();
     });
-    handler("open-board", () => shell.openExternal(service.localUrl));
+    handler("open-board", openTeachingSite);
     handler("open-help", () =>
       shell.openExternal("https://coollinyoung.github.io/mypad-standalone/"),
     );
@@ -250,6 +284,11 @@ if (!app.requestSingleInstanceLock()) {
       app.exit(0);
     });
     await window.loadFile(panel);
+    // 桌面捷徑：服務就緒後直接進入網站；未設定 Google 時留在首次設定畫面。
+    if (!managementOnly || pendingLaunch) {
+      pendingLaunch = false;
+      await openTeachingSite();
+    }
     window.on("close", (event) => {
       if (service && !app.isQuitting) {
         event.preventDefault();

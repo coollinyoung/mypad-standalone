@@ -2,11 +2,15 @@
 
 ## 1. 安裝程式
 
-到 [v1.0.0 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.0) 下載 `MyPad-Standalone-Setup-1.0.0-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+到 [v1.0.1 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.1) 下載 `MyPad-Standalone-Setup-1.0.1-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
 
 可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
 
 開啟 MyPad Standalone，第一次會顯示「Google 登入設定」。程式本身不會更動舊版 Apps Script 或 Drive 資料。
+
+桌面捷徑名稱為 **「MyPad 一鍵開啟看板」**。Google 設定完成後，每次雙擊會啟動服務，並在預設瀏覽器開啟「我的看板」。服務已在執行時，再次雙擊只會開啟網站，不會中斷學生。登入狀態保存在各分頁中，同一分頁重新整理可保留；另開新分頁或登入到期時仍須親自完成 Google 登入。管理視窗請保持開啟，結束程式會停止學生連線。
+
+只需開啟設定時，可用 `"MyPad Standalone.exe" --manage`，不會自動開瀏覽器。
 
 ## 2. 設定自己的 Google 登入（首次一次）
 
@@ -25,6 +29,8 @@ Windows 版免 Apps Script 部署，但保留 Google 身分驗證，所以仍需
 6. 下載這個用戶端的 JSON。不要把 JSON 上傳 GitHub、放進課程包或貼到聊天；這份檔案包含密鑰。
 7. 回到 Windows 程式按「匯入 OAuth JSON」，選擇剛下載的檔案；填寫**授課教師的完整 Google Email**，按儲存。
 8. 回到「教學空間」按「開啟教師看板」，親自完成 Google 帳號選擇與授權。完成後會回到原瀏覽器的本機看板。
+
+若由既有 MyPad Google 專案沿用登入用戶端，只要額外新增上方 Windows 版回跳網址；請保留原本的 Apps Script／線上入口 URI。請勿將含密鑰的 JSON 放進 GitHub 或分享包。
 
 完整值只由本機主程序處理，使用 Windows DPAPI 加密保存；桌面畫面只顯示 client ID。Google 設定完成後不可直接更換現有資料擁有者 Email；其他教師使用自己的安裝及課程匯入，或加入指定看板的協同教師。
 

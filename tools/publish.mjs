@@ -60,7 +60,7 @@ if (pageResponse.status === 404) {
   console.log("Enabled GitHub Pages from main/docs.");
 } else if (!pageResponse.ok)
   throw Error("Cannot inspect Pages " + pageResponse.status);
-const existing = await fetch(base + "/releases/tags/v1.0.0", { headers });
+const existing = await fetch(base + "/releases/tags/v1.0.1", { headers });
 let release;
 if (existing.ok) {
   release = await existing.json();
@@ -70,19 +70,19 @@ if (existing.ok) {
   release = await json(
     base + "/releases",
     body({
-      tag_name: "v1.0.0",
+      tag_name: "v1.0.1",
       target_commitish: commit,
-      name: "MyPad Standalone v1.0.0｜Windows 11 教師試用版",
+      name: "MyPad Standalone v1.0.1｜Windows 11 教師試用版",
       draft: true,
       prerelease: true,
-      body: readFileSync(path.join(root, "docs/releases/v1.0.0.md"), "utf8"),
+      body: readFileSync(path.join(root, "docs/releases/v1.0.1.md"), "utf8"),
     }),
   );
 } else throw Error("Cannot inspect release " + existing.status);
 const assets = [];
 for (const name of [
-  "MyPad-Standalone-Setup-1.0.0-x64.exe",
-  "MyPad-Standalone-Guide-1.0.0.zip",
+  "MyPad-Standalone-Setup-1.0.1-x64.exe",
+  "MyPad-Standalone-Guide-1.0.1.zip",
   "SHA256SUMS.txt",
 ]) {
   const bytes = readFileSync(path.join(root, "release", name));

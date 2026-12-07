@@ -64,11 +64,63 @@ try {
   await page.screenshot({ path: "artifacts/desktop-classroom.png" });
   await page.locator('[data-panel="storage"]').click();
   await page.locator("#dataDirectory").filter({ hasText: directory }).waitFor();
+  // 真正主程序的第二次啟動事件：只打開教學網站，不能重啟服務或清除資料。
+  // 使用隔離資料中的虛構設定與攔截的 shell，不啟動外部 Google 登入。
+  const launcher = await app.evaluate(async ({ app, shell, safeStorage }) => {
+    const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
+    const path = process.getBuiltinModule("node:path");
+    const db = new DatabaseSync(
+      path.join(app.getPath("userData"), "data", "mypad.sqlite"),
+    );
+    const encrypted = safeStorage
+      .encryptString(JSON.stringify({ teacherEmail: "test@example.invalid" }))
+      .toString("base64");
+    db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
+      "google",
+      JSON.stringify(encrypted),
+    );
+    db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
+      "launcher-test",
+      JSON.stringify("preserved"),
+    );
+    const opened = [],
+      original = shell.openExternal;
+    shell.openExternal = async (url) => {
+      opened.push(url);
+    };
+    try {
+      app.emit("second-instance", {}, [app.getPath("exe")], "");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      app.emit("second-instance", {}, [app.getPath("exe"), "--manage"], "");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return {
+        opened,
+        preserved: JSON.parse(
+          db
+            .prepare("SELECT value FROM settings WHERE key=?")
+            .get("launcher-test").value,
+        ),
+      };
+    } finally {
+      shell.openExternal = original;
+      db.close();
+    }
+  });
+  assert.deepEqual(launcher.opened, [state.localUrl + "?view=home"]);
+  assert.equal(launcher.preserved, "preserved");
+  assert.equal(
+    (await fetch(state.localUrl + "health").then((r) => r.json())).ok,
+    true,
+  );
   writeFileSync(
     "artifacts/desktop-smoke.json",
-    JSON.stringify({ passed: true, executablePath, ...security }, null, 2),
+    JSON.stringify(
+      { passed: true, executablePath, ...security, launcher },
+      null,
+      2,
+    ),
   );
-  console.log(JSON.stringify({ passed: true, ...security }));
+  console.log(JSON.stringify({ passed: true, ...security, launcher }));
 } finally {
   await app.evaluate(({ app }) => {
     app.isQuitting = true;
