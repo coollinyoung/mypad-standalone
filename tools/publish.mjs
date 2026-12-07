@@ -1,0 +1,155 @@
+/**
+ * 維護者發布工具。只在明確要求發布時手動執行。
+ * 使用既有 Git credential helper，不記錄憑證；先草稿上傳並比對 SHA-256，最後才公開。
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import path from "node:path";
+const root = path.resolve(import.meta.dirname, "..");
+const credentials = execFileSync("git", ["credential", "fill"], {
+  cwd: root,
+  input: "protocol=https\nhost=github.com\n\n",
+  encoding: "utf8",
+  stdio: ["pipe", "pipe", "pipe"],
+  env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+});
+const token = credentials
+  .split("\n")
+  .find((l) => l.startsWith("password="))
+  ?.slice(9)
+  .trim();
+if (!token) throw Error("Existing Git credential unavailable");
+const headers = {
+  Authorization: "Bearer " + token,
+  Accept: "application/vnd.github+json",
+  "X-GitHub-Api-Version": "2022-11-28",
+  "User-Agent": "MyPad-Standalone-release",
+};
+const base = "https://api.github.com/repos/coollinyoung/mypad-standalone";
+async function json(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: { ...headers, ...options.headers },
+  });
+  const value = await response.json();
+  if (!response.ok)
+    throw Error(
+      "GitHub request failed " + response.status + ": " + value.message,
+    );
+  return value;
+}
+const body = (value) => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(value),
+});
+const commit = execFileSync("git", ["rev-parse", "HEAD"], {
+  cwd: root,
+  encoding: "utf8",
+}).trim();
+const head = await json(base + "/git/ref/heads/main");
+if (head.object.sha !== commit)
+  throw Error("Remote head differs from inspected local commit");
+const pageResponse = await fetch(base + "/pages", { headers });
+if (pageResponse.status === 404) {
+  await json(
+    base + "/pages",
+    body({ source: { branch: "main", path: "/docs" } }),
+  );
+  console.log("Enabled GitHub Pages from main/docs.");
+} else if (!pageResponse.ok)
+  throw Error("Cannot inspect Pages " + pageResponse.status);
+const existing = await fetch(base + "/releases/tags/v1.0.0", { headers });
+let release;
+if (existing.ok) {
+  release = await existing.json();
+  if (!release.draft)
+    throw Error("Release already published; will not overwrite assets");
+} else if (existing.status === 404) {
+  release = await json(
+    base + "/releases",
+    body({
+      tag_name: "v1.0.0",
+      target_commitish: commit,
+      name: "MyPad Standalone v1.0.0｜Windows 11 教師試用版",
+      draft: true,
+      prerelease: true,
+      body: readFileSync(path.join(root, "docs/releases/v1.0.0.md"), "utf8"),
+    }),
+  );
+} else throw Error("Cannot inspect release " + existing.status);
+const assets = [];
+for (const name of [
+  "MyPad-Standalone-Setup-1.0.0-x64.exe",
+  "MyPad-Standalone-Guide-1.0.0.zip",
+  "SHA256SUMS.txt",
+]) {
+  const bytes = readFileSync(path.join(root, "release", name));
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  let asset = release.assets?.find((a) => a.name === name);
+  if (!asset) {
+    console.log("Uploading " + name + " (" + bytes.length + " bytes)");
+    asset = await json(
+      release.upload_url.replace(/\{.*$/, "") +
+        "?name=" +
+        encodeURIComponent(name),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "Content-Length": String(bytes.length),
+        },
+        body: bytes,
+      },
+    );
+  }
+  const back = await fetch(asset.url, {
+    headers: { ...headers, Accept: "application/octet-stream" },
+  });
+  if (!back.ok) throw Error("Cannot verify uploaded asset " + back.status);
+  const verified = createHash("sha256")
+    .update(Buffer.from(await back.arrayBuffer()))
+    .digest("hex");
+  if (verified !== sha256)
+    throw Error("Release asset checksum mismatch: " + name);
+  assets.push({
+    name,
+    bytes: bytes.length,
+    sha256,
+    url: asset.browser_download_url,
+  });
+  console.log("Verified download SHA-256: " + name);
+}
+release = await json(base + "/releases/" + release.id, {
+  ...body({ draft: false, prerelease: true, make_latest: "false" }),
+  method: "PATCH",
+});
+await json(base, {
+  ...body({
+    description:
+      "Windows 11 共學牆：Google 登入、SQLite、校園網路與獨立安裝程式。",
+    homepage: "https://coollinyoung.github.io/mypad-standalone/",
+  }),
+  method: "PATCH",
+});
+writeFileSync(
+  path.join(root, "artifacts/publication.json"),
+  JSON.stringify(
+    {
+      commit,
+      release: release.html_url,
+      prerelease: release.prerelease,
+      assets,
+    },
+    null,
+    2,
+  ),
+);
+console.log(
+  JSON.stringify({
+    published: release.html_url,
+    prerelease: release.prerelease,
+    assets: assets.length,
+  }),
+);

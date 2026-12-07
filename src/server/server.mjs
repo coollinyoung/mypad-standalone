@@ -1,0 +1,279 @@
+/** LAN HTTP 入口。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
+import express from "express";
+import http from "node:http";
+import https from "node:https";
+import { networkInterfaces } from "node:os";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { Store, hash } from "./database.mjs";
+import { BoardService } from "./boards.mjs";
+import { Authentication } from "./auth.mjs";
+import { GoogleServices } from "./google.mjs";
+import { fail } from "../web/core.js";
+
+export function lanNetworks(interfaces = networkInterfaces()) {
+  // 優先顯示實體 Wi-Fi／乙太網路，避免把 Hyper-V／WSL 虛擬介面發給學生。
+  return Object.entries(interfaces)
+    .flatMap(([name, values]) => (values || []).map((v) => ({ ...v, name })))
+    .filter(
+      (v) =>
+        v.family === "IPv4" &&
+        !v.internal &&
+        // 臺灣校園也可能把公有 IPv4 配在實體網卡；只排除不可分享的特殊位址。
+        !/^(0\.|127\.|169\.254\.|22[4-9]\.|2[3-5]\d\.)/.test(v.address),
+    )
+    .sort(
+      (a, b) =>
+        Number(
+          /virtual|vethernet|vmware|wsl|docker|vpn|tap|hyper-v/i.test(a.name),
+        ) -
+        Number(
+          /virtual|vethernet|vmware|wsl|docker|vpn|tap|hyper-v/i.test(b.name),
+        ),
+    )
+    .map(({ name, address }) => ({ name, address }));
+}
+export const lanAddresses = () => lanNetworks().map((v) => v.address);
+const escape = (s) =>
+  String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const errorReply = (res, error) =>
+  res.status(error.code === "LOGIN_REQUIRED" ? 401 : 400).json({
+    ok: false,
+    error: {
+      code: error.code || "SERVICE_ERROR",
+      message: error.code
+        ? error.message
+        : "操作未完成，資料未確認保存。請保留草稿後重試。",
+    },
+  });
+export async function startServer({
+  directory,
+  dist,
+  port = 43110,
+  host = "0.0.0.0",
+  vault,
+  authOptions = {},
+  tls = null,
+}) {
+  const store = new Store(directory),
+    boards = new BoardService(store),
+    auth = new Authentication(store, boards, vault, authOptions),
+    google = new GoogleServices(store, boards, auth);
+  const app = express();
+  app.disable("x-powered-by");
+  const server = tls ? https.createServer(tls, app) : http.createServer(app);
+  server.requestTimeout = 120000;
+  const scheme = tls ? "https" : "http",
+    rate = new Map();
+  let listenPort = port;
+  const originFor = (req) => {
+    const url = new URL(scheme + "://" + req.headers.host);
+    if (
+      !["127.0.0.1", "localhost", ...lanAddresses()].includes(url.hostname) ||
+      Number(url.port || 80) !== listenPort ||
+      url.username ||
+      url.password
+    )
+      fail("HOST", "請使用老師程式顯示的校園網路網址。");
+    return url.origin;
+  };
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      req.mypadOrigin = originFor(req);
+      next();
+    } catch (e) {
+      errorReply(res, e);
+    }
+  });
+  app.use("/api", express.json({ limit: "12mb", strict: true }));
+  app.post("/api/rpc", async (req, res) => {
+    try {
+      if (
+        req.get("X-MyPad-Request") !== "1" ||
+        (req.get("Origin") && req.get("Origin") !== req.mypadOrigin)
+      )
+        fail("ORIGIN", "不接受跨網站操作。");
+      const { boardId = "", name, args = [] } = req.body || {};
+      if (
+        typeof boardId !== "string" ||
+        typeof name !== "string" ||
+        !Array.isArray(args) ||
+        args.length > 8
+      )
+        fail("INVALID_INPUT", "操作格式不正確");
+      const key =
+          req.socket.remoteAddress +
+          (["beginLogin", "finishLogin"].includes(name) ? ":auth" : ":rpc"),
+        bucket = rate.get(key) || { count: 0, until: Date.now() + 60000 };
+      if (bucket.until < Date.now()) {
+        bucket.count = 0;
+        bucket.until = Date.now() + 60000;
+      }
+      if (++bucket.count > (key.endsWith(":auth") ? 60 : 12000))
+        fail("RATE_LIMIT", "請稍候再試");
+      rate.set(key, bucket);
+      let value;
+      if (name === "getPublicInfo")
+        value = {
+          version: "1.0.0",
+          ready: !!auth.config(),
+          pollSeconds: 3,
+          standalone: true,
+        };
+      else if (name === "beginLogin")
+        value = auth.begin(
+          boardId,
+          args[0],
+          req.mypadOrigin,
+          args[1] === "home" ? "home" : "board",
+        );
+      else if (name === "finishLogin") value = auth.finish(boardId, ...args);
+      else if (name === "logout") value = auth.logout(args[0]);
+      else if (name === "beginDriveConnect" || name === "beginClassroomConnect")
+        value = auth.begin(
+          boardId,
+          args[1],
+          req.mypadOrigin,
+          "board",
+          args[0],
+          name === "beginDriveConnect" ? "drive" : "classroom",
+        );
+      else {
+        const token = args[0],
+          identity = auth.session(token).identity;
+        if (
+          [
+            "getClassroomRoster",
+            "getDrivePickerConfig",
+            "listClassroomCourses",
+            "previewClassroomRoster",
+            "importClassroomRoster",
+            "beginDriveImport",
+            "importDriveAttachment",
+            "importDriveAttachmentChunk",
+          ].includes(name)
+        )
+          value = await google.call(
+            boardId,
+            name,
+            args.slice(1),
+            token,
+            identity,
+            req.mypadOrigin,
+          );
+        else
+          value = boards.call(
+            boardId,
+            name,
+            args.slice(1),
+            identity,
+            req.mypadOrigin,
+          );
+        if (value?.joinError)
+          fail("JOIN_CODE", "班級代碼不正確，請向老師確認。");
+      }
+      res.json({ ok: true, value });
+    } catch (error) {
+      errorReply(res, error);
+    }
+  });
+  app.get("/auth/callback", async (req, res) => {
+    try {
+      const result = await auth.callback(req.query, req.mypadOrigin);
+      if (result.kind === "login") return res.redirect(303, result.url);
+      const url = new URL(result.url);
+      url.hash = "";
+      res
+        .type("html")
+        .send(
+          `<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Google 已連接</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>Google ${result.kind === "drive" ? "Drive" : "Classroom"} 已連接</h1><p>請回到原本的 MyPad 分頁，繼續選檔或載入班級。本分頁可以關閉。</p><a href="${escape(url.href)}">開啟 MyPad</a></main>`,
+        );
+    } catch (error) {
+      res
+        .status(400)
+        .type("html")
+        .send(
+          `<!doctype html><meta charset="utf-8"><title>登入未完成</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>登入未完成</h1><p>${escape(error.code ? error.message : "Google 身分驗證暫時無法完成，請重新登入。")}</p><a href="/">回到 MyPad</a></main>`,
+        );
+    }
+  });
+  const html = readFileSync(path.join(dist, "index.html"), "utf8");
+  app.get("/", (req, res) => {
+    const allowed = {
+      board: /^[a-f0-9]{64}$/,
+      wordcloud: /^[a-f0-9]{64}$/,
+      view: /^(home|board)$/,
+      embed: /^(board|slides|preview)$/,
+      autoplay: /^1$/,
+    };
+    let attrs = "";
+    for (const [key, pattern] of Object.entries(allowed))
+      if (typeof req.query[key] === "string" && pattern.test(req.query[key]))
+        attrs += ` data-${key}="${escape(req.query[key])}"`;
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://www.gstatic.com https://docs.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com https://accounts.google.com; connect-src 'self' blob: https://www.googleapis.com https://content.googleapis.com; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'",
+    );
+    res.type("html").send(html.replace("<body>", "<body" + attrs + ">"));
+  });
+  app.use(
+    "/static",
+    express.static(path.resolve(dist), {
+      index: false,
+      dotfiles: "deny",
+      fallthrough: false,
+    }),
+  );
+  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.0" }));
+  app.use((err, req, res, next) => {
+    if (!res.headersSent)
+      errorReply(res, {
+        code: "REQUEST",
+        message: "請求格式不正確或超過大小限制。",
+      });
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, () => {
+      listenPort = server.address().port;
+      resolve();
+    });
+  });
+  const timer = setInterval(() => {
+    store.prune();
+    for (const [key, b] of rate) if (b.until < Date.now()) rate.delete(key);
+  }, 60000);
+  timer.unref();
+  return {
+    store,
+    boards,
+    auth,
+    server,
+    port: listenPort,
+    localUrl: `${scheme}://127.0.0.1:${listenPort}/`,
+    lanUrls: () =>
+      lanAddresses().map((ip) => `${scheme}://${ip}:${listenPort}/`),
+    lanNetworks: () =>
+      lanNetworks().map((v) => ({
+        name: v.name,
+        url: `${scheme}://${v.address}:${listenPort}/`,
+      })),
+    async close() {
+      clearInterval(timer);
+      await new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections();
+      });
+      store.close();
+    },
+  };
+}

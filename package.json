@@ -1,0 +1,77 @@
+{
+  "name": "mypad-standalone",
+  "version": "1.0.0",
+  "description": "MyPad Windows 11 共學牆：Google 登入、SQLite 與校園網路教學",
+  "author": "coollinyoung",
+  "private": true,
+  "type": "module",
+  "main": "src/desktop/main.cjs",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "start": "electron .",
+    "server": "node src/server/cli.mjs",
+    "dist": "npm run build && npm test && electron-builder --win nsis --x64",
+    "pack": "npm run build && electron-builder --dir --win --x64"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "fflate": "0.8.3",
+    "jose": "6.3.0",
+    "node-forge": "1.4.4",
+    "pdfjs-dist": "6.5.438",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "playwright": "1.65.2",
+    "prettier": "3.10.2"
+  },
+  "overrides": {
+    "tar": "8.1.4"
+  },
+  "build": {
+    "appId": "tw.mypad.standalone",
+    "productName": "MyPad Standalone",
+    "copyright": "Copyright © 2026 coollinyoung",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/server/**",
+      "src/desktop/**",
+      "src/web/**/*.js",
+      "src/hosted-entry/*.js",
+      "dist/**",
+      "package.json",
+      "licenses/**"
+    ],
+    "asarUnpack": [
+      "dist/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "MyPad-Standalone-Setup-${version}-${arch}.${ext}",
+      "signExecutable": false,
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": false,
+      "installerLanguages": [
+        "zh_TW",
+        "en_US"
+      ]
+    }
+  }
+}

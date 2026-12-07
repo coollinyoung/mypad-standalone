@@ -1,0 +1,18 @@
+// Renderer 僅取得列出的操作，不能存取 Node、任意檔案、任意 URL 或執行命令。
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld(
+  "desktop",
+  Object.freeze({
+    state: () => ipcRenderer.invoke("state"),
+    importGoogle: () => ipcRenderer.invoke("import-google"),
+    saveGoogle: (input) => ipcRenderer.invoke("save-google", input),
+    openBoard: () => ipcRenderer.invoke("open-board"),
+    chooseNetwork: (url) => ipcRenderer.invoke("choose-network", url),
+    openHelp: () => ipcRenderer.invoke("open-help"),
+    openCloud: () => ipcRenderer.invoke("open-cloud"),
+    openData: () => ipcRenderer.invoke("open-data"),
+    backup: () => ipcRenderer.invoke("backup"),
+    restore: () => ipcRenderer.invoke("restore"),
+    copy: (value) => ipcRenderer.invoke("copy", value),
+  }),
+);

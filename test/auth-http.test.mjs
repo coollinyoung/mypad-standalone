@@ -1,0 +1,287 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import vm from "node:vm";
+import http from "node:http";
+import { readFileSync } from "node:fs";
+import { Authentication, CALLBACK } from "../src/server/auth.mjs";
+import { startServer, lanNetworks } from "../src/server/server.mjs";
+import { hash, randomId } from "../src/server/database.mjs";
+import {
+  fixture,
+  temporary,
+  vault,
+  teacher,
+  student,
+  operation,
+} from "./helpers.mjs";
+const config = {
+  web: {
+    client_id: "123456789-testclient.apps.googleusercontent.com",
+    client_secret: "test-only-not-a-real-secret",
+  },
+  teacherEmail: teacher.email,
+};
+const digest = (s) => createHash("sha256").update(s).digest("base64url");
+function authentication(t) {
+  const f = fixture(t);
+  let claims, exchange;
+  const auth = new Authentication(f.store, f.boards, vault, {
+    fetcher: async (url, options) => {
+      exchange = { url, options };
+      return Response.json({
+        id_token: "test-token",
+        access_token: "test-access",
+        expires_in: 300,
+        scope:
+          "openid email profile https://www.googleapis.com/auth/drive.file",
+      });
+    },
+    verify: async () => claims,
+  });
+  auth.configure(config);
+  return {
+    ...f,
+    auth,
+    setClaims: (v) => {
+      claims = v;
+    },
+    exchange: () => exchange,
+  };
+}
+function login(
+  f,
+  { boardId = "", identity = teacher, kind = "login", token = null } = {},
+) {
+  const verifier = randomId(),
+    url = new URL(
+      f.auth.begin(
+        boardId,
+        digest(verifier),
+        "http://127.0.0.1:43110",
+        "board",
+        token,
+        kind,
+      ).url,
+    );
+  f.setClaims({
+    ...identity,
+    email_verified: true,
+    nonce: url.searchParams.get("nonce"),
+    azp: config.web.client_id,
+  });
+  return { verifier, url, state: url.searchParams.get("state") };
+}
+test("Google login uses registered HTTPS callback, PKCE, nonce and single-use local handoff", async (t) => {
+  const f = authentication(t),
+    l = login(f);
+  assert.equal(l.url.searchParams.get("redirect_uri"), CALLBACK);
+  assert.equal(l.url.searchParams.get("code_challenge_method"), "S256");
+  const result = await f.auth.callback(
+    { state: l.state, code: "one-time-code" },
+    "http://127.0.0.1:43110",
+  );
+  const token = new URLSearchParams(new URL(result.url).hash.slice(1)).get(
+    "login",
+  );
+  assert.throws(() => f.auth.finish("", token, "incorrect-verifier"));
+  assert.throws(() => f.auth.finish(operation(), token, l.verifier));
+  const finished = f.auth.finish("", token, l.verifier);
+  assert.equal(f.auth.session(finished.token).identity.sub, teacher.sub);
+  assert.throws(() => f.auth.finish("", token, l.verifier));
+  await assert.rejects(() =>
+    f.auth.callback(
+      { state: l.state, code: "reuse" },
+      "http://127.0.0.1:43110",
+    ),
+  );
+  const body = f.exchange().options.body;
+  assert.equal(
+    digest(body.get("code_verifier")),
+    l.url.searchParams.get("code_challenge"),
+  );
+  assert.equal(body.get("redirect_uri"), CALLBACK);
+  f.auth.logout(finished.token);
+  assert.throws(() => f.auth.session(finished.token));
+});
+test("wrong origin, nonce, unverified email, wrong client and expired sessions are rejected", async (t) => {
+  const f = authentication(t);
+  for (const changed of [
+    { nonce: "wrong" },
+    { email_verified: false },
+    { azp: "wrong-client" },
+  ]) {
+    const l = login(f);
+    f.setClaims({
+      ...teacher,
+      email_verified: true,
+      nonce: l.url.searchParams.get("nonce"),
+      ...changed,
+    });
+    await assert.rejects(() =>
+      f.auth.callback(
+        { state: l.state, code: "code" },
+        "http://127.0.0.1:43110",
+      ),
+    );
+  }
+  const l = login(f);
+  await assert.rejects(() =>
+    f.auth.callback(
+      { state: l.state, code: "code" },
+      "http://192.168.1.9:43110",
+    ),
+  );
+  assert.throws(() => f.auth.session("fake"));
+  f.store.put("session", hash("f".repeat(64)), { identity: teacher }, -10);
+  assert.throws(() => f.auth.session("f".repeat(64)));
+});
+test("Drive additional grant requires current Google identity and does not replace board session", async (t) => {
+  const f = authentication(t),
+    token = randomId();
+  f.store.put("session", hash(token), { identity: student }, 10000);
+  let l = login(f, { identity: teacher, kind: "drive", token });
+  await assert.rejects(() =>
+    f.auth.callback({ state: l.state, code: "code" }, "http://127.0.0.1:43110"),
+  );
+  l = login(f, { identity: student, kind: "drive", token });
+  const result = await f.auth.callback(
+    { state: l.state, code: "code" },
+    "http://127.0.0.1:43110",
+  );
+  assert.equal(result.kind, "drive");
+  assert.equal(f.auth.grant(token, "drive"), "test-access");
+  assert.equal(f.auth.session(token).identity.sub, student.sub);
+  assert.throws(
+    () =>
+      f.auth.begin(
+        "",
+        digest(randomId()),
+        "http://127.0.0.1:43110",
+        "board",
+        token,
+        "classroom",
+      ),
+    (e) => e.code === "FORBIDDEN",
+  );
+});
+test("HTTP uses explicit session, denies cross-origin writes, Host spoofing, data paths and unknown RPCs", async (t) => {
+  const s = await startServer({
+    directory: temporary(),
+    dist: path.resolve("dist"),
+    port: 0,
+    host: "127.0.0.1",
+    vault,
+  });
+  t.after(() => s.close());
+  s.auth.configure(config);
+  s.boards.initialize(teacher);
+  const token = randomId();
+  s.store.put("session", hash(token), { identity: teacher }, 10000);
+  const rpc = async (name, args = [], options = {}) => {
+    const r = await fetch(s.localUrl + "api/rpc", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-MyPad-Request": "1",
+        ...options.headers,
+      },
+      body: JSON.stringify({ name, args, boardId: options.boardId || "" }),
+    });
+    return { status: r.status, body: await r.json() };
+  };
+  assert.equal((await rpc("getPublicInfo")).body.value.ready, true);
+  assert.equal((await rpc("getBoard", [])).status, 401);
+  assert.equal((await rpc("getBoard", [token])).body.value.role, "teacher");
+  assert.equal(
+    (
+      await rpc("getBoard", [token], {
+        headers: { Origin: "https://evil.example" },
+      })
+    ).body.error.code,
+    "ORIGIN",
+  );
+  const badHost = await new Promise((resolve, reject) =>
+    http
+      .get(
+        s.localUrl + "health",
+        { headers: { Host: "evil.example:" + s.port } },
+        (r) => {
+          let body = "";
+          r.on("data", (v) => (body += v));
+          r.on("end", () => resolve(JSON.parse(body)));
+        },
+      )
+      .on("error", reject),
+  );
+  assert.equal(badHost.error.code, "HOST");
+  assert.equal(
+    (await rpc("deleteAllData", [token])).body.error.code,
+    "INVALID_INPUT",
+  );
+  assert.equal((await fetch(s.localUrl + "files/secret.bin")).status, 404);
+  const page = await fetch(s.localUrl + "?board=" + operation());
+  assert.ok(
+    page.headers.get("content-security-policy").includes("object-src 'none'"),
+  );
+  assert.ok((await page.text()).includes("data-board="));
+});
+test("public OAuth relay accepts exact campus callback; rejects domains, wrong public ports and credentials", () => {
+  const code = readFileSync("docs/oauth.js", "utf8");
+  for (const [target, allowed] of [
+    ["http://192.168.1.12:43110/auth/callback", true],
+    ["http://127.0.0.1:43110/auth/callback", true],
+    ["http://163.20.1.12:43110/auth/callback", true],
+    ["http://163.20.1.12:80/auth/callback", false],
+    ["http://224.0.0.1:43110/auth/callback", false],
+    ["https://evil.example/auth/callback", false],
+    ["http://user@192.168.1.12/auth/callback", false],
+    ["http://192.168.1.12/other", false],
+  ]) {
+    const state = Buffer.from(
+      JSON.stringify({ v: 1, returnTo: target, nonce: "test" }),
+    ).toString("base64url");
+    let navigated = "";
+    const elements = {};
+    const ctx = {
+      URL,
+      URLSearchParams,
+      TextDecoder,
+      Uint8Array,
+      atob,
+      location: {
+        href:
+          "https://coollinyoung.github.io/mypad-standalone/oauth.html?code=test-code&state=" +
+          state,
+        search: "?code=test-code&state=" + state,
+        replace: (v) => {
+          navigated = v;
+        },
+      },
+      history: { replaceState() {} },
+      document: { getElementById: (id) => (elements[id] ||= {}) },
+    };
+    vm.runInNewContext(code, ctx);
+    assert.equal(!!navigated, allowed, target);
+    if (allowed)
+      assert.equal(new URL(navigated).searchParams.get("code"), "test-code");
+  }
+});
+test("campus NIC discovery includes assigned public IPv4, puts virtual last, ignores link-local and loopback", () => {
+  const v = (address, internal = false) => [
+    { address, internal, family: "IPv4" },
+  ];
+  assert.deepEqual(
+    lanNetworks({
+      vEthernet: v("172.18.1.1"),
+      乙太網路: v("163.20.1.12"),
+      "Wi-Fi": v("169.254.1.1"),
+      loop: v("127.0.0.1", true),
+    }),
+    [
+      { name: "乙太網路", address: "163.20.1.12" },
+      { name: "vEthernet", address: "172.18.1.1" },
+    ],
+  );
+});

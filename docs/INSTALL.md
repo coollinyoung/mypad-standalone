@@ -1,0 +1,87 @@
+# MyPad Windows 11 安裝與授課指南
+
+## 1. 安裝程式
+
+到 [v1.0.0 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.0) 下載 `MyPad-Standalone-Setup-1.0.0-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+
+可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
+
+開啟 MyPad Standalone，第一次會顯示「Google 登入設定」。程式本身不會更動舊版 Apps Script 或 Drive 資料。
+
+## 2. 設定自己的 Google 登入（首次一次）
+
+Windows 版免 Apps Script 部署，但保留 Google 身分驗證，所以仍需教師自己的 Google OAuth 設定。Google 權限、政策與學校管理員限制必須由帳號擁有人處理。
+
+1. 在 [Google Cloud Console](https://console.cloud.google.com/) 建立供此 Windows 版使用的專案。建議與舊線上看板分開，避免誤改舊設定。
+2. 進入 **Google Auth Platform → 品牌資訊**，填寫應用程式名稱、支援與聯絡 Email。公開介紹與資料說明可參考本專案網站；教師仍需提供真實的服務負責人與校方適用政策。
+3. 設定「目標對象」。若學生含 Gmail 與不同學校網域，需選外部。測試模式先加入授課教師與測試學生 Email；正式授課前依 Google 審核要求發布。學校帳號也可能需要管理員允許服務。
+4. 在「資料存取權」設定基本身分範圍：`openid`、`userinfo.email`、`userinfo.profile`。不用 Drive／Classroom 的教師先不加額外範圍。
+5. 在「用戶端」建立 **網頁應用程式**。已授權的重新導向 URI 必須逐字加入：
+
+   ```text
+   https://coollinyoung.github.io/mypad-standalone/oauth.html
+   ```
+
+6. 下載這個用戶端的 JSON。不要把 JSON 上傳 GitHub、放進課程包或貼到聊天；這份檔案包含密鑰。
+7. 回到 Windows 程式按「匯入 OAuth JSON」，選擇剛下載的檔案；填寫**授課教師的完整 Google Email**，按儲存。
+8. 回到「教學空間」按「開啟教師看板」，親自完成 Google 帳號選擇與授權。完成後會回到原瀏覽器的本機看板。
+
+完整值只由本機主程序處理，使用 Windows DPAPI 加密保存；桌面畫面只顯示 client ID。Google 設定完成後不可直接更換現有資料擁有者 Email；其他教師使用自己的安裝及課程匯入，或加入指定看板的協同教師。
+
+本版以公開 HTTPS 中繼頁將 Google 一次性授權碼送回區網伺服器。中繼頁不存看板、不持有密鑰或 MyPad session，但第一次 Google 登入依賴 GitHub Pages 可連線。Google 對發布、網域及驗證的要求以實際專案顯示為準，不能保證學校帳號免審核。
+
+## 3. 讓學生加入
+
+1. 教師與學生連接同一個可互通的校園網路／Wi-Fi。
+2. Windows 管理畫面選擇 Wi-Fi 或乙太網路，避免選到 Hyper-V、WSL、VPN 虛擬介面。
+3. 按「開啟教師看板」，登入後選擇課程或新建空白看板。
+4. 齒輪 → 分享／QR 碼，提供看板網址與六位班級代碼。
+5. 學生以 Google 登入並輸入代碼；代碼不是教師權限。教師身分由已驗證 Google 帳號與看板權限決定。
+
+預設埠為 TCP **43110**。Windows 首次提示網路存取時，由使用者依校方規則允許適當網路；若仍無法連線，請資訊人員檢查防火牆、無線基地台用戶端隔離與 VLAN。`127.0.0.1` 只能教師電腦本機使用，不能分享給學生。
+
+更換 Wi-Fi 或 IP 後，按「重新偵測網路與看板數量」、選定正確介面，再重新開啟分享視窗產生新連結。上課時不要休眠或關閉程式。程式結束後學生暫時無法操作；資料保留。
+
+## 4. 選配：Drive 選檔與 Classroom 名單
+
+基本貼文、便利貼與上傳本機檔案不需要這些設定。
+
+**Drive**：Google 專案啟用 Google Drive API、Google Picker API，加入 `https://www.googleapis.com/auth/drive.file`。建立只允許 Picker 所需 API 的 API key，依學校實際網址配置網站來源限制；在桌面選配欄位填入 key 與 Cloud 專案編號。區網 IP 變動時需更新來源限制。使用者按 Drive 選檔才授權自己的檔案；選取後副本保存在教師電腦。Google 文件／試算表／簡報轉為 PDF。
+
+**Classroom**：啟用 Google Classroom API，加入以下範圍並儲存：
+
+```text
+https://www.googleapis.com/auth/classroom.courses.readonly
+https://www.googleapis.com/auth/classroom.rosters.readonly
+https://www.googleapis.com/auth/classroom.profile.emails
+```
+
+在看板齒輪 → 從 Google Classroom 匯入學生名單，完成額外授權後選班級、預覽、匯入。僅讀取教師可管理班級，不修改 Classroom。額外授權逾時可重新連接。
+
+## 5. 舊課程搬到 Windows
+
+舊 MyPad 齒輪 → 課程分享 → 下載課程包。Windows 版登入後選「匯入課程」，選擇該包，建立新的獨立看板。保留貼文、附件與背景；不匯入留言、反應、投票答案、文字雲答案與互評。舊看板不變。
+
+這不是舊 Drive 全資料庫的原位移轉。若要保留過去學生互動紀錄，請另保留原線上看板或其匯出備份。
+
+## 6. 完整備份與還原
+
+- 桌面 → 資料與備份 → 建立完整備份，選擇資料目錄以外的磁碟位置。備份含 SQLite、附件與校驗清單。
+- 建議複製至校方備份儲存設備；不要只保存在同一顆磁碟。
+- 還原前停止授課，選含 `backup.json` 的資料夾。程式先驗證所有檔案，再要求確認。
+- 原本資料保留為 `data-before-restore-時間戳`，失敗會保留原資料；還原後重新啟動、重新匯入 Google JSON 並登入原授課教師帳號。
+- 解除安裝預設保留使用者資料；重新安裝會沿用。不會自動刪除既有課程。
+
+## 7. 給資訊人員：HTTPS 與限制
+
+預設 HTTP 方便受信任區網使用，但課堂傳輸不加密。要處理敏感教材或學生資料，請依校方政策部署受信任 TLS 憑證與網路隔離。將 `tls-cert.pem`、`tls-key.pem` 放在 `%APPDATA%\MyPad Standalone\` 後重新啟動；憑證必須對實際使用的 IP 有效，所有裝置須信任簽發者。不要要求學生略過憑證警告。
+
+本版只接受本機實際啟用的 IPv4 網卡網址，不含網域反向代理或 IPv6 支援。部分校園配發公有 IPv4，本版也會列出；此時請由校方把 TCP 43110 連入來源限制於授課網段，避免暴露於外網。不要為了上課關閉整體防火牆。非 HTTPS 的學生端可能無法使用即時相機權限，仍可選取相片／上傳檔案。Google 登入、YouTube、Drive 和 Classroom 需要網路。
+
+文字雲每秒檢查、一般看板每三秒檢查，但這不是全班更新期限的保證。大檔複製、磁碟忙碌、Wi-Fi 隔離或大量連線會增加等待時間。本次未執行 250 人負載驗收。
+
+## 8. 第一次正式授課前的必要驗收
+
+請用授課教師、另一位學生的真實 Google 帳號，在一般 Chrome 完成登入與重新整理；再用另一台同校園網路裝置掃碼、投稿與開啟附件。此版自動測試涵蓋 Google 協定的模擬回應，但尚未代替您學校的真實帳號與網路驗收。詳細結果見 [VALIDATION.md](VALIDATION.md)。
+
+官方參考：[Google 網頁伺服器 OAuth 流程](https://developers.google.com/identity/protocols/oauth2/web-server)、[Google OAuth 政策](https://developers.google.com/identity/protocols/oauth2/policies)。

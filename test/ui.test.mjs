@@ -1,0 +1,277 @@
+/** 真實 Chromium、獨立測試瀏覽器與暫存 SQLite；不操控使用者的 Google 登入或既有 Chrome。 */
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+import { startServer } from "../src/server/server.mjs";
+import { hash, randomId } from "../src/server/database.mjs";
+import {
+  temporary,
+  vault,
+  teacher,
+  student,
+  operation,
+  png,
+} from "./helpers.mjs";
+import { pdfFixture } from "./pdf-fixture.mjs";
+
+async function browserFixture(t) {
+  const service = await startServer({
+    directory: temporary(),
+    dist: path.resolve("dist"),
+    port: 0,
+    host: "127.0.0.1",
+    vault,
+  });
+  t.after(() => service.close());
+  service.auth.configure({
+    web: {
+      client_id: "123456-testclient.apps.googleusercontent.com",
+      client_secret: "test-only-secret",
+    },
+    teacherEmail: teacher.email,
+  });
+  service.boards.initialize(teacher);
+  const call = (name, args = [], identity = teacher) =>
+    service.boards.call("", name, args, identity, service.localUrl);
+  call("joinClass", [service.store.board("").meta.joinCode], student);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  t.after(() => browser.close());
+  async function pageFor(identity) {
+    const token = randomId();
+    service.store.put("session", hash(token), { identity }, 600000);
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+    });
+    context.setDefaultTimeout(10000);
+    await context.addInitScript(
+      ({ token, identity }) => {
+        if (!sessionStorage.getItem("mypad:session"))
+          sessionStorage.setItem(
+            "mypad:session",
+            JSON.stringify({ token, identity }),
+          );
+      },
+      { token, identity },
+    );
+    return context.newPage();
+  }
+  return { service, call, browser, pageFor };
+}
+test("browser: teacher home, selected board, post composer, saved text and refresh", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    page = await pageFor(teacher),
+    errors = [];
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    t.diagnostic(e.message);
+  });
+  await page.goto(service.localUrl);
+  await page.locator("#teacherHome:not([hidden])").waitFor();
+  assert.equal(await page.locator("#homeTotal").innerText(), "1");
+  assert.equal(await page.locator("#loginButton").isVisible(), false);
+  await page.goto(service.localUrl + "?view=board");
+  await page.locator("#board:not([hidden])").waitFor();
+  await page.locator("#newPostButton").click();
+  await page.locator("#postTitle").fill("Windows 瀏覽器實測");
+  await page.locator("#postBody").fill("在老師電腦保存的貼文");
+  await page.locator("#postForm").evaluate((form) => form.requestSubmit());
+  await page
+    .getByRole("heading", { name: "Windows 瀏覽器實測", exact: true })
+    .waitFor();
+  await page.reload();
+  await page
+    .getByRole("heading", { name: "Windows 瀏覽器實測", exact: true })
+    .waitFor();
+  assert.equal(
+    service.store.board("").data.posts[0].title,
+    "Windows 瀏覽器實測",
+  );
+  assert.deepEqual(errors, []);
+  mkdirSync("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/board-browser.png" });
+});
+test("browser: unauthenticated has one login action and navigates directly to Google", async (t) => {
+  const { service, browser } = await browserFixture(t),
+    page = await browser.newPage();
+  page.setDefaultTimeout(10000);
+  page.on("pageerror", (e) => t.diagnostic(e.message));
+  await page.goto(service.localUrl);
+  await page.locator("#loginButton:not([disabled])").waitFor();
+  let target = "";
+  await page.route("https://accounts.google.com/**", (route) => {
+    target = route.request().url();
+    return route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: "<h1>Google 測試目的地</h1>",
+    });
+  });
+  await page.locator("#loginButton").click();
+  try {
+    await page.getByText("Google 測試目的地").waitFor();
+  } catch (error) {
+    t.diagnostic("Login state: " + (await page.locator("body").innerText()));
+    throw error;
+  }
+  assert.match(target, /accounts.google.com\/o\/oauth2\/v2\/auth/);
+  const url = new URL(target);
+  assert.equal(
+    url.searchParams.get("redirect_uri"),
+    "https://coollinyoung.github.io/mypad-standalone/oauth.html",
+  );
+  assert.equal(url.searchParams.get("prompt"), "select_account");
+});
+test("browser: private PDF opens, changes pages, zooms and Escape returns to board", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    page = await pageFor(student),
+    assetId = operation();
+  call("uploadAttachment", [
+    {
+      id: assetId,
+      name: "兩頁測試.pdf",
+      mime: "application/pdf",
+      base64: Buffer.from(pdfFixture()).toString("base64"),
+    },
+  ]);
+  call("submitPost", [
+    {
+      operationId: operation(),
+      title: "PDF 教材",
+      body: "翻頁縮放測試",
+      sectionId: "share",
+      attachmentIds: [assetId],
+    },
+  ]);
+  const errors = [];
+  page.on("pageerror", (e) => {
+    errors.push(e.message);
+    t.diagnostic(e.message);
+  });
+  await page.goto(service.localUrl + "?view=board");
+  await page.getByRole("heading", { name: "PDF 教材", exact: true }).click();
+  await page
+    .locator('#postViewerCanvas[aria-label="PDF 第 1 頁，共 2 頁"]')
+    .waitFor();
+  await page.locator("#postViewerPageNext").click();
+  await page
+    .locator('#postViewerCanvas[aria-label="PDF 第 2 頁，共 2 頁"]')
+    .waitFor();
+  await page.locator("#postViewerZoom").selectOption("1.5");
+  await page.waitForFunction(
+    () =>
+      parseFloat(document.getElementById("postViewerCanvas").style.width) > 800,
+  );
+  await page.screenshot({ path: "artifacts/pdf-reader-browser.png" });
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page.locator("#postViewer").evaluate((e) => e.open),
+    false,
+  );
+  assert.equal(await page.locator("#board").isVisible(), true);
+  assert.deepEqual(errors, []);
+});
+test("browser: student whiteboard opens full size, six colors, saved note and close", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    page = await pageFor(student);
+  const p = call("submitPost", [
+    {
+      operationId: operation(),
+      title: "便利貼課程",
+      body: "一起討論",
+      sectionId: "share",
+      whiteboardEnabled: true,
+    },
+  ]);
+  await page.goto(service.localUrl + "?view=board");
+  await page.locator("#board .sticky-card-preview").first().click();
+  await page.locator("#stickyDialog[open]").waitFor();
+  assert.equal(await page.locator("#stickyPalette button").count(), 6);
+  const bounds = await page.locator("#stickyDialog").boundingBox();
+  assert.ok(bounds.width > 1400);
+  assert.ok(bounds.height > 950);
+  await page.locator("#stickyPalette button").first().click();
+  await page.locator("#stickyText").fill("課堂想法 https://example.com/lesson");
+  await page.locator("#stickySave").click();
+  await page
+    .locator('#stickyCanvas a[href="https://example.com/lesson"]')
+    .waitFor();
+  assert.equal(
+    await page.locator("#stickyCanvas a").first().getAttribute("target"),
+    "_blank",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page.locator("#stickyDialog").evaluate((e) => e.open),
+    false,
+  );
+  await page.reload();
+  await page.locator("#board .sticky-card-preview").first().click();
+  await page
+    .locator('#stickyCanvas a[href="https://example.com/lesson"]')
+    .waitFor();
+  assert.equal(
+    service.store.board("").data.posts.find((x) => x.id === p.id).stickyNotes
+      .length,
+    1,
+  );
+});
+test("browser: teacher changes word cloud and student receives automatic title/clear updates", async (t) => {
+  const { service, call, pageFor } = await browserFixture(t),
+    teacherPage = await pageFor(teacher),
+    studentPage = await pageFor(student),
+    activityId = operation();
+  call("createWordCloud", [{ operationId: activityId, title: "同步原題" }]);
+  call(
+    "submitWordCloud",
+    [
+      {
+        operationId: operation(),
+        activityId,
+        baseRevision: 0,
+        words: ["合作"],
+      },
+    ],
+    student,
+  );
+  for (const page of [teacherPage, studentPage]) {
+    await page.goto(service.localUrl + "?view=board&wordcloud=" + activityId);
+    await page.locator("#wordCloudDialog[open]").waitFor();
+  }
+  await teacherPage.locator("#cloudEditTitle").click();
+  await teacherPage.locator("#cloudNewTitle").fill("同步新題");
+  const titleStarted = Date.now();
+  await teacherPage
+    .locator("#cloudTitleForm")
+    .evaluate((f) => f.requestSubmit());
+  await studentPage
+    .locator("#cloudQuestion")
+    .filter({ hasText: "同步新題" })
+    .waitFor();
+  const titleMs = Date.now() - titleStarted;
+  assert.equal(service.store.board("").data.wordClouds[0].answers.length, 1);
+  await teacherPage.locator("#cloudClearResults").click();
+  await teacherPage.locator("#cancelCloudClear").click();
+  assert.equal(service.store.board("").data.wordClouds[0].answers.length, 1);
+  await teacherPage.locator("#cloudClearResults").click();
+  const clearStarted = Date.now();
+  await teacherPage.locator("#confirmCloudClear").click();
+  await studentPage.locator("#cloudNoAnswers:not([hidden])").waitFor();
+  const clearMs = Date.now() - clearStarted;
+  assert.equal(service.store.board("").data.wordClouds[0].answers.length, 0);
+  assert.ok(titleMs < 5000);
+  assert.ok(clearMs < 5000);
+  t.diagnostic(
+    JSON.stringify({
+      localTwoBrowserTitleMs: titleMs,
+      localTwoBrowserClearMs: clearMs,
+      not250StudentLoadTest: true,
+    }),
+  );
+  assert.equal(await studentPage.locator("#cloudEditTitle").isVisible(), false);
+  await studentPage.reload();
+  await studentPage
+    .locator("#cloudQuestion")
+    .filter({ hasText: "同步新題" })
+    .waitFor();
+});
