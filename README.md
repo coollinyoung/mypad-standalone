@@ -1,5 +1,7 @@
 # MyPad Standalone｜Windows 11 共學牆
 
+接手維護請先讀 [Windows 桌面版 AI 工作交接手冊](docs/AI-HANDOFF.md)：架構、隔離測試、帳號綁定、備份與發布程序。
+
 把教師電腦變成課堂共學牆。**老師安裝 Windows 程式，學生在同一校園網路用瀏覽器加入；支援新北市教育帳號，或選配 Google 帳號登入。**
 
 這是 [MyPad](https://github.com/coollinyoung/mypad) 的獨立 Windows 版本。看板資料改存 **SQLite**，附件與背景存放在教師電腦；不需要部署 Apps Script，也不會修改原本的 Google 線上看板。
