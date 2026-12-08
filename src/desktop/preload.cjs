@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld(
   "desktop",
   Object.freeze({
     state: () => ipcRenderer.invoke("state"),
+    setupNtpc: () => ipcRenderer.invoke("setup-ntpc"),
     importGoogle: () => ipcRenderer.invoke("import-google"),
     saveGoogle: (input) => ipcRenderer.invoke("save-google", input),
     openBoard: () => ipcRenderer.invoke("open-board"),

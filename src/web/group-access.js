@@ -11,14 +11,17 @@ import { clientWindow } from './activity-time.js';
  * studentKey：產生分組使用的學生對應鍵。
  */
 export function studentKey(identity) {
-  const email = typeof identity?.email === 'string' ? identity.email.trim().toLowerCase() : '';
+  // 新北回傳的工作信箱不是 Google 已驗證 Email，不能借用 Classroom 的分組資格。
+  const email = identity?.emailVerified !== false && typeof identity?.email === 'string' ? identity.email.trim().toLowerCase() : '';
   return email ? 'email:' + email : identity?.sub ? 'sub:' + identity.sub : '';
 }
 /**
  * assignedGroup：查出學生目前被指定的組別。
  */
 export function assignedGroup(board, identity) {
-  const key = studentKey(identity);
+  // 沿用加入時的成員鍵；事後綁定 Google 或變更顯示信箱不應讓原組別消失。
+  const member = (board.members || []).find(m => m.sub === identity?.sub);
+  const key = studentKey(member || identity);
   return key
     ? (board.studentGroups?.assignments || []).find((a) => a.key === key)?.groupId || null
     : null;

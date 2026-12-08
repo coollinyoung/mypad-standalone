@@ -1,6 +1,6 @@
 {
   "name": "mypad-standalone",
-  "version": "1.0.7",
+  "version": "1.0.8-beta.1",
   "description": "MyPad Windows 11 共學牆：Google 登入、SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
@@ -19,6 +19,7 @@
     "fflate": "0.8.3",
     "jose": "6.3.0",
     "node-forge": "1.4.4",
+    "openid": "2.0.19",
     "pdfjs-dist": "6.5.438",
     "qrcode": "1.5.4",
     "yauzl": "3.4.0",

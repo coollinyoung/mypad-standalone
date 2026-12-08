@@ -17,6 +17,10 @@ const app = await electron.launch({
 });
 try {
   const page = await app.firstWindow();
+  await page.locator('#setupNtpc').waitFor();
+  mkdirSync("artifacts/ntpc", { recursive: true });
+  await page.screenshot({ path: "artifacts/ntpc/desktop-setup.png" });
+  await page.locator('[data-panel="google"]').click();
   await page
     .locator("#callback")
     .filter({ hasText: "mypad-standalone" })

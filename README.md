@@ -1,38 +1,40 @@
 # MyPad Standalone｜Windows 11 共學牆
 
-把教師電腦變成課堂共學牆。**老師安裝 Windows 程式，學生在同一校園網路用瀏覽器加入；雙方使用 Google 帳號登入。**
+把教師電腦變成課堂共學牆。**老師安裝 Windows 程式，學生在同一校園網路用瀏覽器加入；支援新北市教育帳號，或選配 Google 帳號登入。**
 
 這是 [MyPad](https://github.com/coollinyoung/mypad) 的獨立 Windows 版本。看板資料改存 **SQLite**，附件與背景存放在教師電腦；不需要部署 Apps Script，也不會修改原本的 Google 線上看板。
 
-> **v1.0.7 教師試用版**：57 項回歸測試通過。本版新增雙配色安裝教學，並收錄真實師生 ZIP 還原驗收。先前版本已完成正常安裝、Google 師生登入、投稿與重整驗證；本版打包程式採隔離環境查核，不在授課中的電腦重做安裝／解除安裝。不宣稱 250 人負載或全班 5 秒同步達標。詳見[測試紀錄](docs/VALIDATION.md)。
+> **v1.0.8-beta.1 新北登入試用版**：71 項自動測試通過。新北教師真實帳號登入、擁有者身分與重整保存已通過；目前沒有可用的新北學生帳號，因此學生官方登入、加入、投稿與重整尚未完成真人驗收，只有模擬流程通過。保留既有 Google 登入與課程。詳見[測試紀錄](docs/VALIDATION.md)。
 
 ## 安裝教學簡報
 
+新增[新北登入與 Google 帳號綁定](docs/NTPC-LOGIN.md)：新安裝可從桌面直接建立教學空間，既有 Google 使用者可驗證兩個帳號後綁定。
+
 [公開教學首頁](https://coollinyoung.github.io/mypad-standalone/installation/) · [霧藍光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html)
 
-每套 24 頁，包含 Google 設定、編號步驟、操作截圖、學生連線與完整 ZIP 換機還原。支援方向鍵、全螢幕、圖片放大、目錄及 QR 碼分享。
+每套 26 頁，包含新北登入、帳號綁定、Google 選配設定、編號步驟、操作截圖、學生連線與完整 ZIP 換機還原。支援方向鍵、全螢幕、圖片放大、目錄及 QR 碼分享。
 
-- [完整離線說明包（含兩套簡報）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Standalone-Guide-1.0.7.zip)
-- [霧藍光白離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Install-Slides-Blue-1.0.7.zip)
-- [墨綠米金離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Install-Slides-Forest-1.0.7.zip)
+- [完整離線說明包（含兩套簡報）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Standalone-Guide-1.0.8-beta.1.zip)
+- [霧藍光白離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Install-Slides-Blue-1.0.8-beta.1.zip)
+- [墨綠米金離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Install-Slides-Forest-1.0.8-beta.1.zip)
 
-解壓縮後開啟「開始簡報.html」；完整說明包先開啟 index.html。教學圖片都在包內，下載安裝程式與 Google 登入仍需網路。
+解壓縮後開啟「開始簡報.html」；完整說明包先開啟 index.html。教學圖片都在包內，下載安裝程式與身分驗證仍需網路。
 
 ## 下載與開始
 
-- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/MyPad-Standalone-Setup-1.0.7-x64.exe)
+- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe)
 - [公開安裝教學](https://coollinyoung.github.io/mypad-standalone/)
-- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.7)
+- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.1)
 
 1. 下載並安裝 `.exe`，開啟 **MyPad Standalone**。不用自行安裝 Node.js 或資料庫。
-2. 第一次由教師在 Google Cloud 建立自己的 OAuth 網頁應用程式，匯入 JSON 並填寫教師 Email。**Google 登入仍需要這一次設定，安裝檔不包含任何人的密鑰。**
-3. 按「開啟教師看板」，在一般瀏覽器使用 Google 登入，建立或選擇課程。
+2. 新北教師可直接選「新北市教育帳號」→「使用新北帳號建立教學空間」，親自完成官方登入及授權。基本教學不需 Google Cloud；若選 Google 登入，請先依指南建立自己的 OAuth 設定並匯入。
+3. 按「開啟教師看板」，在一般瀏覽器以自己的新北或 Google 帳號登入，建立或選擇課程。
 4. 選擇正確 Wi-Fi／乙太網路，分享看板中的網址、QR 碼與六位班級代碼。學生只需在首次加入課程時輸入代碼；老師與學生再次開啟主入口時，一律先顯示「我的看板」卡片清單，點選後才進入課程。
 5. 授課期間保持程式開啟、電腦喚醒，並讓學生連接同一網路。
 
 設定完成後，桌面的 **「MyPad 一鍵開啟看板」** 捷徑會自動啟動服務並開啟網站。再次點擊不會重啟服務，學生可以繼續上課。
 
-師生都可用上方「我的看板」返回首頁，搜尋或選擇已參加的課程；「加入看板」可輸入新課程代碼。教師與協同教師只會在有管理權的卡片看到管理按鈕。加入資格保存在教師電腦，Google 登入到期後重新登入同一帳號，仍不需重填已加入課程的代碼。
+師生都可用上方「我的看板」返回首頁，搜尋或選擇已參加的課程；「加入看板」可輸入新課程代碼。教師與協同教師只會在有管理權的卡片看到管理按鈕。加入資格保存在教師電腦，登入到期後重新登入同一帳號，仍不需重填已加入課程的代碼。
 
 ![Windows 管理介面](docs/assets/desktop-classroom.png)
 
@@ -52,7 +54,7 @@
 ## 運作條件
 
 - Windows 11 x64；學生使用近期 Chrome／Edge 等瀏覽器。
-- Google 登入需要網際網路；這不是完全離線登入的版本。
+- 新北與 Google 登入都需要網際網路；這不是完全離線登入的版本。
 - 預設在校園區網提供 HTTP `43110` 連接埠。HTTP 不加密課堂傳輸，適用受信任網路；不要直接轉送至公網。校方可配置受信任 TLS 憑證，詳見安裝說明。
 - 網路須允許裝置互通；訪客 Wi-Fi、校園 VLAN 或防火牆可能阻擋。IP 改變後請重新分享 QR 碼。
 - Windows 安裝檔尚未購買程式碼簽章，可能顯示未知發行者。從本倉庫下載並核對 SHA-256；不需關閉 Windows 防護。
@@ -61,7 +63,7 @@
 
 資料預設位於 `%APPDATA%\MyPad Standalone\data`。在桌面管理程式 → **資料與備份** → **匯出完整備份 ZIP**，即可帶走全部看板、SQLite、貼文、留言、按讚、名單、活動結果、附件及背景。新電腦安裝 MyPad 後按 **匯入備份 ZIP**，不必手動解壓縮；校驗與確認通過後還原並重新啟動。
 
-還原會取代目的電腦全部看板，並將原資料另存為 `data-before-restore-時間戳-識別碼`。沿用目的電腦的 Google 設定；師生須重新登入原帳號。沒有 Google 設定的新電腦需先完成設定。ZIP 不含密鑰、登入 session、網卡位址或未完成上傳，請用同一授課教師帳號搬移。換電腦後請重新分享新網址及 QR 碼。詳見[搬家步驟](docs/INSTALL.md#6-一鍵-zip-備份與換電腦還原)。
+還原會取代目的電腦全部看板，並將原資料另存為 `data-before-restore-時間戳-識別碼`。沿用目的電腦的 Google 設定；師生須重新登入原帳號。只有新北登入的備份不需要 Google 設定；要使用 Google 的新電腦須先完成設定。綁定對應會隨備份保存。ZIP 不含密鑰、登入 session、網卡位址或未完成上傳，請用同一授課教師帳號搬移。換電腦後請重新分享新網址及 QR 碼。詳見[搬家步驟](docs/INSTALL.md#6-一鍵-zip-備份與換電腦還原)。
 
 Google OAuth 設定使用 Windows DPAPI 加密。這能保護不同 Windows 使用者間的資料，**不能防止同一 Windows 帳號下的惡意程式**。課堂資料及附件本身不是加密資料庫，請搭配校方電腦管理與磁碟保護。詳見[資料說明](docs/PRIVACY.md)。
 
@@ -78,9 +80,9 @@ npm run dist
 node tools/desktop-smoke.mjs
 ```
 
-`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.7-x64.exe`。一般教師直接下載安裝檔即可。
+`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe`。一般教師直接下載安裝檔即可。
 
-[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.7.md)
+[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.8-beta.1.md)
 
 原作與維護：coollinyoung。程式由原 MyPad 前端及教學規則延伸，後端與儲存重新實作。本倉庫未另授予開源授權；第三方套件依各自授權使用，見 `licenses/` 及套件內 LICENSE。
 

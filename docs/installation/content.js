@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.7";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.1";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.7/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 const CALLBACK = "https://coollinyoung.github.io/mypad-standalone/oauth.html";
 const REPO = "https://github.com/coollinyoung/mypad-standalone";
@@ -40,7 +40,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>給學校教師的一份逐步操作指南。</p>${qr}<span class="edition">v1.0.7 教師試用版　／　2026.12.08</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>給學校教師的一份逐步操作指南。</p>${qr}<span class="edition">v1.0.8-beta.1 教師試用版　／　2026.12.08</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -50,15 +50,15 @@ const SLIDES = [
     "今天的路線，只有四個階段。",
     "先完成一次設定，再把注意力留給教學。",
     split(
-      `<div class="timeline"><div><strong>01</strong><section><b>安裝桌面程式</b><span>下載 → 安裝 → 開啟管理畫面</span></section></div><div><strong>02</strong><section><b>連接 Google 帳號</b><span>建立登入用戶端 → 匯入設定</span></section></div><div><strong>03</strong><section><b>開始一堂共學課</b><span>教師選課 → 學生加入 → 投稿驗收</span></section></div><div><strong>04</strong><section><b>帶走完整教學資料</b><span>匯出 ZIP → 換機還原 → 重新分享</span></section></div></div>`,
-      `<div class="diagram"><p class="label">您將準備好的三件事</p><ul class="checklist"><li>一台 Windows 11 x64 教師電腦</li><li>可使用 Google Cloud 的教師帳號</li><li>同一網路上的學生測試裝置</li></ul>${note("首次 Google 本人驗證與授權由帳號持有人完成。學生裝置不需要安裝 MyPad。")}</div>`,
+      `<div class="timeline"><div><strong>01</strong><section><b>安裝桌面程式</b><span>下載 → 安裝 → 開啟管理畫面</span></section></div><div><strong>02</strong><section><b>選擇登入方式</b><span>新北教師直接驗證，或選配 Google</span></section></div><div><strong>03</strong><section><b>開始一堂共學課</b><span>教師選課 → 學生加入 → 投稿驗收</span></section></div><div><strong>04</strong><section><b>帶走完整教學資料</b><span>匯出 ZIP → 換機還原 → 重新分享</span></section></div></div>`,
+      `<div class="diagram"><p class="label">您將準備好的三件事</p><ul class="checklist"><li>一台 Windows 11 x64 教師電腦</li><li>新北教師帳號，或可設定 Google 的帳號</li><li>同一網路上的學生測試裝置</li></ul>${note("官方本人驗證與授權由帳號持有人完成。學生裝置不需要安裝 MyPad。")}</div>`,
     ),
   ),
   section(
     "開始",
     "教學資料，保存在教師電腦。",
-    "SQLite、附件與背景都在本機；Google 用來確認登入身分。",
-    `<div class="flow"><div class="node"><span class="symbol">▣</span><b>教師電腦</b><p>MyPad 桌面程式<br>SQLite ＋ 附件 ＋ 背景</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">⌘</span><b>校園網路 / Wi-Fi</b><p>學生連到教師電腦<br>保持程式開啟、電腦喚醒</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">▤</span><b>學生瀏覽器</b><p>自己的 Google 帳號<br>加入課程、投稿與互動</p></div></div>${note("Google 登入仍需網際網路。預設為 HTTP 區網服務；若處理敏感內容，請由校方依政策配置受信任 TLS 與網路權限。")}`,
+    "SQLite、附件與背景都在本機，登入由新北或 Google 驗證",
+    `<div class="flow"><div class="node"><span class="symbol">▣</span><b>教師電腦</b><p>MyPad 桌面程式<br>SQLite ＋ 附件 ＋ 背景</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">⌘</span><b>校園網路 / Wi-Fi</b><p>學生連到教師電腦<br>保持程式開啟、電腦喚醒</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">▤</span><b>學生瀏覽器</b><p>自己的新北或 Google 帳號<br>加入課程、投稿與互動</p></div></div>${note("新北與 Google 登入都需網際網路。預設為 HTTP 區網服務；若處理敏感內容，請由校方依政策配置受信任 TLS 與網路權限。")}`,
   ),
   section(
     "01 / 安裝",
@@ -66,11 +66,11 @@ const SLIDES = [
     "一般教師直接使用安裝檔，不必安裝 Node.js 或自行建立資料庫。",
     split(
       steps([
-        ["開啟正式 Release", "請從本專案 GitHub 下載，確認版本為 v1.0.7。"],
-        ["選擇 x64 安裝檔", "檔名為 MyPad-Standalone-Setup-1.0.7-x64.exe。"],
+        ["開啟正式 Release", "請從本專案 GitHub 下載，確認版本為 v1.0.8-beta.1。"],
+        ["選擇 x64 安裝檔", "檔名為 MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe。"],
         ["保留校驗碼", "SHA256SUMS.txt 可讓資訊人員核對下載完整性。"],
       ]),
-      `<div class="diagram"><p class="label">WINDOWS INSTALLER</p><h2>MyPad<br>Standalone</h2><p class="lead">Windows 11 · x64 · v1.0.7</p><div class="actions">${external(DOWNLOAD + "MyPad-Standalone-Setup-1.0.7-x64.exe", "下載安裝程式 ↓", "button")}${external(RELEASE, "查看版本與校驗碼 ↗", "button secondary")}</div><p class="footnote">安裝檔目前未簽章。如遇校方阻擋，交由資訊人員核對，不需關閉 Windows 防護。</p></div>`,
+      `<div class="diagram"><p class="label">WINDOWS INSTALLER</p><h2>MyPad<br>Standalone</h2><p class="lead">Windows 11 · x64 · v1.0.8-beta.1</p><div class="actions">${external(DOWNLOAD + "MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe", "下載安裝程式 ↓", "button")}${external(RELEASE, "查看版本與校驗碼 ↗", "button secondary")}</div><p class="footnote">安裝檔目前未簽章。如遇校方阻擋，交由資訊人員核對，不需關閉 Windows 防護。</p></div>`,
     ),
   ),
   section(
@@ -82,22 +82,46 @@ const SLIDES = [
         ["執行下載的 .exe", "依安裝精靈選擇位置並完成安裝。"],
         [
           "點「MyPad 一鍵開啟看板」",
-          "桌面程式會啟動本機服務，未設定時顯示 Google 登入設定。",
+          "桌面程式會啟動本機服務，全新安裝預設顯示新北市教育帳號設定。",
         ],
         ["保持桌面程式開啟", "瀏覽器是教學畫面；桌面程式負責連線與保存資料。"],
       ]),
       shot(
-        "desktop-google-setup.png",
-        "MyPad 桌面 Google 登入設定實際畫面",
-        [[11, 29, 1]],
+        "desktop-ntpc-setup.png",
+        "MyPad 桌面新北帳號設定實際畫面",
+        [[10, 28, 1]],
         "crop",
       ),
     ),
   ),
   section(
+    "02 / 新北登入",
+    "新北教師，直接建立教學空間",
+    "全新安裝不需要 Google Cloud，請由授課教師在自己的電腦操作",
+    split(
+      steps([
+        ["點「新北市教育帳號」", "在桌面管理視窗左側選擇。"],
+        ["按「使用新北帳號建立教學空間」", "瀏覽器開啟新北官方網站，親自登入並審閱授權。"],
+        ["回到「我的看板」", "核對姓名與工作信箱，即可選課或建立看板。"],
+      ]),
+      shot("desktop-ntpc-setup.png", "MyPad 桌面新北帳號設定實拍", [[10,28,1],[38,40,2]]),
+    ),
+    { foot: "只用新北帳號可從目錄跳到「開始授課」。學生真實帳號流程仍待現場驗收。" },
+  ),
+  section(
+    "02 / 帳號綁定",
+    "已有 Google 課程，先登入原帳號",
+    "驗證並綁定自己的另一個帳號，沿用原有課程與作品",
+    steps([
+      ["先用原 Google 帳號登入", "在「我的看板」左側開啟「登入方式與帳號綁定」。"],
+      ["選擇「綁定新北市教育帳號」", "親自完成新北官方驗證，回到 MyPad 核對兩個身分。"],
+      ["按「確認綁定」", "完成後兩種登入方式共用課程。按取消或 Esc 不會新增綁定。"],
+    ]) + note("姓名或 Email 相同不會自動合併。另一帳號若已有課程或作品，系統會拒絕直接合併。新北使用者也可反向綁定 Google，再授權 Drive 或 Classroom。"),
+  ),
+  section(
     "02 / Google 設定",
     "先建立自己的 Google 專案。",
-    "這一段只在首次安裝需要；已有專用專案的教師可沿用。",
+    "以下為 Google 選配路徑，僅用新北帳號可從目錄跳到「開始授課」",
     split(
       steps([
         ["進入 Google Cloud", "使用未受校方限制、可建立專案的教師帳號。"],
@@ -231,7 +255,7 @@ const SLIDES = [
     "03 / 開始授課",
     "在「我的看板」，選擇這堂課。",
     "教師與學生都有自己的課程清單；每張卡片依登入身分顯示權限。",
-    `<div class="shelf"><article><span class="big-number">01</span><h3>新建空白看板</h3><p>為不同班級或單元取名，獨立管理欄位、貼文、附件與背景。</p></article><article><span class="big-number">02</span><h3>複製成熟課程</h3><p>複製精心準備的看板，附件獨立保存，再依新班需求調整。</p></article><article><span class="big-number">03</span><h3>回到課程首頁</h3><p>從「我的看板」重新選課。已加入的學生保留資格，不必每次輸入代碼。</p></article></div>${note("特定課程分享連結仍會前往指定看板。Google 登入到期後要重新驗證，但不會因此清除已加入的課程。")}`,
+    `<div class="shelf"><article><span class="big-number">01</span><h3>新建空白看板</h3><p>為不同班級或單元取名，獨立管理欄位、貼文、附件與背景。</p></article><article><span class="big-number">02</span><h3>複製成熟課程</h3><p>複製精心準備的看板，附件獨立保存，再依新班需求調整。</p></article><article><span class="big-number">03</span><h3>回到課程首頁</h3><p>從「我的看板」重新選課。已加入的學生保留資格，不必每次輸入代碼。</p></article></div>${note("特定課程分享連結仍會前往指定看板。登入到期後要重新驗證，但不會因此清除已加入的課程。")}`,
   ),
   section(
     "03 / 開始授課",
@@ -261,7 +285,7 @@ const SLIDES = [
     "03 / 開始授課",
     "分享 QR 碼與六位班級代碼。",
     "進入課程後，開啟齒輪選單中的分享／QR 碼。",
-    `<div class="flow"><div class="node"><span class="symbol">01</span><b>教師分享</b><p>投影 QR 碼<br>顯示該看板六位代碼</p></div><span class="arrow">→</span><div class="node"><span class="symbol">02</span><b>學生登入</b><p>同網路掃碼或開連結<br>選自己的 Google 帳號</p></div><span class="arrow">→</span><div class="node"><span class="symbol">03</span><b>首次加入</b><p>輸入六位班級代碼<br>以後從「我的看板」選課</p></div></div>${note("重新產生代碼後，舊代碼失效；已加入的有效成員保留課程資格。換電腦或網卡位址後，請重新分享連結與 QR 碼。")}`,
+    `<div class="flow"><div class="node"><span class="symbol">01</span><b>教師分享</b><p>投影 QR 碼<br>顯示該看板六位代碼</p></div><span class="arrow">→</span><div class="node"><span class="symbol">02</span><b>學生登入</b><p>同網路掃碼或開連結<br>選自己的新北或 Google 帳號</p></div><span class="arrow">→</span><div class="node"><span class="symbol">03</span><b>首次加入</b><p>輸入六位班級代碼<br>以後從「我的看板」選課</p></div></div>${note("重新產生代碼後，舊代碼失效；已加入的有效成員保留課程資格。換電腦或網卡位址後，請重新分享連結與 QR 碼。")}`,
   ),
   section(
     "03 / 開始授課",
@@ -309,7 +333,7 @@ const SLIDES = [
   section(
     "04 / 備份搬家",
     "新電腦：選 ZIP，確認後還原。",
-    "先安裝 MyPad 並設定原授課教師的 Google 帳號。",
+    "先安裝 MyPad，只有使用 Google 時才須補上原教師的 Google 設定",
     split(
       steps([
         ["按「匯入備份 ZIP」", "直接選擇完整 ZIP，不需要自行解壓縮。"],
@@ -333,7 +357,7 @@ const SLIDES = [
   section(
     "04 / 備份搬家",
     "重新登入，核對內容，再分享新網址。",
-    "完整備份保留課程與加入資格；目的電腦沿用自己的 Google 設定。",
+    "備份保留課程、加入資格與帳號綁定，目的電腦沿用自己的 Google 設定",
     `<div class="shelf"><article><span class="big-number">1</span><h3>核對教學內容</h3><p>師生登入原帳號，檢查看板、貼文、留言、反應及背景，再重新整理確認。</p></article><article><span class="big-number">2</span><h3>開啟附件</h3><p>查看圖片，測試 PDF 翻頁，下載文字或其他檔案，確認內容可讀。</p></article><article><span class="big-number">3</span><h3>重新分享入口</h3><p>新電腦可能有不同 IP，請重新選網卡並分享網址／QR 碼，原班級代碼仍保留。</p></article></div>${note("ZIP 不包含 Google 密鑰、登入 session、額外授權 token、舊網卡位址或 TLS 私鑰。請在目的電腦自行完成必要設定與登入。")}`,
   ),
   section(
@@ -342,7 +366,7 @@ const SLIDES = [
     "2026.12.08 · v1.0.6 實際安裝版 · 真實教師與學生 Google 帳號",
     `<div class="metric-row"><article><strong>3</strong><span>還原看板</span></article><article><strong>3</strong><span>保存貼文</span></article><article><strong>4</strong><span>附件／背景檔案雜湊相符</span></article></div><div class="shelf" style="margin-top:28px"><article><h3>身分與互動</h3><p>師生角色正確；留言、回覆、貼文暖心與留言加油反應完整。</p></article><article><h3>檔案與重整</h3><p>圖片可開啟、PDF 可翻頁、文字下載相符；雙方重整後仍保留。</p></article><article><h3>原課程保護</h3><p>原資料庫邏輯資料與檔案雜湊未變；還原測試使用獨立資料目錄。</p></article></div>`,
     {
-      foot: "範圍：同一台 Windows 的隔離目錄與服務埠，尚未在第二台實體電腦完成整套還原登入。v1.0.7 收錄此紀錄並另做打包與回歸查核。",
+      foot: "範圍：同一台 Windows 的隔離目錄與服務埠，尚未在第二台實體電腦完成整套還原登入。本版收錄此歷史紀錄，另通過 71 項回歸測試。新北教師真人登入與重整通過，新北學生尚待真人驗收。",
       source: external(
         REPO + "/blob/main/docs/VALIDATION.md",
         "完整驗證紀錄與限制",
@@ -358,9 +382,9 @@ const SLIDES = [
   section(
     "完成",
     "把設定收好，讓下一堂課更從容。",
-    "安裝教學可離線閱讀；下載程式、Google 登入與外部影片仍需網際網路。",
+    "安裝教學可離線閱讀；下載程式、帳號登入與外部影片仍需網際網路。",
     split(
-      `<div class="resource-list">${external(RELEASE, "下載 v1.0.7 安裝程式與校驗碼")}${external(DOWNLOAD + "MyPad-Standalone-Guide-1.0.7.zip", "下載完整離線說明包（含兩套簡報）")}${external(REPO + "/blob/main/docs/INSTALL.md", "查看完整安裝與選配服務說明")}${external(REPO + "/blob/main/docs/VALIDATION.md", "查看實測紀錄與適用限制")}${external(REPO, "GitHub 原始碼與問題回報")}</div>`,
+      `<div class="resource-list">${external(RELEASE, "下載 v1.0.8-beta.1 安裝程式與校驗碼")}${external(DOWNLOAD + "MyPad-Standalone-Guide-1.0.8-beta.1.zip", "下載完整離線說明包（含兩套簡報）")}${external(REPO + "/blob/main/docs/INSTALL.md", "查看完整安裝與選配服務說明")}${external(REPO + "/blob/main/docs/VALIDATION.md", "查看實測紀錄與適用限制")}${external(REPO, "GitHub 原始碼與問題回報")}</div>`,
       `<div>${qr}${note("本版為教師試用版。未完成 250 人同時負載驗收，也不保證全班五秒同步；請先在您的校園環境完成師生操作驗收。")}</div>`,
     ),
   ),

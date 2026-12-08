@@ -129,7 +129,7 @@ export class Store {
       .run(Date.now());
   }
   profile(identity) {
-    if (identity.email && identity.name)
+    if (identity.emailVerified !== false && identity.email && identity.name)
       this.db
         .prepare(
           "INSERT INTO profiles VALUES (?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name",

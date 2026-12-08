@@ -2,7 +2,7 @@
 import { readFileSync, lstatSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { fileHash } from "./database.mjs";
+import { fileHash, hash } from "./database.mjs";
 
 function ordinary(file, directory = false) {
   const stat = lstatSync(file);
@@ -125,11 +125,14 @@ export function validateBackup(directory) {
     const owner = db
       .prepare("SELECT value FROM settings WHERE key='owner'")
       .get();
+    const ownerIdentity = owner ? JSON.parse(owner.value) : null;
+    const identityProfile = ownerIdentity && db.prepare("SELECT value FROM settings WHERE key=?")
+      .get("identityProfile:" + hash(ownerIdentity.sub));
     summary = {
       boards,
       posts,
       files: files.length,
-      ownerEmail: owner ? JSON.parse(owner.value).email : "",
+      ownerEmail: identityProfile ? JSON.parse(identityProfile.value).email : ownerIdentity?.email || "",
     };
   } finally {
     db.close();

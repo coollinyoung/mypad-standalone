@@ -67,6 +67,7 @@ for (const [pkg, file] of [
   ["fflate", "LICENSE"],
   ["yazl", "LICENSE"],
   ["yauzl", "LICENSE"],
+  ["openid", "LICENSE"],
 ])
   await copyFile(
     path.join(root, "node_modules", pkg, file),

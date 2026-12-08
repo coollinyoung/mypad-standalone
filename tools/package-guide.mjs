@@ -20,7 +20,7 @@ files["MyPad-Standalone-Guide/README.md"] = new Uint8Array(
   readFileSync("README.md"),
 );
 files["MyPad-Standalone-Guide/開始閱讀.txt"] = new TextEncoder().encode(
-  "請先解壓縮整個資料夾。雙擊 index.html 開啟安裝網站；installation/index.html 可選擇兩套簡報。\r\n本包不含安裝程式，請使用網站中的 GitHub Release 下載連結。Google 登入與外部網站需要網路。\r\n",
+  "請先解壓縮整個資料夾。雙擊 index.html 開啟安裝網站；installation/index.html 可選擇兩套簡報。\r\n本包不含安裝程式，請使用網站中的 GitHub Release 下載連結。帳號登入與外部網站需要網路。\r\n",
 );
 const guide = `release/MyPad-Standalone-Guide-${version}.zip`;
 writeFileSync(guide, zipSync(files, { level: 9 }));
@@ -36,7 +36,7 @@ for (const [theme, label] of [
     readFileSync(`docs/installation/${theme}.html`),
   );
   deck[prefix + "開始閱讀.txt"] = new TextEncoder().encode(
-    "請先解壓縮整個資料夾，再雙擊「開始簡報.html」。\r\n方向鍵換頁、F 全螢幕、Esc 返回；目錄可跳頁，圖片可點擊放大。\r\n兩種配色內容相同，工具列可切換。教學圖片隨包提供，無須安裝或架設伺服器。\r\n下載程式、Google 登入及外部連結仍需要網路。\r\n",
+    "請先解壓縮整個資料夾，再雙擊「開始簡報.html」。\r\n方向鍵換頁、F 全螢幕、Esc 返回；目錄可跳頁，圖片可點擊放大。\r\n兩種配色內容相同，工具列可切換。教學圖片隨包提供，無須安裝或架設伺服器。\r\n下載程式、帳號登入及外部連結仍需要網路。\r\n",
   );
   const filename = `release/MyPad-Install-Slides-${label}-${version}.zip`;
   writeFileSync(filename, zipSync(deck, { level: 9 }));
