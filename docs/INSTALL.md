@@ -4,7 +4,7 @@
 
 ## 1. 安裝程式
 
-到 [v1.0.8-beta.2 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.2) 下載 `MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+到 [v1.0.8-beta.2 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.3) 下載 `MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
 
 可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
 

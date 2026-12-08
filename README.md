@@ -26,9 +26,11 @@
 
 ## 下載與開始
 
-- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe)
+**v1.0.8-beta.3 抽籤名單修正**：[修正說明](docs/releases/v1.0.8-beta.3.md) · [抽籤操作](docs/LOTTERY-ROSTER.md)。原 v1.0.8-beta.2 帳號綁定驗收與教學包仍適用。
+
+- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.3/MyPad-Standalone-Setup-1.0.8-beta.3-x64.exe)
 - [公開安裝教學](https://coollinyoung.github.io/mypad-standalone/)
-- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.2)
+- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.3)
 
 1. 下載並安裝 `.exe`，開啟 **MyPad Standalone**。不用自行安裝 Node.js 或資料庫。
 2. 新北教師可直接選「新北市教育帳號」→「使用新北帳號建立教學空間」，親自完成官方登入及授權。基本教學不需 Google Cloud；若選 Google 登入，請先依指南建立自己的 OAuth 設定並匯入。
