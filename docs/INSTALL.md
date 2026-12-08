@@ -1,10 +1,10 @@
 # MyPad Windows 11 安裝與授課指南
 
-以下適用 **v1.0.8-beta.1 新北登入試用版**。新北教師可直接從桌面建立教學空間，Google 為選配。既有 Google 課程請先用原帳號登入再綁定新北帳號。新北學生官方登入仍待真實帳號驗收，詳見[新北登入說明](NTPC-LOGIN.md)。
+以下適用 **v1.0.8-beta.2 新北登入試用版**。新北教師可直接從桌面建立教學空間，Google 為選配。既有 Google 課程請先用原帳號登入再綁定新北帳號。新北學生官方登入仍待真實帳號驗收，詳見[新北登入說明](NTPC-LOGIN.md)。
 
 ## 1. 安裝程式
 
-到 [v1.0.8-beta.1 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.1) 下載 `MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+到 [v1.0.8-beta.2 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.2) 下載 `MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
 
 可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
 
@@ -13,6 +13,15 @@
 桌面捷徑名稱為 **「MyPad 一鍵開啟看板」**。首次教師設定完成後，每次雙擊會啟動服務，並在預設瀏覽器開啟「我的看板」。服務已在執行時，再次雙擊只會開啟網站，不會中斷學生。同一瀏覽器、同一網址在原登入有效期間重整或另開分頁可恢復登入；到期後須親自完成身分驗證。管理視窗請保持開啟，結束程式會停止學生連線。
 
 只需開啟設定時，可用 `"MyPad Standalone.exe" --manage`，不會自動開瀏覽器。
+
+### 從舊版升級
+
+1. 先在桌面管理程式的「資料與備份」匯出完整 ZIP，保存到另一個安全位置。
+2. 結束 MyPad，以原 Windows 使用者執行新版安裝程式，沿用原安裝位置；不需要移除資料目錄。
+3. 從「MyPad 一鍵開啟看板」啟動，核對「我的看板」、既有貼文與附件。原登入若已到期，請重新登入。
+4. 需要兩種登入方式時，再依下節完成一次帳號綁定；升級程式不會替您自動綁定帳號。
+
+本版已在獨立目錄驗證教師帳號綁定及打包程式重新啟動；未對授課中的原電腦執行覆蓋安裝，亦未完成第二台實體電腦的整套搬移驗收。請保留備份再升級。
 
 ## 2. 選擇登入方式
 
@@ -25,6 +34,8 @@
 此路徑不用 Google 專案、OAuth JSON 或 API 金鑰。學生仍須以自己的帳號登入並輸入六位班級代碼。
 
 已有 Google 課程時，先以原 Google 帳號登入，再到「登入方式與帳號綁定」驗證新北帳號並確認綁定。同名或同 Email 不會自動合併。
+
+綁定後，登出 MyPad 再以新北帳號登入，核對「我的看板」、教師管理入口、貼文與附件，再重新整理確認。既有 Google 使用者仍顯示原本的主要 Email，這是沿用原課程身分。此次真人教師驗收已通過；[逐項結果與測試範圍](VALIDATION.md#ntpc-binding-20261208)可供參考。
 
 ![桌面新北登入設定實際畫面](assets/desktop-ntpc-setup.png)
 
@@ -92,7 +103,7 @@ https://www.googleapis.com/auth/classroom.profile.emails
 
 ## 6. 一鍵 ZIP 備份與換電腦還原
 
-也可使用 26 頁 HTML 安裝教學：[霧藍光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) · [離線下載](https://coollinyoung.github.io/mypad-standalone/installation/)。
+也可使用 27 頁 HTML 安裝教學：[霧藍光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) · [離線下載](https://coollinyoung.github.io/mypad-standalone/installation/)。
 
 ![完整備份與還原管理畫面](assets/desktop-backup.png)
 

@@ -51,7 +51,7 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(base, start)).href);
     await page.locator("#slide-1").waitFor({ state: "visible" });
-    assert.equal(await page.locator(".slide").count(), 26);
+    assert.equal(await page.locator(".slide").count(), 27);
     await page
       .locator("img")
       .evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));

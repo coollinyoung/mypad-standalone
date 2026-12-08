@@ -4,7 +4,7 @@
 
 這是 [MyPad](https://github.com/coollinyoung/mypad) 的獨立 Windows 版本。看板資料改存 **SQLite**，附件與背景存放在教師電腦；不需要部署 Apps Script，也不會修改原本的 Google 線上看板。
 
-> **v1.0.8-beta.1 新北登入試用版**：71 項自動測試通過。新北教師真實帳號登入、擁有者身分與重整保存已通過；目前沒有可用的新北學生帳號，因此學生官方登入、加入、投稿與重整尚未完成真人驗收，只有模擬流程通過。保留既有 Google 登入與課程。詳見[測試紀錄](docs/VALIDATION.md)。
+> **v1.0.8-beta.2 帳號綁定驗收版**：71 項自動測試通過。真人教師以 Google 與新北 OpenID 綁定、重新登入及重整，均看到相同 3 個看板；貼文、互動、附件、背景與教師權限保留。實測在獨立資料目錄完成，未更動原課程。新北學生官方登入、加入、投稿與重整仍待真人驗收，因此維持試用版。詳見[完整驗收紀錄](docs/VALIDATION.md#ntpc-binding-20261208)。
 
 ## 安裝教學簡報
 
@@ -12,19 +12,19 @@
 
 [公開教學首頁](https://coollinyoung.github.io/mypad-standalone/installation/) · [霧藍光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html)
 
-每套 26 頁，包含新北登入、帳號綁定、Google 選配設定、編號步驟、操作截圖、學生連線與完整 ZIP 換機還原。支援方向鍵、全螢幕、圖片放大、目錄及 QR 碼分享。
+每套 27 頁，包含新北登入、帳號綁定、Google 選配設定、編號步驟、操作截圖、學生連線與完整 ZIP 換機還原。支援方向鍵、全螢幕、圖片放大、目錄及 QR 碼分享。
 
-- [完整離線說明包（含兩套簡報）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Standalone-Guide-1.0.8-beta.1.zip)
-- [霧藍光白離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Install-Slides-Blue-1.0.8-beta.1.zip)
-- [墨綠米金離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Install-Slides-Forest-1.0.8-beta.1.zip)
+- [完整離線說明包（含兩套簡報）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Standalone-Guide-1.0.8-beta.2.zip)
+- [霧藍光白離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Install-Slides-Blue-1.0.8-beta.2.zip)
+- [墨綠米金離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Install-Slides-Forest-1.0.8-beta.2.zip)
 
 解壓縮後開啟「開始簡報.html」；完整說明包先開啟 index.html。教學圖片都在包內，下載安裝程式與身分驗證仍需網路。
 
 ## 下載與開始
 
-- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe)
+- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe)
 - [公開安裝教學](https://coollinyoung.github.io/mypad-standalone/)
-- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.1)
+- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.2)
 
 1. 下載並安裝 `.exe`，開啟 **MyPad Standalone**。不用自行安裝 Node.js 或資料庫。
 2. 新北教師可直接選「新北市教育帳號」→「使用新北帳號建立教學空間」，親自完成官方登入及授權。基本教學不需 Google Cloud；若選 Google 登入，請先依指南建立自己的 OAuth 設定並匯入。
@@ -80,9 +80,9 @@ npm run dist
 node tools/desktop-smoke.mjs
 ```
 
-`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe`。一般教師直接下載安裝檔即可。
+`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe`。一般教師直接下載安裝檔即可。
 
-[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.8-beta.1.md)
+[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.8-beta.2.md)
 
 原作與維護：coollinyoung。程式由原 MyPad 前端及教學規則延伸，後端與儲存重新實作。本倉庫未另授予開源授權；第三方套件依各自授權使用，見 `licenses/` 及套件內 LICENSE。
 
