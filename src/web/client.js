@@ -25,6 +25,7 @@ import { enabledFeature } from './feature-settings.js';
 import { setupStickyBoard } from './sticky-client.js';
 import { createLoginDestination, openGoogleAuthorization } from './login-navigation.js';
 import { setupLogin } from './login-client.js';
+import { setupAccountLinks } from './account-links-client.js';
 import { finishLoginRedirect } from './login-redirect.js';
 import { createHostedStorage } from './hosted-storage.js';
 import { setupFullscreen } from './fullscreen.js';
@@ -591,6 +592,7 @@ function resetLogin() {
   syncAccount(null);
   $('logoutButton').hidden = true;
   loginUI.reset();
+  accountLinksUI.reset();
   [
     'board',
     'boardTools',
@@ -2210,7 +2212,7 @@ async function init() {
     $('boardTitle').textContent = '我的看板';
     $('description').textContent = '選擇您的課程，開始今天的教學與學習。';
     $('loginPanel').querySelector('h2').textContent = '歡迎使用 MyPad';
-    $('loginPanel').querySelector('p').textContent = '使用 Google 帳號登入，即可查看您管理或已加入的所有看板。';
+    $('loginPanel').querySelector('p').textContent = '選擇自己的登入方式，即可查看您管理或已加入的所有看板。';
   }
   if (window.MYPAD_DEMO) {
     loginUI.signedIn();
@@ -2262,10 +2264,17 @@ async function init() {
   }
   try {
     const info = await api('getPublicInfo');
-    if (!info.ready) {
+    loginUI.configure(info.loginProviders);
+    if (!info.ready && !loginUI.hasOwnerSetup()) {
       loginUI.unavailable();
       syncAccount(null);
       tell('這個看板尚未完成設定，請老師依安裝指引完成部署。', true);
+      return;
+    }
+    if (loginUI.hasOwnerSetup() && !new URLSearchParams(location.hash.slice(1)).has('login')) {
+      loginUI.showLogin();
+      syncAccount(null);
+      await loginUI.begin('ntpc');
       return;
     }
     let saved = JSON.parse(store.get('mypad:session') || 'null');
@@ -2641,6 +2650,10 @@ const boardPolling = createBoardPolling({
   hidden: () => document.hidden,
   failures: () => state.failures,
 });
+const accountLinksUI = setupAccountLinks({
+  document, api, context: () => ({ token: state.token }),
+  begin: provider => loginUI.begin(provider, true), tell, handle,
+});
 const loginUI = setupLogin({
   document,
   api,
@@ -2652,6 +2665,8 @@ const loginUI = setupLogin({
   target: () => wordCloudUI.pendingTarget(),
   home: () => homeIntent && !wordCloudUI.pendingTarget(),
   hasSession: () => !!state.token,
+  sessionToken: () => state.token,
+  confirmLink: result => accountLinksUI.confirm(result),
   accept(r, p) {
     wordCloudUI.setTarget(p.wordcloud);
     state.token = r.token;

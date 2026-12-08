@@ -20,7 +20,7 @@ try {
     await page.route(/^https?:/, (route) => route.abort()); // 驗證教學本身離線仍可讀。
     await page.goto(pathToFileURL(path.join(directory, theme + ".html")).href);
     const count = await page.locator(".slide").count();
-    assert.equal(count, 24);
+    assert.equal(count, 26);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       for (let n = 1; n <= count; n++) {
@@ -60,7 +60,7 @@ try {
             path: path.join(out, `${theme}-${String(n).padStart(2, "0")}.png`),
             animations: "disabled",
           });
-        if (width === 390 && [1, 10, 19, 24].includes(n))
+        if (width === 390 && [1, 6, 7, 10, 21, 26].includes(n))
           await page.screenshot({
             path: path.join(out, `${theme}-mobile-${n}.png`),
             fullPage: true,
@@ -75,9 +75,9 @@ try {
     await page.keyboard.press("ArrowLeft");
     await page.locator("#slide-1").waitFor({ state: "visible" });
     await page.getByRole("button", { name: "目錄", exact: true }).click();
-    await page.locator("#outline-list button").nth(8).click();
-    await page.locator("#slide-9").waitFor({ state: "visible" });
-    await page.locator("#slide-9 [data-image]").click();
+    await page.locator("#outline-list button").nth(10).click();
+    await page.locator("#slide-11").waitFor({ state: "visible" });
+    await page.locator("#slide-11 [data-image]").click();
     await page.locator("#lightbox").waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#lightbox").isVisible(), false);

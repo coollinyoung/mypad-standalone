@@ -5491,3 +5491,6 @@ body.sticky-viewing {
 }
 
 /* 學生課程清單只呈現伺服器已驗證的成員課程，行動版亦可直接點選。 */
+:is(#accountLinksDialog, #accountLinkConfirm) { width:min(92vw,620px); padding:32px; border:0; border-radius:20px; }
+.login-options { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0; }
+#accountLinksIdentity, #accountLinkCurrent, #accountLinkNew { overflow-wrap:anywhere; }

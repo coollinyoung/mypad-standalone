@@ -1,4 +1,4 @@
-/** Electron 僅提供本機管理介面；教學畫面與 Google 登入開在一般瀏覽器。 */
+/** Electron 僅提供本機管理介面；教學畫面與 Google／新北登入開在一般瀏覽器。 */
 const {
   app,
   BrowserWindow,
@@ -51,7 +51,7 @@ async function openTeachingSite() {
     return;
   }
   try {
-    if (!service.auth.config()) {
+    if (!service.auth.ready()) {
       if (window) {
         if (window.isMinimized()) window.restore();
         window.show();
@@ -189,6 +189,8 @@ if (!app.requestSingleInstanceLock()) {
       return {
         version: app.getVersion(),
         configured: !!config,
+        ready: service.auth.ready(),
+        owner: service.store.setting("owner"),
         configError,
         teacherEmail: config?.teacherEmail || "",
         clientId: config?.clientId || "",
@@ -205,6 +207,16 @@ if (!app.requestSingleInstanceLock()) {
       };
     }
     handler("state", state);
+    handler("setup-ntpc", async () => {
+      if (service.store.setting("owner") || service.auth.config()) {
+        await shell.openExternal(boardUrl());
+        return { existing: true };
+      }
+      // 能力網址只從本機受限 IPC 產生；任何 LAN API 都不能指定第一位擁有者。
+      const url = service.auth.prepareNtpcOwner(new URL(boardUrl()).origin);
+      await shell.openExternal(url);
+      return { existing: false };
+    });
     handler("import-google", async () => {
       const result = await dialog.showOpenDialog(window, {
         title: "選擇 Google OAuth 網頁應用程式 JSON",
@@ -316,7 +328,7 @@ if (!app.requestSingleInstanceLock()) {
           cancelId: 0,
           title: "還原 MyPad 備份",
           message: "要以備份取代目前所有看板嗎？",
-          detail: `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n保留這台電腦的 Google 設定；師生須重新登入原帳號。未設定 Google 的新電腦須先完成設定。\n請先請學生停止操作。`,
+          detail: `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n帳號綁定會隨備份還原；登入狀態不會移植。Google 使用者須保留或重新設定 Google 登入，新北帳號可直接重新登入。\n請先請學生停止操作。`,
         });
         if (answer.response !== 1) return null;
         const localSettings = Object.fromEntries(
@@ -344,7 +356,7 @@ if (!app.requestSingleInstanceLock()) {
             detail:
               "原資料另存於：\n" +
               previous +
-              "\n重新啟動後請使用原 Google 帳號登入。新電腦的學生連線網址請重新分享。",
+              "\n重新啟動後請使用原帳號登入。新電腦的學生連線網址請重新分享。",
           });
         } catch (error) {
           dialog.showErrorBox(
@@ -367,7 +379,7 @@ if (!app.requestSingleInstanceLock()) {
     handler("restore", () => restoreBackup());
     handler("restore-folder", () => restoreBackup(true));
     await window.loadFile(panel);
-    // 桌面捷徑：服務就緒後直接進入網站；未設定 Google 時留在首次設定畫面。
+    // 桌面捷徑：服務就緒後直接進入網站；尚未設定任何登入方式時留在首次設定畫面。
     if (!managementOnly || pendingLaunch) {
       pendingLaunch = false;
       await openTeachingSite();

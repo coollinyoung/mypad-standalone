@@ -9,6 +9,7 @@
        ├─ SQLite：看板、身分索引、工作階段、重試收據
        └─ files/*.bin：附件與背景實體
 Google OAuth → 公開 HTTPS 中繼頁 → 本機 /auth/callback → 驗證 → 單次登入交接
+新北 OpenID 2.0 → 本機 /auth/ntpc/callback → 官方驗簽 → 單次登入交接
 ```
 
 桌面畫面不執行遠端網頁、不直接顯示 OAuth secret；一般瀏覽器才進行 Google 登入。Node integration 關閉、context isolation 與 sandbox 開啟，preload 僅允許列出的本機操作。
@@ -21,6 +22,9 @@ Google OAuth → 公開 HTTPS 中繼頁 → 本機 /auth/callback → 驗證 →
 | `src/desktop/preload.cjs` | 提供最小、明確的桌面 API，不開放任意檔案或命令 |
 | `src/server/server.mjs` | 檢查網卡 Host、同源請求及 session，依 RPC 白名單派送 |
 | `src/server/auth.mjs` | Google code 交換、PKCE、nonce、JWT、Email、單次交接碼與額外授權 |
+| `src/server/ntpc-openid.mjs` | 新北 OpenID 2.0，限定官方 HTTPS、簽署欄位與 nonce、discovery 與簽章核對 |
+| `src/server/identity-links.mjs` | Google／新北的穩定身分與明確綁定，不改寫原貼文作者 |
+| `src/web/account-links-client.js` | 首頁與看板內的登入方式管理、核對身分與確認／取消 |
 | `src/server/database.mjs` | SQLite schema、交易、檔案分塊、校驗、備份 |
 | `src/server/boards.mjs` | 業務操作、教師／學生權限、複製看板、匯入課程、附件授權 |
 | `src/server/google.mjs` | Drive 選檔匯入與 Classroom 班級／名單讀取 |
@@ -53,6 +57,8 @@ OAuth state 綁定伺服器待處理請求；Google PKCE 保護授權碼交換�
 本版 HTTP 傳輸與本機未加密資料庫的限制見安裝說明；這些驗證不等於整個網路已加密。Windows DPAPI 也不保護同一 Windows 帳號下的惡意程式。
 
 ## 後續維護
+
+新北登入的完整資料流與測試邊界見 [NTPC-LOGIN.md](NTPC-LOGIN.md)。綁定對應與顯示身分存於 settings，因此完整備份保留；短期請求、nonce、session 存於 records，備份會清除。新北 Email 不視為 Google 已驗證 Email，不能直接用於舊有協同教師的 Email 授權。
 
 Electron 固定 45.6.1；DPAPI 的同步 safeStorage API 在此版已驗證，升級 Electron 46 前需依官方 API 遷移並重跑加解密測試。Node SQLite API 在目前 Node 仍可能顯示 experimental 警告，因此發布時固定執行環境並實測。
 

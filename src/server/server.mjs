@@ -11,6 +11,9 @@ import { Authentication } from "./auth.mjs";
 import { GoogleServices } from "./google.mjs";
 import { fail } from "../web/core.js";
 
+// 桌面標示與 HTTP 健康檢查共用套件版本，避免候選版被誤認為舊正式版。
+const VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+
 export function lanNetworks(interfaces = networkInterfaces()) {
   // 優先顯示實體 Wi-Fi／乙太網路，避免把 Hyper-V／WSL 虛擬介面發給學生。
   return Object.entries(interfaces)
@@ -123,7 +126,7 @@ export async function startServer({
         fail("INVALID_INPUT", "操作格式不正確");
       const key =
           req.socket.remoteAddress +
-          (["beginLogin", "finishLogin"].includes(name) ? ":auth" : ":rpc"),
+          (["beginLogin", "beginNtpcLogin", "beginAccountLink", "finishLogin", "confirmAccountLink"].includes(name) ? ":auth" : ":rpc"),
         bucket = rate.get(key) || { count: 0, until: Date.now() + 60000 };
       if (bucket.until < Date.now()) {
         bucket.count = 0;
@@ -135,8 +138,9 @@ export async function startServer({
       let value;
       if (name === "getPublicInfo")
         value = {
-          version: "1.0.7",
-          ready: !!auth.config(),
+          version: VERSION,
+          ready: auth.ready(),
+          loginProviders: auth.providers(),
           pollSeconds: 3,
           standalone: true,
         };
@@ -147,6 +151,20 @@ export async function startServer({
           req.mypadOrigin,
           args[1] === "home" ? "home" : "board",
         );
+      else if (name === "beginNtpcLogin")
+        value = auth.beginNtpc(boardId, args[0], req.mypadOrigin,
+          args[1] === "board" ? "board" : "home", null, "login", args[2]);
+      else if (name === "beginAccountLink") {
+        const [token, provider, verifierHash, view] = args;
+        if (provider === "ntpc") value = auth.beginNtpc(boardId, verifierHash, req.mypadOrigin,
+          view === "board" ? "board" : "home", token, "link");
+        else if (provider === "google") value = auth.begin(boardId, verifierHash, req.mypadOrigin,
+          view === "board" ? "board" : "home", token, "link");
+        else fail("INVALID_INPUT", "不支援的登入方式。");
+      }
+      else if (name === "getLoginAccounts") value = auth.account(args[0]);
+      else if (name === "confirmAccountLink") value = auth.confirmLink(args[0], args[1]);
+      else if (name === "cancelAccountLink") value = auth.cancelLink(args[0], args[1]);
       else if (name === "finishLogin") {
         value = auth.finish(boardId, ...args);
         if (value.token) rememberSession(res, value.token);
@@ -218,7 +236,7 @@ export async function startServer({
   app.get("/auth/callback", async (req, res) => {
     try {
       const result = await auth.callback(req.query, req.mypadOrigin);
-      if (result.kind === "login") return res.redirect(303, result.url);
+      if (["login", "link"].includes(result.kind)) return res.redirect(303, result.url);
       const url = new URL(result.url);
       url.hash = "";
       res
@@ -233,6 +251,25 @@ export async function startServer({
         .send(
           `<!doctype html><meta charset="utf-8"><title>登入未完成</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>登入未完成</h1><p>${escape(error.code ? error.message : "Google 身分驗證暫時無法完成，請重新登入。")}</p><a href="/">回到 MyPad</a></main>`,
         );
+    }
+  });
+  // OpenID 回傳可用 GET 或 form POST；兩者都重新組成字串欄位，拒絕重複參數，
+  // 不讓 Express 巢狀物件或陣列混入簽章驗證。callback 不接受跨站登入 cookie 作為授權。
+  app.all("/auth/ntpc/callback", express.text({ type: "application/x-www-form-urlencoded", limit: "64kb" }), async (req, res) => {
+    try {
+      if (!["GET", "POST"].includes(req.method)) fail("OPENID", "不支援的登入回傳方式。");
+      const params = Object.create(null), search = new URL(req.originalUrl, req.mypadOrigin).searchParams;
+      const entries = [...search, ...(req.method === "POST" ? new URLSearchParams(typeof req.body === "string" ? req.body : "") : [])];
+      if (entries.length > 100) fail("OPENID", "登入回傳資料過多。");
+      for (const [key, value] of entries) {
+        if (!(key === "state" || /^openid\.[A-Za-z0-9_.-]+$/.test(key)) || Object.hasOwn(params, key))
+          fail("OPENID", "登入回傳欄位重複或不正確。");
+        params[key] = value;
+      }
+      const result = await auth.ntpcCallback(params, req.mypadOrigin);
+      res.redirect(303, result.url);
+    } catch (error) {
+      res.status(400).type("html").send(`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>新北登入未完成</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>新北登入未完成</h1><p>${escape(error.code ? error.message : "新北身分驗證暫時無法完成，請重新登入。")}</p><a href="/?view=home">回到 MyPad</a></main></html>`);
     }
   });
   const html = readFileSync(path.join(dist, "index.html"), "utf8");
@@ -262,7 +299,7 @@ export async function startServer({
       fallthrough: false,
     }),
   );
-  app.get("/health", (_req, res) => res.json({ ok: true, version: "1.0.7" }));
+  app.get("/health", (_req, res) => res.json({ ok: true, version: VERSION }));
   app.use((err, req, res, next) => {
     if (!res.headersSent)
       errorReply(res, {

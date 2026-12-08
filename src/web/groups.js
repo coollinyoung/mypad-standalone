@@ -25,7 +25,7 @@ function students(board) {
     const email = teacherEmail(person),
       member = members.find((m) => studentKey(m) === studentKey(person));
     if (
-      email === board.ownerEmail ||
+      (email && email === board.ownerEmail) ||
       isTeacher(board, { ...person, sub: person.sub || 'roster' }) ||
       member?.status === 'removed'
     )

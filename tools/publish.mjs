@@ -154,7 +154,7 @@ for (const asset of assets) {
 await json(base, {
   ...body({
     description:
-      "Windows 11 共學牆：Google 登入、SQLite、校園網路與獨立安裝程式。",
+      "Windows 11 共學牆：新北 OpenID／Google 登入、SQLite、校園網路與獨立安裝程式。",
     homepage: "https://coollinyoung.github.io/mypad-standalone/",
   }),
   method: "PATCH",

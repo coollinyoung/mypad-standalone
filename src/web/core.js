@@ -336,6 +336,9 @@ export function isOwner(b, identity) {
  * teacherEmail：正規化已驗證身分的 Email，供教師授權名單比對。
  */
 export function teacherEmail(identity) {
+  // OpenID 2.0 的公務信箱沒有 Google email_verified 證明；只顯示，不自動承接 Email 邀請。
+  // 綁定本人已驗證的 Google 帳號後才啟用 Email 型的協同教師資格。
+  if (identity?.emailVerified === false) return '';
   return typeof identity?.email === 'string' ? identity.email.trim().toLowerCase() : '';
 }
 /**

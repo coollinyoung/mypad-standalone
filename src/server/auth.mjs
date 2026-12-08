@@ -13,6 +13,8 @@ import {
   requireInteraction,
 } from "../web/core.js";
 import { CLASSROOM_SCOPES } from "../web/classroom.js";
+import { IdentityLinks } from "./identity-links.mjs";
+import { ntpcLoginURL, inspectNtpcAssertion, verifyNtpcAssertion } from "./ntpc-openid.mjs";
 
 export const CALLBACK =
   "https://coollinyoung.github.io/mypad-standalone/oauth.html";
@@ -27,6 +29,7 @@ export class Authentication {
     vault,
     {
       fetcher = fetch,
+      verifyNtpc = verifyNtpcAssertion,
       verify = async (token, audience) =>
         (
           await jwtVerify(token, googleKeys, {
@@ -43,6 +46,102 @@ export class Authentication {
     this.vault = vault;
     this.fetch = fetcher;
     this.verify = verify;
+    this.verifyNtpc = verifyNtpc;
+    this.links = new IdentityLinks(store);
+  }
+  /** 新北登入預設提供；Google 憑證仍是選用且由 Windows 保護。 */
+  providers() {
+    let google = false;
+    try { google = !!this.config(); } catch { /* Google 本機密鑰失效不應阻擋已有的新北帳號。 */ }
+    return { ntpc: true, google };
+  }
+  ready() { return !!this.store.setting("owner") || !!this.config(); }
+  /** 只有 Electron 主程序可呼叫，未提供網路 RPC；避免 LAN 使用者搶先取得本機擁有權。 */
+  prepareNtpcOwner(origin) {
+    if (this.store.setting("owner") || this.config())
+      fail("OWNER_SETUP", "已有授課教師，請以原帳號登入後在帳號設定綁定新北帳號。");
+    const capability = randomId();
+    this.store.put("ntpc-owner", hash(capability), { origin }, 600000);
+    const url = new URL("/?view=home", origin);
+    url.hash = new URLSearchParams({ ntpcSetup: capability }).toString();
+    return url.href;
+  }
+  beginNtpc(boardId, verifierHash, origin, view = "home", token = null, kind = "login", setup = null) {
+    if (!/^[A-Za-z0-9_-]{43}$/.test(verifierHash || "") || !["login", "link"].includes(kind))
+      fail("OPENID", "新北登入請求不正確。");
+    const identity = kind === "link" ? this.session(token).identity : null;
+    let ownerSetup = false;
+    if (!this.store.setting("owner")) {
+      const pending = typeof setup === "string" && this.store.record("ntpc-owner", hash(setup));
+      if (!pending || pending.origin !== origin || this.config())
+        fail("OWNER_SETUP", "請先由老師在桌面程式按「使用新北帳號建立教學空間」。");
+      this.store.remove("ntpc-owner", hash(setup));
+      ownerSetup = true;
+    }
+    const state = randomId(), returnTo = new URL("/auth/ntpc/callback", origin);
+    returnTo.searchParams.set("state", state);
+    this.store.put("ntpc-request", hash(state), { boardId, verifierHash, origin, view,
+      kind, ownerSetup, sub: identity?.sub, sessionHash: token ? hash(token) : null,
+      returnTo: returnTo.href }, 600000);
+    return { url: ntpcLoginURL(returnTo.href, origin) };
+  }
+  async ntpcCallback(params, origin) {
+    const state = params?.state;
+    if (!/^[a-f0-9]{64}$/.test(state || "")) fail("OPENID", "新北登入請求不正確。");
+    const pending = this.store.record("ntpc-request", hash(state));
+    if (!pending || pending.origin !== origin) fail("OPENID", "登入請求已過期，請回到原看板重新登入。");
+    this.store.remove("ntpc-request", hash(state));
+    const { subject, nonce, profile } = inspectNtpcAssertion(params, pending.returnTo);
+    const nonceKey = hash(nonce);
+    if (this.store.record("ntpc-nonce", nonceKey)) fail("OPENID", "新北登入回應已使用。");
+    try { await this.verifyNtpc(params, pending.returnTo); }
+    catch { fail("OPENID", "新北身分驗證未通過，請回到原看板重新登入。"); }
+    // 驗證等待期間可能有另一個 callback；成功後再次檢查並立即占用 nonce。
+    if (this.store.record("ntpc-nonce", nonceKey)) fail("OPENID", "新北登入回應已使用。");
+    this.store.put("ntpc-nonce", nonceKey, true, 600000);
+    if (!pending.ownerSetup && !this.store.setting("owner")) fail("OWNER_SETUP", "請先完成本機教師設定。");
+    const identity = this.links.resolve("ntpc", subject, profile);
+    if (pending.ownerSetup && !profile.affiliations.some(x => x.role === "教師"))
+      fail("OWNER_SETUP", "新北帳號未提供教師身分，不能建立本機教學空間。請確認登入帳號及資料授權。");
+    return this.handoff(pending, identity, { provider: "ntpc", subject, profile });
+  }
+  handoff(pending, identity, external = null) {
+    if (pending.kind === "link") {
+      const current = this.store.record("session", pending.sessionHash);
+      if (!current || current.identity.sub !== pending.sub) fail("LOGIN_REQUIRED", "原登入已過期，請重新登入後綁定。");
+      this.links.assertAvailable(external.provider, external.subject, current.identity);
+    }
+    const code = randomId();
+    this.store.put("handoff", hash(code), { identity, external, ownerSetup: pending.ownerSetup,
+      verifierHash: pending.verifierHash, boardId: pending.boardId, kind: pending.kind,
+      sessionHash: pending.sessionHash, sub: pending.sub }, 600000);
+    const target = new URL(this.boards.url(pending.origin, pending.boardId, pending.view));
+    target.hash = new URLSearchParams({ login: code }).toString();
+    return { url: target.href, kind: pending.kind };
+  }
+  account(token) {
+    const identity = this.session(token).identity;
+    return { identity, linked: this.links.providers(identity), available: this.providers() };
+  }
+  confirmLink(token, ticket) {
+    return this.store.transaction(() => {
+      const current = this.session(token), key = hash(String(ticket)), pending = this.store.record("identity-confirm", key);
+      if (!pending || pending.sessionHash !== hash(token) || pending.sub !== current.identity.sub)
+        fail("OPENID", "帳號綁定確認已過期，請重試。");
+      const { provider, subject, profile } = pending.external;
+      const identity = this.links.bind(provider, subject, profile, current.identity);
+      this.store.remove("identity-confirm", key);
+      // 綁定後讓目前分頁更新顯示；不延長登入期限（原 records expires 保留）。
+      this.store.db.prepare("UPDATE records SET value=? WHERE kind='session' AND id=?")
+        .run(JSON.stringify({ ...current, identity }), hash(token));
+      return { token, identity };
+    });
+  }
+  cancelLink(token, ticket) {
+    this.session(token);
+    const key = hash(String(ticket)), pending = this.store.record("identity-confirm", key);
+    if (pending?.sessionHash === hash(token)) this.store.remove("identity-confirm", key);
+    return true;
   }
   config() {
     const encrypted = this.store.setting("google");
@@ -66,7 +165,7 @@ export class Authentication {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       fail("CONFIG", "請填寫此電腦的授課教師 Google Email。");
     const owner = this.store.setting("owner");
-    if (owner && owner.email.toLowerCase() !== email)
+    if (owner && String(owner.email).toLowerCase() !== email && !owner.sub.startsWith("ntpc:"))
       fail("CONFIG", "現有資料屬於另一個教師帳號，不能透過設定改變擁有者。");
     const config = {
       clientId: value.client_id,
@@ -81,7 +180,7 @@ export class Authentication {
   }
   session(token) {
     if (!/^[a-f0-9]{64}$/.test(token || ""))
-      fail("LOGIN_REQUIRED", "請先使用 Google 登入。");
+      fail("LOGIN_REQUIRED", "請先登入 MyPad。");
     const session = this.store.record("session", hash(token));
     if (!session)
       fail("LOGIN_REQUIRED", "登入已過期，請重新登入；資料仍保存在老師電腦。");
@@ -102,10 +201,12 @@ export class Authentication {
     let identity = null;
     if (kind !== "login") {
       identity = this.session(token).identity;
-      const b = this.boards.entry(boardId).data;
-      requireMember(b, identity);
-      if (kind === "classroom") requireTeacher(b, identity);
-      else requireInteraction(b, "drive");
+      if (kind !== "link") {
+        const b = this.boards.entry(boardId).data;
+        requireMember(b, identity);
+        if (kind === "classroom") requireTeacher(b, identity);
+        else requireInteraction(b, "drive");
+      }
     }
     const nonce = randomId(),
       pkce = randomId(),
@@ -189,18 +290,18 @@ export class Authentication {
       (claims.azp && claims.azp !== cfg.clientId)
     )
       fail("OAUTH", "Google 身分驗證未通過");
-    const identity = {
-      sub: claims.sub,
+    const profile = {
       email: String(claims.email).toLowerCase(),
       name: String(claims.name || claims.email).slice(0, 100),
     };
-    if (!this.store.board("")) {
+    const identity = this.links.resolve("google", claims.sub, profile);
+    if (!this.store.setting("owner")) {
       if (identity.email !== cfg.teacherEmail)
         fail("OWNER_SETUP", "請先由授課教師登入，完成第一個看板的建立。");
       this.boards.initialize(identity);
     }
     this.store.profile(identity);
-    if (pending.kind !== "login") {
+    if (pending.kind !== "login" && pending.kind !== "link") {
       const current = this.store.record("session", pending.sessionHash);
       if (
         !current ||
@@ -225,24 +326,7 @@ export class Authentication {
         Math.min(Number(tokens.expires_in) || 3600, 3600) * 1000,
       );
     }
-    const handoff = randomId();
-    this.store.put(
-      "handoff",
-      hash(handoff),
-      {
-        identity,
-        verifierHash: pending.verifierHash,
-        boardId: pending.boardId,
-        kind: pending.kind,
-        sessionHash: pending.sessionHash,
-      },
-      600000,
-    );
-    const target = new URL(
-      this.boards.url(origin, pending.boardId, pending.view),
-    );
-    target.hash = new URLSearchParams({ login: handoff }).toString();
-    return { url: target.href, kind: pending.kind };
+    return this.handoff(pending, identity, { provider: "google", subject: claims.sub, profile });
   }
   finish(boardId, code, verifier) {
     if (typeof code !== "string" || typeof verifier !== "string")
@@ -252,7 +336,22 @@ export class Authentication {
     if (!r || r.boardId !== boardId || digest(verifier) !== r.verifierHash)
       fail("OAUTH", "登入交接已過期或不屬於這個瀏覽器。");
     this.store.remove("handoff", key);
+    if (r.kind === "link") {
+      const current = this.store.record("session", r.sessionHash);
+      if (!current || current.identity.sub !== r.sub) fail("LOGIN_REQUIRED", "原登入已過期。");
+      this.links.assertAvailable(r.external.provider, r.external.subject, current.identity);
+      const ticket = randomId();
+      this.store.put("identity-confirm", hash(ticket), r, 300000);
+      return { confirmLink: true, ticket, current: current.identity, provider: r.external.provider,
+        profile: r.external.profile };
+    }
     if (r.kind !== "login") return { connected: true, kind: r.kind };
+    if (r.ownerSetup) {
+      if (this.store.setting("owner") || this.config()) fail("OWNER_SETUP", "本機擁有者已設定，不能重複指定。");
+      this.boards.initialize(r.identity);
+    }
+    if (!this.store.setting("owner")) fail("OWNER_SETUP", "請先由老師完成本機設定。");
+    this.store.profile(r.identity);
     const token = randomId();
     this.store.put(
       "session",

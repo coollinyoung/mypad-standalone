@@ -16,6 +16,7 @@
       <p class="edition">WINDOWS CLASSROOM</p>
       <nav>
         <button data-panel="classroom" class="selected">▦　教學空間</button
+        ><button data-panel="ntpc">◈　新北市教育帳號</button
         ><button data-panel="google">◉　Google 登入設定</button
         ><button data-panel="storage">▣　資料與備份</button>
       </nav>
@@ -36,7 +37,7 @@
           <div>
             <span class="tag">YOUR TEACHING SPACE</span>
             <h2>我的課程看板</h2>
-            <p id="teacherLabel">完成 Google 設定後，即可開始教學。</p>
+            <p id="teacherLabel">選擇新北市教育帳號或 Google，開始教學。</p>
             <button id="openBoard" class="primary">開啟教師看板 ↗</button>
           </div>
           <div class="board-mark">
@@ -63,14 +64,20 @@
           <article class="card">
             <h2>開始一堂課</h2>
             <ol>
-              <li>用授課教師 Google 帳號登入。</li>
+              <li>用授課教師新北市教育帳號或 Google 登入。</li>
               <li>選擇課程，或建立新的空白看板。</li>
               <li>在齒輪選單開啟「分享／QR 碼」。</li>
-              <li>學生登入 Google，輸入班級代碼。</li>
+              <li>學生登入自己的帳號，輸入班級代碼。</li>
             </ol>
             <p class="hint">授課期間請保持本程式開啟，並讓電腦維持喚醒。</p>
           </article>
         </div>
+      </section>
+      <section id="ntpc" class="panel" hidden>
+        <header><p class="eyebrow">NEW TAIPEI CITY · EDUCATION</p><h1>以新北帳號開始教學</h1><p class="lead">使用校務行政系統自訂帳號。基本教學功能不需設定 Google Cloud。</p></header>
+        <article class="card"><div class="step-title"><span>1</span><h2>確認這台電腦的授課教師</h2></div><p>按下方按鈕，在一般瀏覽器完成新北市官方登入。確認具備教師身分後，MyPad 會建立您的第一個共學牆。</p><button id="setupNtpc" class="primary">使用新北帳號建立教學空間 ↗</button><p id="ntpcSetupHint" class="hint">此操作只可從老師電腦的桌面程式啟動，學生無法透過網頁取得擁有權。</p></article>
+        <article class="card"><div class="step-title"><span>2</span><h2>分享課程，邀請學生加入</h2></div><p>建立看板後，從齒輪選單開啟分享與 QR 碼。學生以自己的新北帳號登入，再輸入班級代碼即可加入。</p><p class="hint">已有 Google 帳號課程時，請先以原 Google 帳號登入，再到齒輪 → 帳號 → 登入方式與帳號綁定。作品與班級資格會保留。</p></article>
+        <article class="card"><h2>Google 整合維持選用</h2><p>需要 Google 登入、Drive 選檔或 Classroom 名單時，再到「Google 登入設定」完成設定。新北登入不會授權 Google 服務，也不會自動取得全班名單。</p></article>
       </section>
       <section id="google" class="panel" hidden>
         <header>
