@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.1";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.2";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.1/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 const CALLBACK = "https://coollinyoung.github.io/mypad-standalone/oauth.html";
 const REPO = "https://github.com/coollinyoung/mypad-standalone";
@@ -40,7 +40,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>給學校教師的一份逐步操作指南。</p>${qr}<span class="edition">v1.0.8-beta.1 教師試用版　／　2026.12.08</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>給學校教師的一份逐步操作指南。</p>${qr}<span class="edition">v1.0.8-beta.2 教師試用版　／　2026.12.08</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -66,11 +66,11 @@ const SLIDES = [
     "一般教師直接使用安裝檔，不必安裝 Node.js 或自行建立資料庫。",
     split(
       steps([
-        ["開啟正式 Release", "請從本專案 GitHub 下載，確認版本為 v1.0.8-beta.1。"],
-        ["選擇 x64 安裝檔", "檔名為 MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe。"],
+        ["開啟正式 Release", "請從本專案 GitHub 下載，確認版本為 v1.0.8-beta.2。"],
+        ["選擇 x64 安裝檔", "檔名為 MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe。"],
         ["保留校驗碼", "SHA256SUMS.txt 可讓資訊人員核對下載完整性。"],
       ]),
-      `<div class="diagram"><p class="label">WINDOWS INSTALLER</p><h2>MyPad<br>Standalone</h2><p class="lead">Windows 11 · x64 · v1.0.8-beta.1</p><div class="actions">${external(DOWNLOAD + "MyPad-Standalone-Setup-1.0.8-beta.1-x64.exe", "下載安裝程式 ↓", "button")}${external(RELEASE, "查看版本與校驗碼 ↗", "button secondary")}</div><p class="footnote">安裝檔目前未簽章。如遇校方阻擋，交由資訊人員核對，不需關閉 Windows 防護。</p></div>`,
+      `<div class="diagram"><p class="label">WINDOWS INSTALLER</p><h2>MyPad<br>Standalone</h2><p class="lead">Windows 11 · x64 · v1.0.8-beta.2</p><div class="actions">${external(DOWNLOAD + "MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe", "下載安裝程式 ↓", "button")}${external(RELEASE, "查看版本與校驗碼 ↗", "button secondary")}</div><p class="footnote">安裝檔目前未簽章。如遇校方阻擋，交由資訊人員核對，不需關閉 Windows 防護。</p></div>`,
     ),
   ),
   section(
@@ -380,11 +380,21 @@ const SLIDES = [
     `<table><thead><tr><th>畫面或狀況</th><th>優先檢查</th></tr></thead><tbody><tr><td>redirect_uri_mismatch</td><td>是否填在「重新導向 URI」？完整網址與 oauth.html 是否一致並儲存？</td></tr><tr><td>Google 拒絕存取</td><td>測試使用者名單、應用程式發布／驗證狀態與學校管理員政策。</td></tr><tr><td>學生打不開網址</td><td>教師程式是否運作、網卡是否正確、同網段與 TCP 43110 規則。</td></tr><tr><td>班級代碼不正確</td><td>核對看板名稱與最新六位代碼，確認沒有開到另一門課。</td></tr><tr><td>換機後看不到課程</td><td>是否匯入完整 ZIP、重新啟動，並用原教師／已加入的學生帳號登入？</td></tr></tbody></table>`,
   ),
   section(
+    "教師帳號綁定實測",
+    "兩種登入，保留同一份課程。",
+    "2026.12.08 · 真人教師 Google 與新北 OpenID · 兩個一般 Chrome",
+    `<div class="metric-row"><article><strong>3</strong><span>相同看板</span></article><article><strong>3</strong><span>既有貼文保留</span></article><article><strong>4</strong><span>附件／背景逐檔相符</span></article></div><div class="shelf" style="margin-top:28px"><article><h3>登入與重整</h3><p>本人驗證並確認綁定。改用新北重新登入，仍為同一位教師，重整後課程不變。</p></article><article><h3>附件與互動</h3><p>PDF 翻頁、圖片開啟、文字下載均通過；留言、回覆及反應完整。</p></article><article><h3>教師權限</h3><p>管理入口與本人回覆編輯保留；學生分組成功載入既有名單。</p></article></div>`,
+    {
+      foot: "範圍：beta.1 打包程式的隔離環境；原正式資料未變更。beta.2 沿用相同登入程式並重新建置檢查。新北學生真人登入仍待驗收。",
+      source: external(REPO + "/blob/main/docs/VALIDATION.md#ntpc-binding-20261208", "逐項驗收結果與資料比對"),
+    },
+  ),
+  section(
     "完成",
     "把設定收好，讓下一堂課更從容。",
     "安裝教學可離線閱讀；下載程式、帳號登入與外部影片仍需網際網路。",
     split(
-      `<div class="resource-list">${external(RELEASE, "下載 v1.0.8-beta.1 安裝程式與校驗碼")}${external(DOWNLOAD + "MyPad-Standalone-Guide-1.0.8-beta.1.zip", "下載完整離線說明包（含兩套簡報）")}${external(REPO + "/blob/main/docs/INSTALL.md", "查看完整安裝與選配服務說明")}${external(REPO + "/blob/main/docs/VALIDATION.md", "查看實測紀錄與適用限制")}${external(REPO, "GitHub 原始碼與問題回報")}</div>`,
+      `<div class="resource-list">${external(RELEASE, "下載 v1.0.8-beta.2 安裝程式與校驗碼")}${external(DOWNLOAD + "MyPad-Standalone-Guide-1.0.8-beta.2.zip", "下載完整離線說明包（含兩套簡報）")}${external(REPO + "/blob/main/docs/INSTALL.md", "查看完整安裝與選配服務說明")}${external(REPO + "/blob/main/docs/VALIDATION.md", "查看實測紀錄與適用限制")}${external(REPO, "GitHub 原始碼與問題回報")}</div>`,
       `<div>${qr}${note("本版為教師試用版。未完成 250 人同時負載驗收，也不保證全班五秒同步；請先在您的校園環境完成師生操作驗收。")}</div>`,
     ),
   ),

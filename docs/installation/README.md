@@ -1,6 +1,6 @@
 # MyPad Windows 安裝說明簡報
 
-v1.0.7 · 2026-12-08 · 24 頁 · 繁體中文。
+v1.0.8-beta.2 · 2026-12-08 · 27 頁 · 繁體中文。
 
 - `blue.html`：霧藍光白；`forest.html`：墨綠米金。兩套內容相同，可在工具列互相切換。
 - 開啟 `index.html` 選擇樣式；離線包解壓縮後也可直接開啟 `開始簡報.html`。
@@ -8,6 +8,8 @@ v1.0.7 · 2026-12-08 · 24 頁 · 繁體中文。
 - 目錄可跳頁，頁碼保留在網址雜湊，重新整理仍停在同一頁。
 - 所有圖片、樣式與程式均在包內，不需要 CDN、第三方字型、登入或本機伺服器。
 - Google 登入、下載安裝程式與外部參考連結仍需網路。離線包不包含 Windows 安裝檔。
+
+第 26 頁新增教師 Google／新北帳號綁定實測摘要：相同看板、重整、附件及教師權限；官方驗證與確認綁定由使用者親自完成。驗收使用隔離資料目錄，新北學生真人帳號仍待驗收。詳見 [驗證紀錄](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md#ntpc-binding-20261208)。
 
 ## 圖片與流程來源
 
@@ -17,4 +19,4 @@ Google 設定流程於 2026-12-08 參照 [OAuth 用戶端官方說明](https://d
 
 ## 維護
 
-`content.js` 管理內容；`deck.css` 管理雙配色；`deck.js` 處理互動。`node tools/build-guides.mjs` 產生入口及 QR 圖，`node tools/slides-smoke.mjs` 檢查兩套 24 頁、桌面／手機、離線資源與互動。`node tools/package-guide.mjs` 在安裝檔建置完成後產生各離線 ZIP 與 SHA-256 校驗碼。
+`content.js` 管理內容；`deck.css` 管理雙配色；`deck.js` 處理互動。`node tools/build-guides.mjs` 產生入口及 QR 圖，`node tools/slides-smoke.mjs` 檢查兩套 27 頁、桌面／手機、離線資源與互動。`node tools/package-guide.mjs` 在安裝檔建置完成後產生各離線 ZIP 與 SHA-256 校驗碼。

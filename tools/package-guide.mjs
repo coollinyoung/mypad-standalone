@@ -16,8 +16,9 @@ function collect(folder, prefix, files = {}) {
   return files;
 }
 const files = collect("docs", "MyPad-Standalone-Guide/");
-files["MyPad-Standalone-Guide/README.md"] = new Uint8Array(
-  readFileSync("README.md"),
+// README 在倉庫指向 docs/；離線包已以 docs 為根目錄，調整連結才能找到同包文件。
+files["MyPad-Standalone-Guide/README.md"] = new TextEncoder().encode(
+  readFileSync("README.md", "utf8").replaceAll("](docs/", "]("),
 );
 files["MyPad-Standalone-Guide/開始閱讀.txt"] = new TextEncoder().encode(
   "請先解壓縮整個資料夾。雙擊 index.html 開啟安裝網站；installation/index.html 可選擇兩套簡報。\r\n本包不含安裝程式，請使用網站中的 GitHub Release 下載連結。帳號登入與外部網站需要網路。\r\n",
