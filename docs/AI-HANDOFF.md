@@ -8,6 +8,8 @@
 
 2026-12-10 教學文件修訂：依使用者列出的 10 項刪除要求，移除簡報指定段落、整頁驗收內容及末頁四個文件連結，29 頁調整為 28 頁。同步教學首頁與三份離線 ZIP；Windows EXE、資訊組派送包及應用程式不變。下方 29 頁驗收紀錄是原始發布時的歷史結果，不能視為本次修訂後的驗收。技術文件的實測證據與限制繼續保留。
 
+同日追加修訂：依使用者要求，兩種配色簡報移除「下載派送包」按鈕及派送 ZIP 下載步驟，末頁「Windows 與派送包」改為 Windows 安裝程式直接下載。同步三份離線 ZIP、Release 說明、校驗碼及交接文件，維持 28 頁。不要自行加回簡報中的派送包下載入口。此要求限簡報呈現；既有資訊組派送 ZIP 與技術文件下載連結保留，程式及安裝檔未更動。
+
 Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop 用戶端 **MyPad Windows Drive**、Drive／Picker API、唯一 drive.file 與 Production 已設定。非測試名單教育教師真人授權通過；不必再重建或要求每位教師填設定。Google 驗證中心顯示品牌未驗證、非敏感範圍不需資料存取權驗證，不能把 Production 說成品牌驗證通過。原雲端安裝工具的 Testing 專案未改。
 
 新 Desktop JSON 位於 Git 忽略的 resources/drive-desktop.json，由安裝包內建；不得輸出內容、提交 Git 或混用舊 Testing 設定。使用者已授權正式發布，後續工作仍須先核對新任務範圍，保留未提交異動。

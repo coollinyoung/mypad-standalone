@@ -131,19 +131,13 @@ const SLIDES = [
     split(
       steps([
         [
-          "下載資訊組派送 ZIP",
-          "同版 EXE、Deploy-MyPad.ps1、文件及內部校驗碼一次取得。",
+          "準備同版安裝檔",
+          "由資訊組準備同版本安裝程式與派送腳本。",
         ],
         ["安排維護時段", "先備份、結束 MyPad；腳本在程式使用中會拒絕派送。"],
         ["管理員執行安裝", "使用 /S /allusers；安裝結束不以 SYSTEM 自動啟動。"],
       ]),
-      '<div class="diagram"><p class="label">派送前要知道</p><p>不同 Windows 使用者有自己的資料；相同帳號共用教學空間。</p><p>派送程式，不派送教師資料庫、登入狀態或備份。</p><div class="actions">' +
-        external(
-          DOWNLOAD + "MyPad-NTPC-IT-Deployment-1.0.11.zip",
-          "下載派送包 ↓",
-          "button",
-        ) +
-        "</div></div>",
+      '<div class="diagram"><p class="label">派送前要知道</p><p>不同 Windows 使用者有自己的資料；相同帳號共用教學空間。</p><p>派送程式，不派送教師資料庫、登入狀態或備份。</p></div>',
     ),
   ),
   section(
@@ -430,7 +424,11 @@ const SLIDES = [
     "公開觀看不需登入；離線包解壓縮即可開啟 HTML",
     split(
       '<div class="actions">' +
-        external(RELEASE, "Windows 與派送包 ↗", "button") +
+        external(
+          DOWNLOAD + "MyPad-Standalone-Setup-1.0.11-x64.exe",
+          "Windows 安裝程式 ↓",
+          "button",
+        ) +
         external(
           DOWNLOAD + "MyPad-Standalone-Guide-1.0.11.zip",
           "完整離線指南 ↓",

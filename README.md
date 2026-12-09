@@ -18,6 +18,8 @@ Google 原生文件轉 PDF、一般 PDF 匯入、兩次約 17 MB ZIP 上傳／�
 | 完整離線說明包          | [下載 ZIP，解壓縮後開啟 index.html](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-Standalone-Guide-1.0.11.zip)                                      |
 | 發行內容與 SHA-256      | [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) · [校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/SHA256SUMS.txt) |
 
+2026-12-10 教學修訂：雙配色簡報維持 28 頁，已移除派送包下載項目；三份離線包同步，末頁提供 Windows 安裝程式直接下載。程式版本維持 v1.0.11。
+
 **驗證範圍：** 106／106 自動測試通過；正式 Google 用戶端真人授權、教材匯入、重新整理、Windows 打包重啟及 ZIP 還原通過。8 看板、7 貼文、11 檔案逐列／SHA-256 一致。**學生真人跨裝置測試依使用者要求略過**；全校派送、第二台實體 Windows 靜默安裝、原機覆蓋升級與 250 人負載未驗收。詳見[驗證紀錄](docs/VALIDATION.md)。
 
 ## 教師的 3 個步驟
