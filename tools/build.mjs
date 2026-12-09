@@ -39,7 +39,11 @@ const client = await build({
   loader: { ".jpg": "dataurl" },
   write: false,
   minify: true,
+  metafile: true,
 });
+// Firebase 僅打包 App／Authentication，避免把不使用的 Firestore 等服務帶入安裝版。
+if (Object.keys(client.metafile.inputs).some(file => /@firebase\/(firestore|database|storage|analytics)/.test(file)))
+  throw Error('Unexpected Firebase service included in browser bundle');
 const css = (
   await Promise.all(
     ["styles.css", "post-viewer.css", "reactions.css", "teacher-home.css"].map(

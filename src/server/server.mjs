@@ -126,7 +126,7 @@ export async function startServer({
         fail("INVALID_INPUT", "操作格式不正確");
       const key =
           req.socket.remoteAddress +
-          (["beginLogin", "beginNtpcLogin", "beginAccountLink", "finishLogin", "confirmAccountLink"].includes(name) ? ":auth" : ":rpc"),
+          (["beginLogin", "completeFirebaseLogin", "beginNtpcLogin", "beginAccountLink", "finishLogin", "confirmAccountLink"].includes(name) ? ":auth" : ":rpc"),
         bucket = rate.get(key) || { count: 0, until: Date.now() + 60000 };
       if (bucket.until < Date.now()) {
         bucket.count = 0;
@@ -161,6 +161,10 @@ export async function startServer({
         else if (provider === "google") value = auth.begin(boardId, verifierHash, req.mypadOrigin,
           view === "board" ? "board" : "home", token, "link");
         else fail("INVALID_INPUT", "不支援的登入方式。");
+      }
+      else if (name === "completeFirebaseLogin") {
+        value = await auth.completeFirebase(boardId, args[0], args[1], args[2], req.mypadOrigin, args[3]);
+        if (value.token) rememberSession(res, value.token);
       }
       else if (name === "getLoginAccounts") value = auth.account(args[0]);
       else if (name === "confirmAccountLink") value = auth.confirmLink(args[0], args[1]);
@@ -285,9 +289,10 @@ export async function startServer({
     for (const [key, pattern] of Object.entries(allowed))
       if (typeof req.query[key] === "string" && pattern.test(req.query[key]))
         attrs += ` data-${key}="${escape(req.query[key])}"`;
+    const firebaseOrigin = auth.firebaseConfig() ? "https://" + auth.firebaseConfig().web.authDomain : "";
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://www.gstatic.com https://docs.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com https://accounts.google.com; connect-src 'self' blob: https://www.googleapis.com https://content.googleapis.com; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'",
+      `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://www.gstatic.com https://docs.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src ${firebaseOrigin} https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com https://accounts.google.com; connect-src 'self' blob: ${firebaseOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content.googleapis.com; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'`,
     );
     res.type("html").send(html.replace("<body>", "<body" + attrs + ">"));
   });

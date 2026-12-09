@@ -27,6 +27,7 @@ export function setupLogin({
   tell,
   handle,
   now = Date.now,
+  firebase = null,
 }) {
   const $ = (id) => document.getElementById(id);
   // 代次 generation 每次新操作遞增，舊請求回來時即使成功也不能更動較新的狀態。
@@ -101,7 +102,8 @@ export function setupLogin({
     show('preparing');
     try {
       // This must run before the first await for the direct-link popup fallback.
-      destination = launch();
+      const firebaseResult = provider === 'google' && firebase?.enabled ? firebase.start() : null;
+      if (!firebaseResult) destination = launch();
       const verifier = id();
       pending.set({ verifier, at: now(), wordcloud: target(), linking, ownerSetup });
       await flush();
@@ -115,6 +117,23 @@ export function setupLogin({
           ? api('beginNtpcLogin', challenge, view, ownerSetup)
           : api('beginLogin', challenge, view));
       if (request !== generation) return;
+      if (r.firebase) {
+        if (!firebaseResult) throw Error('登入設定已更新，請重新整理後再登入。');
+        const result = await firebaseResult;
+        if (request !== generation) return;
+        show('finishing');
+        let completed = await api('completeFirebaseLogin', r.requestId, result.idToken, verifier);
+        if (request !== generation) return;
+        if (completed.confirmLink) completed = await confirmLink(completed);
+        if (request !== generation) return;
+        const saved = pending.get(); pending.clear(); ownerSetup = null;
+        if (!completed) { show(hasSession() ? 'signedIn' : 'idle'); await afterLogin(); return; }
+        accept(completed, saved);
+        show('signedIn'); tell(''); await flush();
+        if (request === generation) await afterLogin();
+        return;
+      }
+      if (firebaseResult) throw Error('登入設定已更新，請重新整理後再登入。');
       show('redirecting');
       await destination.navigate(r.url);
       if (request !== generation) return;
@@ -172,7 +191,7 @@ export function setupLogin({
     signedIn,
     showLogin: () => show('idle'),
     unavailable: () => show('unavailable'),
-    configure(value) { providers = value || { google: true, ntpc: false }; show(phase); },
+    configure(value) { providers = value || { google: true, ntpc: false }; firebase?.configure(providers); show(phase); },
     hasOwnerSetup: () => !!ownerSetup,
   };
 }

@@ -269,7 +269,7 @@ export class Store {
     try {
       // 必須清除 SQLite 空閒頁中的舊密鑰，不能只讓 SQL 查不到該筆資料。
       backupDb.exec(
-        "PRAGMA journal_mode=DELETE; PRAGMA secure_delete=ON; DELETE FROM records; DELETE FROM settings WHERE key IN ('google','vaultKey','shareOrigin');",
+        "PRAGMA journal_mode=DELETE; PRAGMA secure_delete=ON; DELETE FROM records; DELETE FROM settings WHERE key IN ('google','firebase','googleLoginMode','vaultKey','shareOrigin');",
       );
       // 尚未完成的匯入與上傳不算教材；備份保留所有已確認保存的看板與附件。
       for (const row of backupDb.prepare("SELECT * FROM boards").all()) {

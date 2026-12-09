@@ -47,8 +47,14 @@ export class GoogleServices {
       } catch {
         return { connected: false };
       }
-      const config = this.auth.config();
-      if (!config.pickerApiKey || !/^\d+$/.test(config.projectNumber))
+      // Firebase 取得的 Drive 授權屬於新專案；Picker appId 必須使用相同專案。
+      // 不可沿用舊版 OAuth 的專案編號，否則選檔成功後仍可能無法讀取檔案。
+      const firebase = this.auth.firebaseConfig?.();
+      const config = firebase ? {
+        pickerApiKey: firebase.web.apiKey,
+        projectNumber: firebase.web.appId.split(':')[1],
+      } : this.auth.config();
+      if (!config?.pickerApiKey || !/^\d+$/.test(config.projectNumber))
         C.fail(
           "PICKER_SETUP",
           "請老師在桌面設定補上 Google Picker API 金鑰與專案編號。",

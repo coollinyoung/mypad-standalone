@@ -25,6 +25,7 @@ import { enabledFeature } from './feature-settings.js';
 import { setupStickyBoard } from './sticky-client.js';
 import { createLoginDestination, openGoogleAuthorization } from './login-navigation.js';
 import { setupLogin } from './login-client.js';
+import { createFirebaseClient } from './firebase-client.js';
 import { setupAccountLinks } from './account-links-client.js';
 import { finishLoginRedirect } from './login-redirect.js';
 import { createHostedStorage } from './hosted-storage.js';
@@ -54,6 +55,7 @@ import { isPhoto, movePhoto, attachmentProblem, MAX_ALBUM_ITEMS } from './photo-
 import { prepareAlbumPhoto } from './album-photo.js';
 import { setupAlbums } from './album-client.js';
 const embedMode = document.body.dataset.embed || '';
+const firebaseLogin = createFirebaseClient();
 const boardId = document.body.dataset.board || '';
 const homeIntent = wantsTeacherHome({
   boardId,
@@ -1811,7 +1813,27 @@ async function chooseDrive() {
     }
     const cfg = await api('getDrivePickerConfig', state.token);
     if (!cfg.connected) {
-      const r = await api('beginDriveConnect', state.token, await digest(id()));
+      const verifier = id(), token = state.token;
+      const r = await api('beginDriveConnect', token, await digest(verifier));
+      if (token !== state.token) return;
+      $('driveAuthLink').onclick = null;
+      if (r.firebase) {
+        $('driveAuthLink').href = '#';
+        $('driveAuthLink').onclick = (event) => {
+          event.preventDefault();
+          if (token !== state.token) return;
+          void (async () => {
+            try {
+              // async 函式在首個 await 前同步執行，保留點擊手勢並捕捉開窗失敗。
+              const result = firebaseLogin.start('drive');
+              const credential = await result;
+              if (token !== state.token) return;
+              await api('completeFirebaseLogin', r.requestId, credential.idToken, verifier, credential.accessToken);
+              if (token === state.token) await chooseDrive();
+            } catch (error) { hint(error.message); }
+          })();
+        };
+      } else
       $('driveAuthLink').href = r.url;
       $('driveAuthLink').hidden = false;
       $('driveContinue').hidden = false;
@@ -2468,6 +2490,7 @@ const courseUI = setupCourseSharing({
   handle,
 });
 const classroomUI = setupClassroom({
+  firebase: firebaseLogin,
   api,
   id,
   digest,
@@ -2655,6 +2678,7 @@ const accountLinksUI = setupAccountLinks({
   begin: provider => loginUI.begin(provider, true), tell, handle,
 });
 const loginUI = setupLogin({
+  firebase: firebaseLogin,
   document,
   api,
   launch: () => createLoginDestination(window, hostedStorage),

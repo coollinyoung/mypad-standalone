@@ -86,6 +86,22 @@
           <p class="lead">一次設定，老師與學生便能用自己的 Google 帳號登入。</p>
         </header>
         <article class="card">
+          <div class="step-title"><span>1</span><h2>Firebase Google 登入</h2></div>
+          <p>使用您自己的 Firebase Authentication 專案，免 GitHub 登入中繼、免自有網域。課程與附件仍保存在此電腦；Google 登入帳號資訊由 Firebase 管理。</p>
+          <button id="firebaseConsole" class="secondary">開啟 Firebase Console ↗</button>
+          <p>在專案啟用 Authentication → Google，登錄「網頁應用程式」，複製 firebaseConfig。只需要登入服務，不需建立 Firestore、Storage 或上傳網站。</p>
+          <label for="firebaseConfig">Firebase Web 設定（JSON 或 firebaseConfig 片段）</label>
+          <textarea id="firebaseConfig" rows="7" style="width:100%;font:14px/1.6 monospace" autocomplete="off" spellcheck="false"></textarea>
+          <label for="firebaseTeacher">原授課教師 Google Email</label><input id="firebaseTeacher" type="email" autocomplete="email" />
+          <p id="firebaseInfo" class="hint">尚未啟用 Firebase。</p>
+          <p>Authentication → 設定 → 已授權網域：加入下列實際使用的位址（不含 http、連接埠或路徑）。IP 改變時需更新。</p>
+          <code id="firebaseHosts"></code>
+          <div class="row"><button id="saveFirebase" class="primary">儲存並使用 Firebase Google 登入</button><button id="legacyGoogle" class="secondary">回復原 Google 登入</button></div>
+          <p class="hint">既有 Google 身分、課程與新北帳號綁定沿用。升級前先匯出完整 ZIP 備份，填寫原授課教師 Email；舊版登入設定會保留供回復。</p>
+          <p class="hint">選配 Drive／Classroom 請在同一 Firebase 專案啟用對應 API。Drive 選檔使用此 firebaseConfig 的 API key 與專案編號，須允許 Google Picker API；基本登入不需要這些額外授權。</p>
+        </article>
+        <details><summary>原版 Google 設定與選配服務（回復用）</summary>
+        <article class="card">
           <div class="step-title">
             <span>1</span>
             <h2>建立 Google 登入用戶端</h2>
@@ -142,6 +158,7 @@
             帳號加密，不能從學生端讀取；不會隨備份或安裝包分送。
           </p>
         </article>
+        </details>
       </section>
       <section id="storage" class="panel" hidden>
         <header>

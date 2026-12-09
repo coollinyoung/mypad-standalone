@@ -79,7 +79,7 @@ export function validateBackup(directory) {
       db.prepare("SELECT count(*) AS n FROM records").get().n ||
       db
         .prepare(
-          "SELECT count(*) AS n FROM settings WHERE key IN ('google','vaultKey','shareOrigin')",
+          "SELECT count(*) AS n FROM settings WHERE key IN ('google','firebase','googleLoginMode','vaultKey','shareOrigin')",
         )
         .get().n
     )
