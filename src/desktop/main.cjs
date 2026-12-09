@@ -71,7 +71,8 @@ async function openTeachingSite() {
     dialog.showErrorBox("無法開啟 MyPad 看板", error.message);
   }
 }
-app.setName("MyPad Standalone");
+// 與安裝器的產品資料目錄一致；獨立驗收包以不同 productName 隔離正式資料。
+app.setName(require('../../package.json').productName || 'MyPad Standalone');
 // 標準 Chromium --user-data-dir 也適用於桌面管理資料，供資訊人員與隔離測試使用。
 const customData = app.commandLine.getSwitchValue("user-data-dir");
 if (customData) {
@@ -115,7 +116,7 @@ if (!app.requestSingleInstanceLock()) {
         directory,
         // 隔離資料目錄可搭配隨機連接埠，打包測試不會占用教師正式的 43110。
         port:
-          customData && app.commandLine.getSwitchValue("test-fixed-port") ? Number(app.commandLine.getSwitchValue("test-fixed-port")) : customData && process.argv.includes("--test-random-port") ? 0 : 43110,
+          customData && app.commandLine.getSwitchValue("test-fixed-port") ? Number(app.commandLine.getSwitchValue("test-fixed-port")) : process.argv.includes("--test-random-port") ? 0 : 43110,
         dist: path.join(app.getAppPath(), "dist"),
         vault,
         driveOptions: loadDriveClient(app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "resources")),

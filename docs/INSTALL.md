@@ -1,14 +1,18 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
-適用 [v1.0.11 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
+適用 [v1.0.12 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
 安裝包已內建發布者統一的正式 Drive 桌面設定，一般教師不進 Google Cloud、不填 JSON、不需加入測試名單。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
 有效授權在原 Windows 使用者下重整及重啟保留。選取新教材仍有 Google 官方檔案確認；完整 ZIP 匯出會自動建立／重用該教師 Drive 的 **MyPad** 資料夾。學校存取政策仍須由管理員處理，不轉嫁為每位教師建立 OAuth 專案。發布者維護參閱[一次性設定](DRIVE-PUBLISHER.md)。
 
-## 全新安裝
+## 每次安裝都是全新環境
 
-1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) 下載 MyPad-Standalone-Setup-1.0.11-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+**v1.0.12 起，安裝、重新安裝及覆蓋安裝都會刪除 MyPad 管理的本機資料，解除安裝也會完整清除。** 包含資料庫、課程、貼文、附件、背景、登入狀態、Drive 授權與程式內部備份。一般關閉程式或重新啟動電腦不會清除資料。
+
+需要原課程，請先匯出完整 ZIP 到其他資料夾或 Google Drive，確認備份成功後才執行安裝；安裝後由您選擇是否匯入。自行匯出的外部 ZIP 與 Google Drive 備份不會刪除，也不會自動還原。
+
+1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12) 下載 MyPad-Standalone-Setup-1.0.12-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面「MyPad 一鍵開啟看板」→「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
@@ -24,7 +28,7 @@
 
 ## 升級與舊帳號轉換
 
-先匯出完整 ZIP，結束 MyPad，沿用同一 Windows 帳號及原安裝位置升級，不刪除資料。
+先匯出完整 ZIP 至 MyPad 資料目錄以外或 Drive，確認備份成功並結束 MyPad。執行新版安裝後會是全新環境；若要沿用課程，從「資料與備份」主動匯入 ZIP，再完成以下身分確認。重新安裝後需要重新登入及授權 Drive。
 
 - 已綁定新北：以原新北帳號登入，沿用原身分與權限。
 - 未綁定：原教師在管理程式「舊帳號轉換」選取原帳號。
@@ -46,10 +50,16 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 - TCP 43110，資訊組確認網卡、VLAN、Wi-Fi 隔離及防火牆。
 - HTTP 僅用於受信任區網，不開公網；新北密碼只在官方 HTTPS 頁輸入。
-- 看不到舊課程：核對帳號，未綁定者完成轉換，不要另建同名課程代替。
+- 安裝後看不到舊課程：新版預設全新環境；需要原課程時，請匯入安裝前另存的完整 ZIP，再核對帳號與身分。
 - 無教師職稱：核對官方帳號與授權，不能自行填入職稱略過驗證。
 - 不同 Windows 使用者有獨立資料，相同 Windows 帳號共用空間。單台主機同時只開一份預設服務。
 - 安裝檔未簽章，請依校方政策，不停用 Windows 防護。
+
+## 解除安裝與清理範圍
+
+透過 Windows「已安裝的應用程式」解除安裝 MyPad，即會清除產品專用的 Roaming／Local AppData 資料與舊快取。單一使用者安裝清理該使用者；全機安裝由管理員清理 Windows 已登錄使用者的產品資料目錄。檔案被占用、權限不足或路徑含連結時會停止並回報失敗，不能視為已完整移除。
+
+清理限 MyPad 管理的固定產品目錄；不掃描其他軟體、外部備份、Google Drive，或資訊人員以 `--user-data-dir` 明確指定的獨立測試目錄。AppData 重新導向／特殊設定檔需由資訊組核對清理結果。此功能是一般檔案刪除，不是磁碟安全抹除。
 
 ## 看板縮圖與顯示比例
 
@@ -59,6 +69,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-Standalone-Guide-1.0.11.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.12/MyPad-Standalone-Guide-1.0.12.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。

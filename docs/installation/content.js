@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.12/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.11 正式版　／　2026.12.10</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.12 正式版　／　2026.12.10</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,15 +57,15 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.11 新北登入與教師 Drive 正式版，不需自行建置",
+    "v1.0.12 正式版；每次安裝會重設本機資料",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.11；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.12；資訊組可協助核對 SHA-256。",
         ],
-        ["執行安裝", "依安裝畫面完成；已含 Node.js、SQLite 與 PDF 閱讀器。"],
+        ["執行安裝", "每次安裝會清除本機資料；需要舊課程，先另存 ZIP 再安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
         external(RELEASE, "開啟 Release ↗", "button") +
@@ -82,7 +82,7 @@ const SLIDES = [
         ["首次進入管理畫面", "看到「使用新北帳號建立教學空間」。"],
         ["日後一鍵使用", "已有空間時開啟「我的看板」，選擇要授課的課程。"],
       ]),
-      shot("desktop-ntpc-only.png", "v1.0.11 實際管理介面；位址為範例", [
+      shot("desktop-ntpc-only.png", "既有管理介面範例；位址為範例", [
         [46, 36, 1],
       ]),
     ),
@@ -107,21 +107,21 @@ const SLIDES = [
   ),
   section(
     "安裝",
-    "舊課程升級，先備份再轉換",
-    "已綁定新北直接沿用；未綁定的舊帳號由本機管理員核對",
+    "重新安裝，全新開始或匯入備份",
+    "安裝會清除舊資料；需要原課程，先另存完整 ZIP",
     split(
       steps([
-        ["升級前先匯出 ZIP", "結束 MyPad，沿用原 Windows 帳號及安裝位置。"],
+        ["安裝前先另存 ZIP", "匯出到其他資料夾或 Drive，確認成功後結束 MyPad。"],
         [
-          "在「舊帳號轉換」選取原身分",
-          "用 10 分鐘單次連結，由本人完成新北官方驗證。",
+          "安裝後是全新環境",
+          "預設沒有舊課程；如需原課程，從「資料與備份」匯入 ZIP。",
         ],
         [
-          "回到管理程式核對",
-          "確認是本人後按「核對並轉換」；程式先備份，再保存對應。",
+          "重新登入並核對課程",
+          "使用原新北身分；未綁定者由管理程式完成舊帳號轉換。",
         ],
       ]),
-      '<div class="diagram"><p class="label">原課程與作者保留</p><ul class="checklist"><li>不重編歷史作者 ID</li><li>不憑同名或 Email 自動合併</li><li>取消不變更身分對應</li></ul></div>',
+      '<div class="diagram"><p class="label">資料是否保留</p><ul class="checklist"><li>平常關閉再開啟：保留</li><li>安裝／重新安裝／移除：清除本機資料</li><li>外部 ZIP 與 Drive 備份：保留，由您決定是否匯入</li></ul></div>',
     ),
   ),
   section(
@@ -135,7 +135,7 @@ const SLIDES = [
           "由資訊組準備同版本安裝程式與派送腳本。",
         ],
         ["安排維護時段", "先備份、結束 MyPad；腳本在程式使用中會拒絕派送。"],
-        ["管理員執行安裝", "使用 /S /allusers；安裝結束不以 SYSTEM 自動啟動。"],
+        ["管理員執行安裝", "先另存各教師備份；/S /allusers 會清除全機 MyPad 資料。"],
       ]),
       '<div class="diagram"><p class="label">派送前要知道</p><p>不同 Windows 使用者有自己的資料；相同帳號共用教學空間。</p><p>派送程式，不派送教師資料庫、登入狀態或備份。</p></div>',
     ),
@@ -370,7 +370,7 @@ const SLIDES = [
     "排解",
     "連不到、看不到，依序找原因",
     "先確認網路及身分，避免重建同名課程造成混淆",
-    '<table class="comparison"><thead><tr><th>畫面／現象</th><th>下一步</th></tr></thead><tbody><tr><td>另一台裝置開不了</td><td>確認程式、電腦喚醒、IP、43110 與 Wi-Fi 隔離</td></tr><tr><td>官方無法登入</td><td>核對新北帳號與網際網路，不傳送密碼給他人</td></tr><tr><td>找不到原課程</td><td>核對 Windows／新北身分，必要時走舊帳號轉換</td></tr><tr><td>班級代碼不正確</td><td>確認看板名稱，使用該課程目前的六位代碼</td></tr></tbody></table>',
+    '<table class="comparison"><thead><tr><th>畫面／現象</th><th>下一步</th></tr></thead><tbody><tr><td>另一台裝置開不了</td><td>確認程式、電腦喚醒、IP、43110 與 Wi-Fi 隔離</td></tr><tr><td>官方無法登入</td><td>核對新北帳號與網際網路，不傳送密碼給他人</td></tr><tr><td>找不到原課程</td><td>若剛重裝，先匯入事前另存的 ZIP；再核對 Windows／新北身分</td></tr><tr><td>班級代碼不正確</td><td>確認看板名稱，使用該課程目前的六位代碼</td></tr></tbody></table>',
   ),
   section(
     "維護",
@@ -380,9 +380,9 @@ const SLIDES = [
       steps([
         [
           "匯出 ZIP 再更新",
-          "使用同一 Windows 帳號及原安裝位置；勿刪除資料目錄。",
+          "將 ZIP 另存至其他資料夾或 Drive，確認完成後才安裝。",
         ],
-        ["新版啟動後檢查", "重新登入、查看課程與附件，確認分享位址。"],
+        ["新版啟動後選擇", "全新建立課程，或主動匯入 ZIP，再重新登入並核對附件。"],
         [
           "定期備份與校內管理",
           "依校方政策管理磁碟、Windows 帳號、授課網段與備份。",
@@ -390,7 +390,7 @@ const SLIDES = [
       ]),
       '<div class="diagram"><p class="label">資料位置</p><p><code>%APPDATA%/MyPad Standalone/data</code></p>' +
         note(
-          "更新與解除安裝保留資料。回復舊版需搭配該版程式與相應備份，不要直接刪除資料嘗試修復。",
+          "安裝與解除安裝會清除 MyPad 本機資料，包含資料庫、附件及登入資料；平常關閉再開啟仍保留。外部 ZIP 與 Drive 備份不會刪除。",
         ) +
         "</div>",
     ),
@@ -398,7 +398,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.11 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.12 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -425,12 +425,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-Standalone-Setup-1.0.11-x64.exe",
+          DOWNLOAD + "MyPad-Standalone-Setup-1.0.12-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.11.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.12.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

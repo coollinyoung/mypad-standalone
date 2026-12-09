@@ -2,11 +2,11 @@
 
 更新：2026-12-10。本文件只適用 Windows 本機版 mypad-standalone。
 
-接手入口：[完整 AI 接手提示詞](AI-HANDOFF-PROMPT.md)。2026-12-10 已將對話提供的完整版本逐字存入該文件，包含必讀網址、既有驗收與限制、11 項簡報刪除要求，以及雲端版不可改動的範圍。README 同步指向這份完整提示詞；本手冊保留較詳細的技術紀錄。
+接手入口：[完整 AI 接手提示詞](AI-HANDOFF-PROMPT.md)。2026-12-10 已將最新完整版本存入該文件，包含必讀網址、既有驗收與限制、11 項簡報刪除要求，以及雲端版不可改動的範圍。README 同步指向這份完整提示詞；本手冊保留較詳細的技術紀錄。
 
 ## 發布狀態
 
-**v1.0.11 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 28 頁、三份離線包與交接文件。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) · [交付清單](FINAL-DELIVERY-v1.0.11.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
+**v1.0.12 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 28 頁、三份離線包與交接文件。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12) · [交付清單](FINAL-DELIVERY-v1.0.12.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
 
 2026-12-10 教學文件修訂：依使用者列出的 10 項刪除要求，移除簡報指定段落、整頁驗收內容及末頁四個文件連結，29 頁調整為 28 頁。同步教學首頁與三份離線 ZIP；Windows EXE、資訊組派送包及應用程式不變。下方 29 頁驗收紀錄是原始發布時的歷史結果，不能視為本次修訂後的驗收。技術文件的實測證據與限制繼續保留。
 
@@ -43,13 +43,21 @@ docs/installation/content.js
 
 上述要求適用兩色線上簡報及離線簡報，不代表刪除技術文件中的真實驗收證據與限制。GitHub 既有資訊組派送 ZIP 及技術文件下載連結仍保留。
 
-最新修訂已同步 GitHub、Pages、README、版本說明、最終交付清單、AI 文件、三份離線 ZIP 與 SHA256SUMS。公開網站及下載校驗已確認。本次為教學文件修訂，應用程式、Windows EXE 與資訊組派送包未重建，版本維持 v1.0.11。
+v1.0.11 的簡報刪除要求維持；v1.0.12 另外更新安裝／移除資料規則，重建 Windows EXE、資訊組派送包及三份離線包。發布情況仍以實際 Release 與 main 核對。
+
+## v1.0.12 安裝／移除改動
+
+最新安裝／移除規則（v1.0.12，優先於舊版保留資料描述）：
+v1.0.12 起，每次安裝（含重裝與覆蓋更新）都會重設 MyPad；解除安裝會刪除本機資料庫、課程、附件、背景、登入／Drive 授權及內部備份。 一般關閉後重開仍保留資料。要保留課程，請事先匯出到外部 ZIP 或 Google Drive，安裝後再主動匯入；不會自動還原。
+個人模式清理當前使用者；全機模式清理已登錄使用者的產品資料。異常路徑、占用或權限不足必須停止，不可吞錯。測試仍需不同 appId、產品名稱及資料目錄；不得在原教師資料上直接跑安裝器。
+必讀：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md
+本次 97／97 非瀏覽器測試通過；實際隔離 NSIS 個人安裝／重裝／移除及全機安裝／移除、異常路徑 42 通過。首次 0 看板，正式資料庫 SHA-256 未變。未重跑 Google 真人或學生跨裝置登入。
 
 ## 後續工作原則
 
 1. 工作目錄 C:/Users/user/Desktop/Mypad/mypad-standalone；先讀 README、INSTALL、TEACHER-GOOGLE-DRIVE、DRIVE-PUBLISHER、VALIDATION、ARCHITECTURE、PRIVACY。
 2. 一般教師不需要 Cloud／JSON／測試名單。維護者統一用戶端已設定，學校第三方應用程式政策仍有效。
-3. 原 %APPDATA%/MyPad Standalone/data 不能覆寫。現行隔離驗收資料也含使用者新增課程；先取新快照，不回寫舊基準。
+3. 開發驗收不能覆寫原 %APPDATA%/MyPad Standalone/data；正式安裝器則依使用者新要求清除產品資料。現行隔離驗收資料也含使用者新增課程；先取新快照，不回寫舊基準。
 4. 不得擴大成完整 Drive 權限，不恢復 Google/Firebase 登入或 Classroom。
 5. 依新任務範圍同步必要產物、指南及 AI 文件；純文件修改不需重建 Windows EXE 或資訊組派送包。程式發布須先草稿上傳校驗，確認公開 Release 與 Pages 後才能宣稱完成。
 
@@ -71,6 +79,7 @@ Electron + Node.js/Express + SQLite；前端 HTML/CSS/JavaScript。
 | src/server/drive-client.mjs | 載入發布者提供的原生桌面設定；拒絕 Web 設定及使用者權杖 |
 | src/server/auth.mjs | 官方身分／Drive 帳號呈現，保留穩定主體 |
 | src/web/teacher-drive-client.js | 教師選檔與備份 UI；學生不能連接 Drive |
+| src/desktop/install-cleanup.cjs、resources/installer.nsh | 安裝與移除資料清理，拒絕越界／連結，失敗停止 |
 | src/desktop/main.cjs | Windows safeStorage、既有資料／一鍵啟動 |
 | test/teacher-drive*.test.mjs | 隔離資料、假 Google 及真實獨立 Chromium 回歸 |
 

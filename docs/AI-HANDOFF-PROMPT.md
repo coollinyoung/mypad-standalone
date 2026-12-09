@@ -1,20 +1,20 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10；正式發布 **v1.0.11**。以下完整提示詞與本次對話提供的版本一致，可整段複製到新對話。
+更新：2026-12-10；正式發布 **v1.0.12**。以下提示詞已同步最新安裝／移除要求，可整段複製到新對話。
 
 ```text
 請接手 MyPad Windows 本機版，依下列資料繼續工作。
 
 一、專案與目前版本
 
-正式版本：v1.0.11
+正式版本：v1.0.12
 文件更新日期：2026-12-10
-最近簡報修訂提交：9ace2ff
+最近變更：全新安裝與完整移除資料；先前簡報刪除要求維持
 GitHub：
 https://github.com/coollinyoung/mypad-standalone
 
 正式 Release：
-https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11
+https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12
 
 本機工作目錄：
 C:/Users/user/Desktop/Mypad/mypad-standalone
@@ -53,8 +53,8 @@ https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
 隱私與資料處理：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
 
-v1.0.11 最終交付清單：
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.11.md
+v1.0.12 最終交付清單：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.12.md
 
 安裝教學與雙配色簡報：
 https://coollinyoung.github.io/mypad-standalone/installation/
@@ -71,7 +71,14 @@ https://coollinyoung.github.io/mypad-standalone/installation/
 8. resources/drive-desktop.json 已被 Git 忽略，建置時隨包提供。不得輸出內容、提交 Git，或混入教師權杖與私人資料。
 9. 保留 PKCE、單次 state、本機短期回跳及 Windows safeStorage。有效授權可沿用，但不可移除 Google 必要的授權確認。
 
-四、資料保留原則
+四、安裝／移除與資料管理原則
+
+最新安裝／移除規則（v1.0.12，優先於舊版保留資料描述）：
+v1.0.12 起，每次安裝（含重裝與覆蓋更新）都會重設 MyPad；解除安裝會刪除本機資料庫、課程、附件、背景、登入／Drive 授權及內部備份。 一般關閉後重開仍保留資料。要保留課程，請事先匯出到外部 ZIP 或 Google Drive，安裝後再主動匯入；不會自動還原。
+個人模式清理當前使用者；全機模式清理已登錄使用者的產品資料。異常路徑、占用或權限不足必須停止，不可吞錯。測試仍需不同 appId、產品名稱及資料目錄；不得在原教師資料上直接跑安裝器。
+必讀：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md
+本次 97／97 非瀏覽器測試通過；實際隔離 NSIS 個人安裝／重裝／移除及全機安裝／移除、異常路徑 42 通過。首次 0 看板，正式資料庫 SHA-256 未變。未重跑 Google 真人或學生跨裝置登入。
+
 
 原始資料預設位置：
 %APPDATA%/MyPad Standalone/data
@@ -125,7 +132,7 @@ docs/installation/content.js
 
 上述要求適用兩色線上簡報及離線簡報，不代表刪除技術文件中的真實驗收證據與限制。GitHub 既有資訊組派送 ZIP 及技術文件下載連結仍保留。
 
-最新修訂已同步 GitHub、Pages、README、版本說明、最終交付清單、AI 文件、三份離線 ZIP 與 SHA256SUMS。公開網站及下載校驗已確認。本次為教學文件修訂，應用程式、Windows EXE 與資訊組派送包未重建，版本維持 v1.0.11。
+v1.0.11 的簡報刪除要求維持；v1.0.12 另外更新安裝／移除資料規則，重建 Windows EXE、資訊組派送包及三份離線包。發布情況仍以實際 Release 與 main 核對。
 
 七、工作與發布範圍
 
