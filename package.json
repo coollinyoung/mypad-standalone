@@ -1,6 +1,7 @@
 {
   "name": "mypad-standalone",
-  "version": "1.0.11",
+  "productName": "MyPad Standalone",
+  "version": "1.0.12",
   "description": "MyPad Windows 11 新北教育帳號專用共學牆：本機 SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
@@ -70,6 +71,7 @@
       "icon": "resources/icon.ico"
     },
     "nsis": {
+      "include": "resources/installer.nsh",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
