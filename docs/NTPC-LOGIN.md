@@ -1,6 +1,6 @@
 # 新北教育帳號專用登入
 
-v1.0.10-beta.2 試用版僅使用新北 OpenID 2.0，教師免建用戶端、免填密鑰。Google/Firebase 登入與整合已移除。
+v1.0.11 正式版僅使用新北 OpenID 2.0 登入，教師免建用戶端、免填密鑰。Google/Firebase 登入與 Classroom 不提供；教師可另行授權 Google Drive 教材與備份，不變更 MyPad 登入身分。
 
 [安裝與轉換](INSTALL.md) · [資訊組派送](SCHOOL-DEPLOYMENT.md) · [驗證紀錄](NTPC-ONLY-VALIDATION.md)
 

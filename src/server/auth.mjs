@@ -249,11 +249,11 @@ export class Authentication {
     // 顯示層可以反映新北最新資料與目前 Drive 帳號；不覆寫 sub/email 等課程授權欄位。
     // 瀏覽器已登入 Google 並不是 MyPad 已取得其身分的證據，僅顯示實際 Drive API 確認的帳號。
     const verified = this.store.setting("ntpcVerified:" + hash(session.identity.sub));
-    const drive = this.store.record("teacher-drive-account", hash(session.identity.sub));
-    const connected = drive && this.store.record("teacher-drive-grant", hash(session.identity.sub));
+    // 由目前啟用的 Drive 連接器核對 clientId；不能只因舊授權記錄存在就顯示已連接。
+    const drive = this.driveAccount?.(session.identity.sub) || null;
     return { ...session, identity: { ...session.identity,
       loginProfile: verified ? { name: verified.name, email: verified.email || "", school: verified.school || "" } : null,
-      googleDriveAccount: connected ? { name: drive.name, email: drive.email } : null } };
+      googleDriveAccount: drive ? { name: drive.name, email: drive.email } : null } };
   }
   finish(boardId, code, verifier) {
     if (typeof code !== "string" || typeof verifier !== "string")

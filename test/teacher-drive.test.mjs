@@ -174,6 +174,24 @@ test("Drive only allows a course teacher; authorization must originate on the in
   assert.equal(h.calls.length, 0);
 });
 
+test("Changing publisher client keeps courses and old grants but does not display a stale connected account", (t) => {
+  const h = harness(t);
+  h.connect();
+  const boardsBefore = JSON.stringify(h.store.boards());
+  const grantBefore = h.store.record("teacher-drive-grant", hash(teacher.sub));
+  assert.equal(h.auth.session(h.token).identity.googleDriveAccount.email, h.account.emailAddress);
+  const next = new TeacherDrive(h.store, h.boards, h.auth, vault, {
+    clientId: "new-publisher.apps.googleusercontent.com",
+  });
+  t.after(() => next.close());
+  assert.equal(next.status(h.token).account, null);
+  assert.equal(h.auth.session(h.token).identity.googleDriveAccount, null);
+  assert.equal(h.auth.session(h.token).identity.sub, teacher.sub);
+  assert.equal(h.auth.session(h.token).identity.email, teacher.email);
+  assert.equal(JSON.stringify(h.store.boards()), boardsBefore);
+  assert.deepEqual(h.store.record("teacher-drive-grant", hash(teacher.sub)), grantBefore);
+});
+
 test("Drive desktop PKCE callback rejects wrong state and repeated parameters, then saves only verified account", async (t) => {
   const h = harness(t),
     r = await h.drive.begin(h.token, { local: true, pick: true }),

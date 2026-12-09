@@ -4,23 +4,19 @@
 
 ## 發布狀態
 
-- 公開下載：**v1.0.10-beta.2**。最新公開 Release 不能與 main 的新程式碼混為一談。
-- 目標：**v1.0.11 正式版**。使用者已授權正式發布、同步安裝程式、派送包、網站、簡報及 AI 文件。
-- 來源目前仍標記 **v1.0.11-beta.1**，防止把未完成對外授權的安裝包當成正式可用版本。Google 前置條件完成後才同步切換 package／lockfile／下載連結與正式 Release。
-- 尚未發布的原因：候選程式借用舊「MyPad安裝」Testing 桌面用戶端，只有兩名測試使用者；不可直接分送一般教師，也不可改動原雲端安裝工具 OAuth 專案。
-- 已新建獨立 Google 專案 **MyPad Standalone Drive**，ID magnetic-alloy-517217-k7，尚待本人完成 OAuth 品牌、Desktop 用戶端、drive.file 及 Production／適用驗證。參閱 [維護者設定](DRIVE-PUBLISHER.md)。
+**v1.0.11 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 29 頁、三份離線包與交接文件同版同步。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) · [交付清單](FINAL-DELIVERY-v1.0.11.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
 
-## 下一步：完成正式發布
+Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop 用戶端 **MyPad Windows Drive**、Drive／Picker API、唯一 drive.file 與 Production 已設定。非測試名單教育教師真人授權通過；不必再重建或要求每位教師填設定。Google 驗證中心顯示品牌未驗證、非敏感範圍不需資料存取權驗證，不能把 Production 說成品牌驗證通過。原雲端安裝工具的 Testing 專案未改。
 
-1. 核對 git status、分支、origin/main 及套件版本。工作目錄 C:/Users/user/Desktop/Mypad/mypad-standalone；保留未提交的使用者改動。
-2. 官方認證、OAuth／存取權設定由本人操作。新專案只啟用 Drive API、Picker API；只使用 drive.file，不要增加完整 Drive、Classroom、Apps Script 或 Firebase。
-3. 下載新的 Desktop JSON，放到被忽略的 resources/drive-desktop.json；不輸出內容、不提交 Git。檢查必須是 installed 原生用戶端，不是 web。
-4. 使用新用戶端重建獨立 Windows 程式。需要本人重新授權；保留原隔離 SQLite、課程、附件及新北登入，不能重置資料來讓測試通過。
-5. 用不在測試名單的教師帳號驗證授權、教材匯入、Google 原生文件轉 PDF；再做 Drive／MyPad ZIP 備份、下載 SHA-256 及全新目錄還原。已有真人 PDF 原檔匯入，不等於原生文件轉 PDF 已驗收。
-6. 通過後版本改為 1.0.11，同步 README、INSTALL、PRIVACY、驗收、雙配色簡報、交付清單及本文件。歷史版本紀錄保留。
-7. 完成同版 NSIS、資訊組派送 ZIP、完整指南、Blue／Forest ZIP 和 SHA256SUMS。提交推送本機 repo main，發布工具上傳草稿並下載核對後公開，stable 標籤 prerelease=false、make_latest=true。再驗證 Pages 與公開下載。
+新 Desktop JSON 位於 Git 忽略的 resources/drive-desktop.json，由安裝包內建；不得輸出內容、提交 Git 或混用舊 Testing 設定。使用者已授權正式發布，後續工作仍須先核對新任務範圍，保留未提交異動。
 
-目前只完成準備，不能回覆「正式版已發布」。Google Production 不等於已通過品牌驗證；學校 Workspace 管理員的政策可能另外限制授權。
+## 後續工作原則
+
+1. 工作目錄 C:/Users/user/Desktop/Mypad/mypad-standalone；先讀 README、INSTALL、TEACHER-GOOGLE-DRIVE、DRIVE-PUBLISHER、VALIDATION、ARCHITECTURE、PRIVACY。
+2. 一般教師不需要 Cloud／JSON／測試名單。維護者統一用戶端已設定，學校第三方應用程式政策仍有效。
+3. 原 %APPDATA%/MyPad Standalone/data 不能覆寫。現行隔離驗收資料也含使用者新增課程；先取新快照，不回寫舊基準。
+4. 不得擴大成完整 Drive 權限，不恢復 Google/Firebase 登入或 Classroom。
+5. 後續更新須同步同版安裝／派送／離線包、指南及 AI 文件；先草稿上傳校驗，確認公開 Release 與 Pages 後才能宣稱完成。
 
 ## 產品與身分規則
 
@@ -49,15 +45,17 @@ Drive 僅要求 drive.file。自動建立／重用實際授權教師擁有且可
 
 ## 驗收證據與限制
 
-2026-12-10 補正 Picker 必要 consent 參數後，完整測試 **105／105 通過**，無失敗或跳過；雙配色 29 頁桌機／手機／離線檢查及教學首頁檢查通過。最新日誌 artifacts/drive-final-publication-tests.log。真人證據與自動測試分開記錄：
+2026-12-10 完整自動測試 **106／106 通過**，0 失敗、0 跳過；日誌 artifacts/drive-production-full-tests.log。正式用戶端真人證據與合成測試分開記錄：
 
-- 新北教師登入及 Google 官方授權、ZIP／一般 PDF 選檔匯入發布與重整通過。32 頁、8.38 MB PDF 可翻頁；Google 下載與本機教材 SHA-256 相同。
-- 真實 8.83 MB ZIP 多段上傳，兩次存到教師自己的同一 Drive／MyPad 資料夾；下載及全新隔離還原一致：6 看板、6 貼文、9 檔案。原 5 看板、4 貼文及7 附件／背景完整。後續使用者可能新增課程，驗收須重新取快照，不能套用舊數量。
-- 實際打包程式重啟後登入、Drive 授權及資料保留；Windows 打包啟動、ZIP 還原、safeStorage、29 頁雙配色簡報與離線包測試通過。
-- 還原副本合成學生可預覽／下載 PDF；**學生真人跨裝置依使用者要求略過**。不能引用 Firebase 手機測試當成新北學生證據。
-- 未完成：新正式用戶端與非測試名單驗收、Google 原生文件轉 PDF 真人測試、第二台實體 Windows／全校派送、原機覆蓋升級及 250 人負載。
+- 本人新北教師登入及正式 Google 授權通過，非測試名單教育 Google 帳號可用。
+- 官方 Picker 原生 Google 文件轉成 27,558 bytes、1 頁 PDF，內容與預覽正常；一般 8,378,467 bytes、32 頁 PDF 另行匯入，與原檔 SHA-256 相同。發布、重整正常。
+- 兩份 16,957,885 bytes ZIP 上傳到同一個教師 Drive/MyPad，檔案 ID 不同。下載校驗、全新目錄還原 **8 看板、7 貼文、11 檔案**逐列及 SHA-256 一致；records 為空，重開 SQLite 通過。
+- 原基準 8 看板9檔案保留；7個非測試看板完全一致，測試看板原貼文／設定／附件保留，只新增驗收貼文及兩份教材。原安裝資料未改。
+- Windows 打包程式重啟後原新北登入、Drive 連接及課程附件保留；safeStorage、獨立打包啟動／ZIP 還原及雙配色29頁／離線包檢查通過。
+- 還原副本合成師生可預覽、翻頁、下載、重整，教師與學生 Drive 權限正確。**學生真人跨裝置依要求略過**，舊 Firebase 結果不可替代。
+- 未驗收：全校派送、第二台實體 Windows 靜默安裝、原機覆蓋升級與250人負載。安裝程式未簽章。
 
-私有 artifacts/teacher-drive-current.json 記錄現行隔離目錄與入口；teacher-drive-live-result.json 和測試日誌保存驗收證據。候選檔在 artifacts/drive-release-1.0.11-beta.1/。這些可能含真實帳號／教材，不可整包公開，也不要任意停止未知實驗服務。現有隔離實測的新課程資料應保留。
+私有證據：artifacts/production-drive-acceptance.json、production-drive-backups.json、production-restored-ui.json、production-drive-after.json、teacher-drive-current.json 與各驗收日誌。不得整包公開 artifacts、帳號、教材、資料庫或權杖。正式同版包在 release；舊 artifacts/drive-production-prep 使用舊 Testing 用戶端，不可誤發。現行隔離資料 teacher-drive-live-ViE5bk 與64830埠持續保留，未知實驗服務不要任意停止。
 
 ## 建置與文件
 

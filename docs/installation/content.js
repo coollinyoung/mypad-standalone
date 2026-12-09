@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const REPO = "https://github.com/coollinyoung/mypad-standalone";
@@ -29,7 +29,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.10-beta.2 教師試用版　／　2026.12.09</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.11 正式版　／　2026.12.10</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -63,13 +63,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.10-beta.2 新北專用試用版，不需自行建置",
+    "v1.0.11 新北登入與教師 Drive 正式版，不需自行建置",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.10-beta.2；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.11；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "依安裝畫面完成；已含 Node.js、SQLite 與 PDF 閱讀器。"],
       ]),
@@ -92,7 +92,7 @@ const SLIDES = [
         ["首次進入管理畫面", "看到「使用新北帳號建立教學空間」。"],
         ["日後一鍵使用", "已有空間時開啟「我的看板」，選擇要授課的課程。"],
       ]),
-      shot("desktop-ntpc-only.png", "v1.0.10-beta.2 實際管理介面；位址為範例", [
+      shot("desktop-ntpc-only.png", "v1.0.11 實際管理介面；位址為範例", [
         [46, 36, 1],
       ]),
     ),
@@ -153,7 +153,7 @@ const SLIDES = [
       ]),
       '<div class="diagram"><p class="label">派送前要知道</p><p>不同 Windows 使用者有自己的資料；相同帳號共用教學空間。</p><p>派送程式，不派送教師資料庫、登入狀態或備份。</p><div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-NTPC-IT-Deployment-1.0.10-beta.2.zip",
+          DOWNLOAD + "MyPad-NTPC-IT-Deployment-1.0.11.zip",
           "下載派送包 ↓",
           "button",
         ) +
@@ -312,7 +312,7 @@ const SLIDES = [
     "從齒輪設定決定開放項目，再用學生檢視確認",
     '<div class="shelf"><article><span class="symbol">✎</span><h3>表達與探索</h3><p>文字、圖片、附件、影片、便利貼白板與文字雲。</p></article><article><span class="symbol">☷</span><h3>組織與互動</h3><p>分組、欄位投稿權、投票、抽籤、留言與表情。</p></article><article><span class="symbol">◷</span><h3>教學與回饋</h3><p>活動時間、同儕互評與多課程看板。</p></article></div>' +
       note(
-        "Google Drive 選檔與 Classroom 匯入已移除；已匯入本機的教材、名單與課程保留。新北登入不自動取得全班名單。",
+        "Classroom 匯入不提供；既有名單與課程保留。教師可選用 Drive 教材匯入，新北登入不會自動取得全班名單。",
       ),
   ),
   section(
@@ -421,34 +421,34 @@ const SLIDES = [
   section(
     "驗證",
     "已完成與待驗收，分開記錄",
-    "v1.0.10-beta.2 保留試用版標記，適合先做校內試點",
-    '<div class="shelf"><article><h3>78 項自動測試通過</h3><p>權限、教學、預覽、縮放、拖曳、QR、備份及瀏覽器操作。打包啟動與 ZIP 還原／重啟通過。</p></article><article><h3>教師真人與資料保存</h3><p>beta.1 隔離驗收：新北既有綁定登入，3 看板、3 貼文及 4 附件／背景保留；beta.2 新 UI 使用合成身分。</p></article><article><h3>仍需現場驗收</h3><p>學生真人跨裝置依要求略過。首次認領、未綁定轉換為模擬；全校派送、第二台 Windows 與 250 人尚未驗收。</p></article></div>' +
+    "v1.0.11 正式版；實際測試範圍如實揭露，請先做校內試點",
+    '<div class="shelf"><article><h3>106 項自動測試通過</h3><p>權限、教學、UI、Google 授權與 ZIP 校驗。Windows 打包啟動、加密保存及重啟通過。</p></article><article><h3>正式用戶端真人驗收</h3><p>教師授權、原生文件轉 PDF、一般教材及兩次約 17 MB 備份。還原 8 看板、7 貼文、11 檔案一致。</p></article><article><h3>仍需現場驗收</h3><p>學生真人跨裝置依要求略過。合成師生不替代真人；全校派送、第二台 Windows 與 250 人未驗收。</p></article></div>' +
       note(
         "舊 Firebase 手機結果不代表本版新北學生已通過。完整證據與限制請見 GitHub VALIDATION.md。",
       ),
   ),
   section(
-    "Drive 候選功能",
+    "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.11 正式發布準備中；一般教師不用填 OAuth 設定",
+    "v1.0.11 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
         ["新增貼文 → Drive 教材", "按「在 Google 選取教材」，選完回到 MyPad。"],
         ["加入這篇貼文 → 發布", "教材保存為本機副本；學生不需授權 Google。"],
-      ]) + note("有效授權保留；選新教材仍有 Google 官方檔案授權確認。老師不用 Cloud 或 JSON。一般檔案上限 100 MB；原生文件轉 PDF 上限 10 MB，待真人驗收。"),
-      shot("teacher-drive-import.png", "候選版實際介面；合成帳號與測試教材"),
+      ]) + note("有效授權保留；選新教材仍有 Google 官方檔案授權確認。老師不用 Cloud 或 JSON。一般檔案上限 100 MB；原生文件轉 PDF 上限 10 MB。"),
+      shot("teacher-drive-import.png", "實際介面；合成帳號與測試教材"),
     ),
   ),
   section(
-    "Drive 候選功能",
+    "教師 Google Drive",
     "完整 ZIP，自動存到 Drive／MyPad",
     "本機擁有者可用；包含全部課程，請先確認 Google 帳號",
     steps([
       ["按「匯出完整 ZIP 到 Google Drive／MyPad」", "自動在您授權的 Drive 建立並重用 MyPad 資料夾，每次新增 ZIP。"],
       ["等待校驗完成", "雲端大小及 SHA-256 一致才顯示成功；中斷不算完成。"],
       ["換機時下載 ZIP，再匯入備份", "先保留目的端資料；新北登入及 Drive 授權需重新完成。"],
-    ]) + note("105 項自動測試通過；真人一般檔案匯入、ZIP 上傳下載及隔離還原已通過。正式用戶端由發布者統一設定；目前 OAuth 仍為測試模式，不能分送給一般教師。"),
+    ]) + note("正式用戶端已統一設定；教師不用進 Cloud 或加入測試名單。真人教材匯入、兩次約 17 MB ZIP 上傳下載及隔離還原通過，8 看板／7 貼文／11 檔案一致。"),
   ),
   section(
     "帶走",
@@ -458,7 +458,7 @@ const SLIDES = [
       '<div class="actions">' +
         external(RELEASE, "Windows 與派送包 ↗", "button") +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.10-beta.2.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.11.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

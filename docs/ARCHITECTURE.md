@@ -1,8 +1,8 @@
 # MyPad Windows 新北專用版｜架構與中文導讀
 
-適用 v1.0.10-beta.2 新北教育帳號專用試用版。先前 Firebase／Google OAuth 架構僅適用 v1.0.9，已從目前登入與整合流程移除。
+適用 v1.0.11 正式版。新北教育帳號是唯一登入方式；Google Drive 僅作教師選用服務，不恢復舊 Google/Firebase 登入。
 
-候選 v1.0.11-beta.1 新增 `src/server/teacher-drive.mjs`、`drive-client.mjs` 與 `src/web/teacher-drive-client.js`，不恢復 Google 登入。前者驗證教師及本機授權來源，透過桌面 PKCE callback 連接 Drive；教材下載後存入原 assets，ZIP 壓縮在既有 worker 執行，上傳後核對 SHA-256。`auth.mjs` 只增加顯示資料，不重寫權限身分。待真人驗收後發布，細節見 [Drive 文件](TEACHER-GOOGLE-DRIVE.md)。
+v1.0.11 新增 `src/server/teacher-drive.mjs`、`drive-client.mjs` 與 `src/web/teacher-drive-client.js`，不恢復 Google 登入。前者驗證教師及本機授權來源，透過桌面 PKCE callback 連接 Drive；教材下載後存入原 assets，ZIP 壓縮在既有 worker 執行，上傳後核對 SHA-256。`auth.mjs` 只增加顯示資料，不重寫權限身分。已完成正式用戶端真人驗收，細節見 [Drive 文件](TEACHER-GOOGLE-DRIVE.md)。
 
 ## 資料流
 
@@ -12,7 +12,7 @@ Electron 本機管理程式 → 啟動 Node 服務（預設 TCP 43110）
 新北官方 HTTPS 驗證 → /auth/ntpc/callback → 官方驗簽 → 單次 handoff → 本機 session
 ```
 
-課程與附件不送往 Firebase、GitHub 或 Google Drive。SQLite 使用 WAL + FULL，同步交易提交後才回覆保存；操作 ID 與摘要防止重試重複寫入。
+課程與附件預設留在本機，不送往 Firebase 或 GitHub；只有教師主動按 Drive 完整備份時才上傳 ZIP 至自己的帳號。SQLite 使用 WAL + FULL，同步交易提交後才回覆保存；操作 ID 與摘要防止重試重複寫入。
 
 ## 主要檔案
 
@@ -34,7 +34,7 @@ Electron 本機管理程式 → 啟動 Node 服務（預設 TCP 43110）
 
 ## 身分與資料邊界
 
-候選教師 Drive：`teacher-drive.mjs` 只用 drive.file、桌面 PKCE 及 loopback；Google 連線不取代新北登入。首頁首次授權提示，後續加密 refresh token 沿用。完整 ZIP 上傳前搜尋 ownedByMe、canAddChildren 與 appProperties 標記的 MyPad 資料夾；必要時在 root 建立，metadata parents 指定目的地，最終重讀 parents／大小／SHA-256 核對。每次查雲端，不依本機快取冒認別人的同名資料夾。發布者一次設定正式用戶端，教師不進 Cloud；目前候選仍有對外發布驗收門檻。
+教師 Drive：`teacher-drive.mjs` 只用 drive.file、桌面 PKCE 及 loopback；Google 連線不取代新北登入。首頁首次授權提示，後續加密 refresh token 沿用。完整 ZIP 上傳前搜尋 ownedByMe、canAddChildren 與 appProperties 標記的 MyPad 資料夾；必要時在 root 建立，metadata parents 指定目的地，最終重讀 parents／大小／SHA-256 核對。每次查雲端，不依本機快取冒認別人的同名資料夾。發布者一次設定正式用戶端，教師不進 Cloud；正式用戶端及非測試名單教師授權已驗收。
 
 新北 Email 只作顯示，不以同名或 Email 自動合併舊身分。教師職稱必須是官方簽署欄位，只用於首次認領與可指定協同教師資格；不自動授予所有課程權限。
 

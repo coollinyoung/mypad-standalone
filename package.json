@@ -1,6 +1,6 @@
 {
   "name": "mypad-standalone",
-  "version": "1.0.11-beta.1",
+  "version": "1.0.11",
   "description": "MyPad Windows 11 新北教育帳號專用共學牆：本機 SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
@@ -56,7 +56,10 @@
       "src/desktop/help.html"
     ],
     "extraResources": [
-      { "from": "resources/drive-desktop.json", "to": "drive-desktop.json" }
+      {
+        "from": "resources/drive-desktop.json",
+        "to": "drive-desktop.json"
+      }
     ],
     "win": {
       "target": [

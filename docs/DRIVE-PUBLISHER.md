@@ -4,9 +4,11 @@
 
 ## 本次正式發布狀態
 
-目標版本為 **v1.0.11 正式版**。目前可公開下載仍為 **v1.0.10-beta.2**；工作樹 `v1.0.11-beta.1` 是正式發布前的隔離驗收來源。不可把版本字樣改成正式版，就宣稱 Google 已對外開放。
+**v1.0.11 正式版**已使用獨立專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）。品牌資料、Desktop 用戶端 `MyPad Windows Drive`、Drive／Picker API、唯一 `drive.file` 範圍及 Production 已設定；不在測試名單的教育教師完成正式授權。原生 Google 文件轉 PDF、普通 PDF 匯入、兩次 Drive／MyPad ZIP 上傳下載與全新目錄還原通過，詳見 [驗收紀錄](VALIDATION.md)。
 
-已建立獨立 Google 專案 **MyPad Standalone Drive**。原本候選程式借用的「MyPad安裝」用戶端仍為 Testing，不能隨正式安裝程式對一般教師分送；不得修改原雲端安裝工具的專案或品牌。新專案尚待發布者完成以下設定。
+新 Desktop JSON 只放在被 Git 忽略的 `resources/drive-desktop.json`，由建置程序放入安裝包；不包含教師權杖。一般教師不用進 Google Cloud 或提供 JSON。既有設定不需重建，原「MyPad安裝」Testing 專案及雲端版維持不變。
+
+Google 驗證中心顯示：非敏感範圍不需資料存取權驗證；品牌尚未驗證、未向使用者顯示。不可把正式環境狀態宣稱為品牌驗證通過。以下步驟保留供未來維護者查閱，已完成的設定不必重建。原「MyPad安裝」Testing 專案及雲端安裝工具維持不變。
 
 ## 1. 建立應用程式身分
 
@@ -56,7 +58,7 @@ https://www.googleapis.com/auth/drive.file
 4. 通過後將 package 與 lockfile 同步為 `1.0.11`，更新 README、安裝說明、網站／雙配色簡報、Release 說明與 AI 文件的版本及下載連結。歷史版本紀錄保留。
 5. 建置 NSIS、資訊組派送包與三份離線包；執行程式測試、打包啟動及離線教學檢查。來源推至本機版 main 後，發布工具先上傳草稿、逐檔下載核對 SHA-256，再公開正式 Release。`--draft-only` 只準備草稿，不代表已發布。
 
-現有真人 PDF 是本來就為 PDF 的檔案，**不能代替 Google Docs 轉 PDF 實測**。學生真人跨裝置依使用者要求略過，此限制在正式版仍須如實保留；雲端版不改動。
+本版已分別完成 Google 原生文件轉 PDF（1 頁）與原有 PDF（32 頁）真人匯入，兩種證據分開記錄。學生真人跨裝置依使用者要求略過，此限制在正式版仍須如實保留；雲端版不改動。
 
 ## 授權保留與選檔確認
 

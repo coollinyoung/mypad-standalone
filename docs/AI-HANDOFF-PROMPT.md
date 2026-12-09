@@ -1,37 +1,43 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10。目標 v1.0.11 正式版仍在發布準備；目前公開下載 v1.0.10-beta.2。可複製下列整段。
+更新：2026-12-10；正式發布 **v1.0.11**。可將下列整段複製到新對話。
 
 ```text
-請接手 MyPad Windows 本機版，完成已獲授權的正式發布。
+請接手 MyPad Windows 本機版。先讀文件並核對實際 GitHub Release、main、package.json 與 git status，不覆蓋未提交的使用者異動。
+正式版本：v1.0.11（2026-12-10）
 GitHub：https://github.com/coollinyoung/mypad-standalone
+Release：https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11
 工作目錄：C:/Users/user/Desktop/Mypad/mypad-standalone
-公開發布：v1.0.10-beta.2（試用版）
-候選來源：v1.0.11-beta.1；目標正式版 v1.0.11，尚未公開 Release。
-先讀以下文件並核對 git status、分支、origin/main 與 package.json，不覆蓋未提交異動：
+
+必讀：
 https://github.com/coollinyoung/mypad-standalone/blob/main/README.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/DRIVE-PUBLISHER.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/DRIVE-PUBLISHER.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
-雙配色簡報：https://coollinyoung.github.io/mypad-standalone/installation/
+交付：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.11.md
+教學：https://coollinyoung.github.io/mypad-standalone/installation/
 
-新北是 MyPad 唯一登入；教師先在親師生平台進入 Google，再在 MyPad 首次授權自己的 Drive。Google 只供教師教材匯入及完整 ZIP 備份，不提供 Google/Firebase 登入或 Classroom。一般教師不填 Google Cloud、OAuth JSON、Firebase、DNS 或 GitHub。
+新北教育帳號是唯一 MyPad 登入。Google 只供教師選用的 Drive 教材與完整 ZIP 備份；不恢復 Google/Firebase 登入或 Classroom。教師先從親師生平台進入 Google，再以新北帳號登入 MyPad，首次按「授權我的 Google Drive」並允許。一般教師不進 Cloud、不填 JSON、不加入測試名單、不需 DNS／GitHub／Firebase。
 
-完整 ZIP 自動存至實際教師 Google Drive 的 MyPad 資料夾，重用本人擁有且可寫入的資料夾，每次保留新檔，核對 parents／大小／SHA-256。有效授權重整及重啟保留；選新教材依 Google 桌面 Picker 規定必須 prompt=consent + trigger_onepick=true，不能為減少畫面移除此必要參數。只有明確換帳號才 select_account。
+專用 Google 專案 MyPad Standalone Drive（magnetic-alloy-517217-k7）已是 Production，Desktop 用戶端 MyPad Windows Drive、Drive／Picker API 與唯一 drive.file 已設定。非測試名單教育帳號授權通過。品牌尚未驗證，非敏感範圍不需資料存取權驗證；Production 不等於品牌驗證通過。不要重建設定，不要更改雲端安裝工具的舊 OAuth 專案。
 
-候選目前借用舊「MyPad安裝」Testing 桌面用戶端，成功兩個測試帳號不代表全體教師可用。已新建 MyPad Standalone Drive 專案（magnetic-alloy-517217-k7），尚待本人完成品牌、Desktop 用戶端、Drive／Picker API、drive.file、Production 及適用驗證。官方登入與安全／授權設定由本人完成；不得改動雲端安裝工具的 OAuth 專案。新 Desktop JSON 放被忽略的 resources/drive-desktop.json，不輸出或提交憑證。
+發布者原生 JSON 在 Git 忽略的 resources/drive-desktop.json，建置隨包提供；不得輸出內容、提交 Git，或混入 Web 用戶端、教師權杖、資料庫。原生用戶端不是保密邊界；使用 PKCE、單次 state、127.0.0.1 隨機短期回跳及 Windows safeStorage。
 
-正式發布前用新用戶端完成非測試名單教師授權、Google 原生文件轉 PDF、一般教材匯入及 Drive ZIP 下載／獨立還原。原 PDF 匯入通過不能稱為 Docs 轉 PDF 通過。通過後將版本及文件、安裝／派送／離線包同步 1.0.11，再正式發布並下載核對 SHA-256，未完成不得宣稱已發布。
+完整 ZIP 存在實際教師 Drive/MyPad，核對本人擁有、可寫入、appProperties、parents、大小及 SHA-256；每次新建，不覆寫舊備份。只有空間擁有者可備份所有課程。有效授權重整／重啟沿用；選新教材依 Google 要求須 prompt=consent + trigger_onepick=true，只有明確換帳號才 select_account。不可移除必要 consent 假裝免授權。
 
-已有真人新北／Drive 授權、32 頁 PDF 匯入重整、8.83 MB 多段 ZIP 上傳下載與還原證據。兩份 ZIP 在本人同一 MyPad 資料夾；還原 6 看板、6 貼文、9 檔案一致，原資料未改。2026-12-10 修正 Picker consent 後完整105/105通過；雙配色29頁與教學首頁檢查通過。學生真人跨裝置依要求略過；合成學生及舊 Firebase 手機結果不能替代。全校派送、第二台 Windows、原機覆蓋升級及250人負載未驗收。
+v1.0.11：106/106 自動測試通過；正式教師真人授權、Google 原生文件轉1頁PDF、一般32頁PDF匯入與重整通過。兩份16,957,885 bytes ZIP存同一教師MyPad，下載SHA-256相符；全新目錄還原8看板、7貼文、11檔案逐筆一致，records為空。原8看板9檔案保留，只在測試看板增加驗收資料。Windows打包啟動、重啟保存、雙配色29頁及離線包通過。
 
-保留穩定作者／owner／學生主體 ID，不憑姓名或 Email 合併，不猜 @apps.ntpc.edu.tw。備份排除 session 及 Google 權杖。原安裝與原資料未被覆蓋，隔離環境後續可能新增課程；不要回寫舊基準。artifacts、資料庫、教材與權杖不可公開，公開截圖只用合成資料。
+學生真人跨裝置依要求略過；合成師生 UI、舊 Firebase 手機測試不可替代。全校派送、第二台實體 Windows 靜默安裝、原機覆蓋升級與250人負載未驗收；安裝檔未簽章，先校內試點。
 
-發布更新僅 mypad-standalone：Windows 安裝包、資訊組派送包、README、安裝文件、網站、雙配色 HTML、離線包、交付清單及 AI 文件。雲端 mypad／github-workshop-publish 不可改動，ilovecoollin 雲端測試已停止。tools/publish.mjs 的 --draft-only 只建草稿，stable正式發布應prerelease=false。
+保留穩定owner、作者、學生及協同主體ID，不依同名或Email合併，不猜@apps.ntpc.edu.tw。Google帳號只顯示目前用戶端實際授權資料。ZIP排除session、Google權杖及機器網路設定。原資料%APPDATA%/MyPad Standalone/data不能覆蓋；先備份、隔離驗收，使用者新建課程也要保留。artifacts可能含私人帳號／教材，不可公開。
+
+更新只限mypad-standalone：程式、Windows EXE、資訊組派送包、README、安裝指南、雙配色HTML、離線包、交付清單與AI文件同版同步。發布前測試及核對包內容，再推送main；tools/publish.mjs先草稿上傳並下載核對SHA-256，再公開stable，--draft-only不等於發布。未完成不得宣稱已發布。
+
+雲端mypad／github-workshop-publish不可改動；ilovecoollin雲端測試已停止。GitHub只作程式／教學／下載，不作本機登入中繼。
 
 這次要做的工作：〔請填入〕
 ```

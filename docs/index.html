@@ -32,11 +32,11 @@
           <div class="actions">
             <a
               class="primary"
-              href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-Standalone-Setup-1.0.10-beta.2-x64.exe"
+              href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-Standalone-Setup-1.0.11-x64.exe"
               >下載 Windows 安裝程式 <span>↓</span></a
             ><a class="textlink" href="#start">從這裡開始 →</a>
           </div>
-          <p class="caption">v1.0.10-beta.2 教師試用版 · x64 · 不需自行建置</p>
+          <p class="caption">v1.0.11 正式版 · x64 · 不需自行建置</p>
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="mini-top"><span>我的教學空間</span><i>● ● ●</i></div>
@@ -63,10 +63,10 @@
         </div>
       </section>
       <section class="notice">
-        <p class="eyebrow">NEXT RELEASE / v1.0.11</p>
+        <p class="eyebrow">RELEASE / v1.0.11</p>
         <h2>教材從 Drive 帶進來，課程備份帶得走。</h2>
-        <p>正式版準備中：新北帳號登入後，教師首次授權自己的 Google Drive；選取教材存為本機附件，完整 ZIP 自動備份至自己的 MyPad 資料夾。教師不用建立 Google Cloud 專案或填寫 JSON。選新教材仍有 Google 官方檔案授權確認。</p>
-        <p>真人檔案匯入及 ZIP 下載還原已通過；專用 Google 用戶端的對外發布與原生文件轉 PDF 驗收尚待完成。目前下載仍為 v1.0.10-beta.2，尚未包含 Drive 新功能。</p>
+        <p>v1.0.11：新北帳號登入後，教師首次授權自己的 Google Drive；選取教材存為本機附件，完整 ZIP 自動備份至自己的 MyPad 資料夾。教師不用建立 Google Cloud 專案或填寫 JSON。選新教材仍有 Google 官方檔案授權確認。</p>
+        <p>正式專用用戶端已完成非測試名單教師授權、原生文件轉 PDF、一般教材匯入與兩次約 17 MB ZIP 備份下載。全新目錄還原 8 看板、7 貼文、11 檔案一致。</p>
         <div class="actions"><a class="textlink" href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md">教師操作與實測紀錄 →</a><a class="textlink" href="privacy.html">隱私權政策 →</a></div>
       </section>
       <div class="facts">
@@ -197,7 +197,7 @@
                 <h3>保留教材與權限</h3>
                 <p>
                   保留歷史作者、課程、附件及已匯入的學生名單；Google／Firebase
-                  登入、Drive 選檔與 Classroom API 已移除。
+                  登入與 Classroom API 不提供；教師可另行連接 Drive 教材與備份。
                 </p>
               </div>
             </article>
@@ -213,7 +213,7 @@
                 loading="lazy"
             /></a>
             <figcaption>
-              v1.0.10-beta.2 實際隔離畫面；位址為文件範例。
+              v1.0.11 實際隔離畫面；位址為文件範例。
             </figcaption>
           </figure>
         </div>
@@ -250,7 +250,7 @@
         <div class="actions">
           <a
             class="primary"
-            href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-NTPC-IT-Deployment-1.0.10-beta.2.zip"
+            href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-NTPC-IT-Deployment-1.0.11.zip"
             >下載資訊組派送包 ↓</a
           ><a
             class="textlink"
@@ -322,25 +322,20 @@
           <div>
             <h3>已完成</h3>
             <p>
-              78 項自動測試，以及打包啟動、第二次開啟首頁、ZIP
-              匯出／取消／還原／重啟通過。縮圖、縮放、跨欄拖曳與 QR
-              權限以合成師生測試。beta.1
-              隔離環境的真人新北教師既有綁定登入、重整及 3 看板、3 貼文、4
-              附件／背景保存通過。
-            </p>
+              106 項自動測試、打包啟動與 ZIP 還原／重啟通過。正式用戶端真人授權、原生文件轉 PDF、一般教材與完整備份已驗收；還原 8 看板、7 貼文、11 檔案一致。</p>
           </div>
           <div>
             <h3>仍需現場驗收</h3>
             <p>
-              學生真人跨裝置測試依使用者要求略過；beta.2
-              未重做官方真人登入。首次認領及未綁定轉換為自動／打包模擬。學校派送系統、第二台實體
+              學生真人跨裝置測試依使用者要求略過；
+              首次認領及未綁定轉換為自動／打包模擬。學校派送系統、第二台實體
               Windows 靜默安裝、原機覆蓋升級及 250
               人負載尚未驗收，請先校內試點。
             </p>
           </div>
         </div>
         <p class="caption">
-          試用版・新北官方登入需要網際網路。預設 HTTP
+          正式版・新北官方登入需要網際網路。預設 HTTP
           限受信任區網；安裝檔未簽章，請依校方政策。雲端版未改動。
         </p>
         <a
@@ -354,15 +349,16 @@
         <div class="actions">
           <a
             class="primary"
-            href="https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2"
+            href="https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11"
             >下載安裝程式與校驗碼 ↗</a
           ><a
             class="secondary"
-            href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-Standalone-Guide-1.0.10-beta.2.zip"
+            href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-Standalone-Guide-1.0.11.zip"
             >下載離線說明包 ↓</a
           >
         </div>
       </section>
+      <section class="section"><a href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.11.md">v1.0.11 最終交付清單 ↗</a></section>
       <section class="section">
         <p class="eyebrow">CONTINUE THE WORK</p>
         <h2>讓下一位維護者，從正確版本開始。</h2>
