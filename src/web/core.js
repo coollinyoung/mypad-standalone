@@ -4,15 +4,15 @@
  * b 是可變的完整看板資料；函式常回傳 changed，讓呼叫端決定是否寫入 Drive。version 是全板同步版號，revision 則用來避免同一筆內容被舊畫面覆寫。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { activityWindow, requireActivityTime } from './activity-time.js';
-import { publicSchedules } from './activity-schedule.js';
-import { highlightRevision } from './post-highlights.js';
-import { FEATURE_KEYS, FEATURE_NAMES } from './feature-settings.js';
-import { normalizeStickyDraft, stickyPreview } from './sticky-layout.js';
-import { isPhoto, MAX_ALBUM_ITEMS, MAX_POST_BYTES } from './photo-album.js';
-import { normalizeBackgroundTheme } from './backgrounds.js';
-import { reactionView, storedReaction, validReaction } from './reactions.js';
-import { sectionGroupAllowed } from './group-access.js';
+import { activityWindow, requireActivityTime } from "./activity-time.js";
+import { publicSchedules } from "./activity-schedule.js";
+import { highlightRevision } from "./post-highlights.js";
+import { FEATURE_KEYS, FEATURE_NAMES } from "./feature-settings.js";
+import { normalizeStickyDraft, stickyPreview } from "./sticky-layout.js";
+import { isPhoto, MAX_ALBUM_ITEMS, MAX_POST_BYTES } from "./photo-album.js";
+import { normalizeBackgroundTheme } from "./backgrounds.js";
+import { reactionView, storedReaction, validReaction } from "./reactions.js";
+import { sectionGroupAllowed } from "./group-access.js";
 export class AppError extends Error {
   constructor(code, message) {
     super(message);
@@ -23,7 +23,7 @@ export const fail = (code, message) => {
   throw new AppError(code, message);
 };
 // 保留原程式的資料相容版本標記；發行版號另見 package.json 與 server.gs。註解版不藉改註解修改既有資料格式。
-export const VERSION = '0.2.46-prototype';
+export const VERSION = "0.2.46-prototype";
 // 程式使用二進位容量：100 × 1024 × 1024 bytes（100 MiB），介面簡寫為 100 MB。
 export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 export const MAX_BACKGROUND_BYTES = 1024 * 1024;
@@ -40,8 +40,8 @@ export function appearanceRevision(b) {
  */
 function validBackgroundAsset(b, a) {
   return (
-    a.source === 'background' &&
-    a.status === 'ready' &&
+    a.source === "background" &&
+    a.status === "ready" &&
     (a.ownerSub === b.ownerSub || a.backgroundTeacher === true)
   );
 }
@@ -49,9 +49,11 @@ function validBackgroundAsset(b, a) {
  * backgroundAsset：找出看板目前引用的背景附件。
  */
 export function backgroundAsset(b) {
-  if (b.backgroundTheme && b.backgroundTheme.type !== 'upload') return null;
+  if (b.backgroundTheme && b.backgroundTheme.type !== "upload") return null;
   return (
-    (b.assets || []).find((a) => a.id === b.backgroundId && validBackgroundAsset(b, a)) || null
+    (b.assets || []).find(
+      (a) => a.id === b.backgroundId && validBackgroundAsset(b, a),
+    ) || null
   );
 }
 /**
@@ -63,7 +65,11 @@ export function publicAppearance(b) {
     revision: appearanceRevision(b),
     background: a ? publicAsset(a) : null,
     ...(b.backgroundTheme
-      ? { theme: normalizeBackgroundTheme(b.backgroundTheme) || { type: 'default' } }
+      ? {
+          theme: normalizeBackgroundTheme(b.backgroundTheme) || {
+            type: "default",
+          },
+        }
       : {}),
   };
 }
@@ -72,7 +78,8 @@ export function publicAppearance(b) {
  */
 export function requireTeacher(b, identity) {
   checkBoard(b);
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有這個看板的老師可以操作。');
+  if (!isTeacher(b, identity))
+    fail("FORBIDDEN", "只有這個看板的老師可以操作。");
 }
 /**
  * validateBackground：驗證背景附件引用與可用狀態。
@@ -80,15 +87,18 @@ export function requireTeacher(b, identity) {
 export function validateBackground(input, bytes) {
   const meta = fileMetadata({ ...input, size: bytes.length }),
     b = Array.from(bytes, (n) => (n + 256) % 256);
-  const png = b.length >= 24 && [137, 80, 78, 71, 13, 10, 26, 10].every((n, i) => b[i] === n),
+  const png =
+      b.length >= 24 &&
+      [137, 80, 78, 71, 13, 10, 26, 10].every((n, i) => b[i] === n),
     jpeg = b.length >= 12 && b[0] === 255 && b[1] === 216 && b[2] === 255,
     webp =
       b.length >= 16 &&
-      String.fromCharCode(...b.slice(0, 4)) === 'RIFF' &&
-      String.fromCharCode(...b.slice(8, 12)) === 'WEBP';
-  if (!{ 'image/png': png, 'image/jpeg': jpeg, 'image/webp': webp }[meta.mime])
-    fail('INVALID_IMAGE', '請選擇有效的 JPG、PNG 或 WebP 背景圖片。');
-  if (bytes.length > MAX_BACKGROUND_BYTES) fail('FILE_SIZE', '背景圖片縮小後須在 1 MB 以內。');
+      String.fromCharCode(...b.slice(0, 4)) === "RIFF" &&
+      String.fromCharCode(...b.slice(8, 12)) === "WEBP";
+  if (!{ "image/png": png, "image/jpeg": jpeg, "image/webp": webp }[meta.mime])
+    fail("INVALID_IMAGE", "請選擇有效的 JPG、PNG 或 WebP 背景圖片。");
+  if (bytes.length > MAX_BACKGROUND_BYTES)
+    fail("FILE_SIZE", "背景圖片縮小後須在 1 MB 以內。");
   return meta;
 }
 /**
@@ -97,8 +107,8 @@ export function validateBackground(input, bytes) {
 export function setBoardAppearance(b, identity, input) {
   requireTeacher(b, identity);
   operation(input);
-  const title = content(input.title, 120, '看板名稱', true),
-    description = content(input.description, 1000, '看板說明'),
+  const title = content(input.title, 120, "看板名稱", true),
+    description = content(input.description, 1000, "看板說明"),
     backgroundId = input.backgroundId;
   if (
     /[\x00-\x1f\x7f]/.test(title) ||
@@ -106,17 +116,20 @@ export function setBoardAppearance(b, identity, input) {
     !Number.isInteger(input.baseRevision) ||
     input.baseRevision < 1 ||
     (backgroundId !== null &&
-      (typeof backgroundId !== 'string' || !/^[a-f0-9]{32,64}$/.test(backgroundId)))
+      (typeof backgroundId !== "string" ||
+        !/^[a-f0-9]{32,64}$/.test(backgroundId)))
   )
-    fail('INVALID_INPUT', '請檢查看板名稱、說明與背景設定。');
+    fail("INVALID_INPUT", "請檢查看板名稱、說明與背景設定。");
   // Omitted themes remain compatible with old upload clients and their saved retry receipts.
   const theme =
-    input.backgroundTheme === undefined ? null : normalizeBackgroundTheme(input.backgroundTheme);
+    input.backgroundTheme === undefined
+      ? null
+      : normalizeBackgroundTheme(input.backgroundTheme);
   if (
     input.backgroundTheme !== undefined &&
-    (!theme || (theme.type === 'upload') !== !!backgroundId)
+    (!theme || (theme.type === "upload") !== !!backgroundId)
   )
-    fail('INVALID_INPUT', '請選擇有效的背景樣式，或先上傳背景圖片。');
+    fail("INVALID_INPUT", "請選擇有效的背景樣式，或先上傳背景圖片。");
   // 憑據綁定操作的實際內容；同一識別碼若換了參數，不能視為同一次重送。
   const signature = JSON.stringify({
       title,
@@ -125,22 +138,30 @@ export function setBoardAppearance(b, identity, input) {
       baseRevision: input.baseRevision,
       ...(theme ? { backgroundTheme: theme } : {}),
     }),
-    receipt = (b.appearanceOperations || []).find((r) => r.id === input.operationId);
+    receipt = (b.appearanceOperations || []).find(
+      (r) => r.id === input.operationId,
+    );
   if (receipt) {
-    if (receipt.signature !== signature) fail('OPERATION_CONFLICT', '重送的外觀設定不一致。');
+    if (receipt.signature !== signature)
+      fail("OPERATION_CONFLICT", "重送的外觀設定不一致。");
     return { changed: false };
   }
   if (appearanceRevision(b) !== input.baseRevision)
-    fail('APPEARANCE_CONFLICT', '其他視窗已修改外觀。草稿已保留，請先查看最新設定。');
+    fail(
+      "APPEARANCE_CONFLICT",
+      "其他視窗已修改外觀。草稿已保留，請先查看最新設定。",
+    );
   if (
     backgroundId &&
-    !(b.assets || []).some((a) => a.id === backgroundId && validBackgroundAsset(b, a))
+    !(b.assets || []).some(
+      (a) => a.id === backgroundId && validBackgroundAsset(b, a),
+    )
   )
-    fail('INVALID_IMAGE', '背景圖片尚未完成上傳，請重試。');
+    fail("INVALID_IMAGE", "背景圖片尚未完成上傳，請重試。");
   const before = normalizeBackgroundTheme(b.backgroundTheme) || {
-      type: b.backgroundId ? 'upload' : 'default',
+      type: b.backgroundId ? "upload" : "default",
     },
-    after = theme || { type: backgroundId ? 'upload' : 'default' };
+    after = theme || { type: backgroundId ? "upload" : "default" };
   if (
     b.title === title &&
     b.description === description &&
@@ -161,31 +182,55 @@ export function setBoardAppearance(b, identity, input) {
   ].slice(-50);
   return { changed: true };
 }
-export const COLORS = ['ink', 'white', 'rose', 'amber', 'mint', 'blue', 'violet'];
+export const COLORS = [
+  "ink",
+  "white",
+  "rose",
+  "amber",
+  "mint",
+  "blue",
+  "violet",
+];
 /**
  * cleanLink：正規化外部連結並拒絕不允許的 URL 協定。
  */
 export function cleanLink(raw) {
-  if (typeof raw !== 'string' || raw.length > 2048 || /[\s<>"'`\\\x00-\x1f\x7f]/.test(raw))
-    fail('INVALID_LINK', '請輸入完整的 http 或 https 網址。');
+  if (
+    typeof raw !== "string" ||
+    raw.length > 2048 ||
+    /[\s<>"'`\\\x00-\x1f\x7f]/.test(raw)
+  )
+    fail("INVALID_LINK", "請輸入完整的 http 或 https 網址。");
   const m = raw.match(/^https?:\/\/([^/?#]+)(.*)$/i);
-  if (!m || !m[1] || m[1].includes('@') || !/[a-z0-9\u0080-\uffff]/i.test(m[1]))
-    fail('INVALID_LINK', '請輸入完整的 http 或 https 網址。');
+  if (!m || !m[1] || m[1].includes("@") || !/[a-z0-9\u0080-\uffff]/i.test(m[1]))
+    fail("INVALID_LINK", "請輸入完整的 http 或 https 網址。");
   return raw;
 }
 /**
  * fileMetadata：整理檔名、類型與大小，供附件規則檢查。
  */
 export function fileMetadata(input) {
-  if (!input || typeof input.id !== 'string' || !/^[a-f0-9]{32,64}$/.test(input.id))
-    fail('INVALID_FILE', '附件識別碼不正確。');
-  const name = content(input.name, 180, '檔名', true).replace(/[\/\\\x00-\x1f\x7f]/g, '_');
+  if (
+    !input ||
+    typeof input.id !== "string" ||
+    !/^[a-f0-9]{32,64}$/.test(input.id)
+  )
+    fail("INVALID_FILE", "附件識別碼不正確。");
+  const name = content(input.name, 180, "檔名", true).replace(
+    /[\/\\\x00-\x1f\x7f]/g,
+    "_",
+  );
   const mime =
-    typeof input.mime === 'string' && /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(input.mime)
+    typeof input.mime === "string" &&
+    /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(input.mime)
       ? input.mime.toLowerCase()
-      : 'application/octet-stream';
-  if (!Number.isInteger(input.size) || input.size < 1 || input.size > MAX_FILE_BYTES)
-    fail('FILE_SIZE', '每個附件須為 1 位元組至 100 MB。');
+      : "application/octet-stream";
+  if (
+    !Number.isInteger(input.size) ||
+    input.size < 1 ||
+    input.size > MAX_FILE_BYTES
+  )
+    fail("FILE_SIZE", "每個附件須為 1 位元組至 100 MB。");
   return { id: input.id, name, mime, size: input.size };
 }
 /**
@@ -193,25 +238,42 @@ export function fileMetadata(input) {
  */
 export function assertCanPost(b, identity, now = Date.now(), timed = true) {
   requireMember(b, identity);
-  if (b.locked && !isTeacher(b, identity)) fail('BOARD_LOCKED', '老師已暫停投稿，草稿仍保留。');
-  if (timed && !isTeacher(b, identity)) requireActivityTime(b, 'posting', '', now);
+  if (b.locked && !isTeacher(b, identity))
+    fail("BOARD_LOCKED", "老師已暫停投稿，草稿仍保留。");
+  if (timed && !isTeacher(b, identity))
+    requireActivityTime(b, "posting", "", now);
 }
 /**
  * assertCanPostInSection：在一般投稿資格之外，再核對目標欄位的學生分組限制。
  */
-export function assertCanPostInSection(b, identity, sectionId, now = Date.now()) {
+export function assertCanPostInSection(
+  b,
+  identity,
+  sectionId,
+  now = Date.now(),
+) {
   assertCanPost(b, identity, now);
-  if (!isTeacher(b, identity)) requireActivityTime(b, 'posting', sectionId, now);
+  if (!isTeacher(b, identity))
+    requireActivityTime(b, "posting", sectionId, now);
   if (!b.sections.some((s) => s.id === sectionId))
-    fail('SECTION_NOT_FOUND', '目的欄位已不存在，請重新選擇。');
+    fail("SECTION_NOT_FOUND", "目的欄位已不存在，請重新選擇。");
   if (!sectionGroupAllowed(b, identity, sectionId, isTeacher(b, identity)))
-    fail('GROUP_POST_FORBIDDEN', '此欄位僅限指定組別投稿；你仍可查看、留言及按讚。');
+    fail(
+      "GROUP_POST_FORBIDDEN",
+      "此欄位僅限指定組別投稿；你仍可查看、留言及按讚。",
+    );
 }
 /**
  * publicAsset — 輸出瀏覽器需要的附件描述，刻意省略私人 Drive fileId、上傳狀態機與 token。
  */
 export function publicAsset(a) {
-  return { id: a.id, name: a.name, mime: a.mime, size: a.size, source: a.source || 'upload' };
+  return {
+    id: a.id,
+    name: a.name,
+    mime: a.mime,
+    size: a.size,
+    source: a.source || "upload",
+  };
 }
 /**
  * canReadPost：判斷此身分是否能查看指定貼文，涵蓋待審與刪除狀態。
@@ -220,7 +282,9 @@ export function canReadPost(b, identity, p) {
   requireMember(b, identity);
   return (
     !p.deletedAt &&
-    (isTeacher(b, identity) || p.status === 'published' || p.authorSub === identity.sub)
+    (isTeacher(b, identity) ||
+      p.status === "published" ||
+      p.authorSub === identity.sub)
   );
 }
 /**
@@ -257,35 +321,44 @@ export function moderationRevision(b) {
  * submissionStatus：依角色與審核設定決定投稿後的狀態。
  */
 function submissionStatus(b, identity) {
-  return isTeacher(b, identity) || !requiresModeration(b) ? 'published' : 'pending';
+  return isTeacher(b, identity) || !requiresModeration(b)
+    ? "published"
+    : "pending";
 }
 
 /**
  * validateClaims — 驗證已通過簽章核對的 Google ID token 聲明。aud／azp 防止其他應用程式的 token 被挪用；nonce 防止登入請求被混接；時間欄位防止過期憑證。
  */
 export function validateClaims(p, { audience, nonce, now }) {
-  if (!p || !['accounts.google.com', 'https://accounts.google.com'].includes(p.iss))
-    fail('LOGIN_INVALID', '登入簽發者不正確。');
-  if (p.aud !== audience || (p.azp && p.azp !== audience))
-    fail('LOGIN_INVALID', '登入資料不屬於這個 MyPad。');
   if (
-    typeof p.exp !== 'number' ||
+    !p ||
+    !["accounts.google.com", "https://accounts.google.com"].includes(p.iss)
+  )
+    fail("LOGIN_INVALID", "登入簽發者不正確。");
+  if (p.aud !== audience || (p.azp && p.azp !== audience))
+    fail("LOGIN_INVALID", "登入資料不屬於這個 MyPad。");
+  if (
+    typeof p.exp !== "number" ||
     p.exp <= now ||
-    typeof p.iat !== 'number' ||
+    typeof p.iat !== "number" ||
     p.iat > now + 60 ||
     p.exp - p.iat > 7200
   )
-    fail('LOGIN_EXPIRED', '登入已過期，請重新登入。');
-  if (!nonce || p.nonce !== nonce) fail('LOGIN_INVALID', '登入驗證碼不相符。');
+    fail("LOGIN_EXPIRED", "登入已過期，請重新登入。");
+  if (!nonce || p.nonce !== nonce) fail("LOGIN_INVALID", "登入驗證碼不相符。");
   if (
-    typeof p.sub !== 'string' ||
+    typeof p.sub !== "string" ||
     !/^[A-Za-z0-9_-]{1,255}$/.test(p.sub) ||
     p.email_verified !== true ||
-    typeof p.email !== 'string' ||
+    typeof p.email !== "string" ||
     p.email.length > 320
   )
-    fail('LOGIN_INVALID', 'Google 身分資料不完整。');
-  return { sub: p.sub, email: p.email, name: String(p.name || p.email.split('@')[0]).slice(0, 80) };
+    fail("LOGIN_INVALID", "Google 身分資料不完整。");
+  return {
+    sub: p.sub,
+    email: p.email,
+    name: String(p.name || p.email.split("@")[0]).slice(0, 80),
+  };
 }
 
 /**
@@ -295,14 +368,14 @@ export function createBoard(owner, now) {
   return {
     schemaVersion: 1,
     version: 1,
-    title: '我的班級共學牆',
-    description: '分享觀察、提出問題，一起留下學習紀錄。',
+    title: "我的班級共學牆",
+    description: "分享觀察、提出問題，一起留下學習紀錄。",
     ownerSub: owner.sub,
     ownerEmail: teacherEmail(owner),
     sections: [
-      { id: 'notice', name: '老師的引導' },
-      { id: 'share', name: '我的分享' },
-      { id: 'question', name: '想問的問題' },
+      { id: "notice", name: "老師的引導" },
+      { id: "share", name: "我的分享" },
+      { id: "question", name: "想問的問題" },
     ],
     members: [],
     posts: [],
@@ -323,7 +396,7 @@ export function checkBoard(b) {
     !Array.isArray(b.posts) ||
     !Array.isArray(b.sections)
   )
-    fail('DATA_FORMAT', '資料格式不相容，請先備份並檢查版本。');
+    fail("DATA_FORMAT", "資料格式不相容，請先備份並檢查版本。");
   return b;
 }
 /**
@@ -338,8 +411,10 @@ export function isOwner(b, identity) {
 export function teacherEmail(identity) {
   // OpenID 2.0 的公務信箱沒有 Google email_verified 證明；只顯示，不自動承接 Email 邀請。
   // 綁定本人已驗證的 Google 帳號後才啟用 Email 型的協同教師資格。
-  if (identity?.emailVerified === false) return '';
-  return typeof identity?.email === 'string' ? identity.email.trim().toLowerCase() : '';
+  if (identity?.emailVerified === false) return "";
+  return typeof identity?.email === "string"
+    ? identity.email.trim().toLowerCase()
+    : "";
 }
 /**
  * isTeacher — 原擁有者直接通過；其他人則必須以可信身分中的 Email 比對此看板 coTeachers。不可把前端輸入的 Email 當 identity。
@@ -348,8 +423,11 @@ export function isTeacher(b, identity) {
   return (
     isOwner(b, identity) ||
     (!!identity?.sub &&
-      !!teacherEmail(identity) &&
-      (b.coTeachers || []).some((t) => t.email === teacherEmail(identity)))
+      (b.coTeachers || []).some((t) =>
+        t.sub
+          ? t.sub === identity.sub
+          : !!teacherEmail(identity) && t.email === teacherEmail(identity),
+      ))
   );
 }
 /**
@@ -362,8 +440,8 @@ export function memberOf(b, identity) {
  * requireMember — 要求目前身分已有此看板資格。Google 登入成功只證明是誰，不等於已加入所有班級。
  */
 export function requireMember(b, identity) {
-  if (!isTeacher(b, identity) && memberOf(b, identity)?.status !== 'active')
-    fail('JOIN_REQUIRED', '請先輸入老師提供的班級代碼。');
+  if (!isTeacher(b, identity) && memberOf(b, identity)?.status !== "active")
+    fail("JOIN_REQUIRED", "請先輸入老師提供的班級代碼。");
 }
 /**
  * joinBoard — 以 Google sub 找既有成員或建立新成員。教師資格與學生名額分開處理；班級代碼本身由服務端核對。
@@ -372,11 +450,15 @@ export function joinBoard(b, identity, now) {
   checkBoard(b);
   if (isTeacher(b, identity)) return false;
   const existing = memberOf(b, identity);
-  if (existing?.status === 'removed') fail('MEMBER_REMOVED', '此帳號已被移出班級，請聯絡老師。');
+  if (existing?.status === "removed")
+    fail("MEMBER_REMOVED", "此帳號已被移出班級，請聯絡老師。");
   if (existing) return false;
-  if (b.members.filter((m) => m.status === 'active' && !isTeacher(b, m)).length >= 250)
-    fail('CLASS_FULL', '班級已有 250 名學生，請聯絡老師。');
-  b.members.push({ ...identity, status: 'active', joinedAt: now });
+  if (
+    b.members.filter((m) => m.status === "active" && !isTeacher(b, m)).length >=
+    250
+  )
+    fail("CLASS_FULL", "班級已有 250 名學生，請聯絡老師。");
+  b.members.push({ ...identity, status: "active", joinedAt: now });
   b.version++;
   return true;
 }
@@ -384,8 +466,12 @@ export function joinBoard(b, identity, now) {
  * content：驗證並整理貼文文字、附件及活動內容。
  */
 function content(value, max, label, required = false) {
-  if (typeof value !== 'string' || value.length > max || (required && !value.trim()))
-    fail('INVALID_INPUT', `${label}格式不正確或超過 ${max} 字。`);
+  if (
+    typeof value !== "string" ||
+    value.length > max ||
+    (required && !value.trim())
+  )
+    fail("INVALID_INPUT", `${label}格式不正確或超過 ${max} 字。`);
   return value.trim();
 }
 /**
@@ -394,87 +480,111 @@ function content(value, max, label, required = false) {
 function operation(input) {
   if (
     !input ||
-    typeof input.operationId !== 'string' ||
+    typeof input.operationId !== "string" ||
     !/^[A-Za-z0-9_-]{16,100}$/.test(input.operationId)
   )
-    fail('INVALID_INPUT', '操作識別碼不正確。');
+    fail("INVALID_INPUT", "操作識別碼不正確。");
 }
 /**
  * pollOptions：驗證投票選項並建立可保存資料。
  */
 function pollOptions(raw) {
   if (raw == null) return null;
-  if (!raw || !Array.isArray(raw.options) || raw.options.length < 2 || raw.options.length > 6)
-    fail('INVALID_POLL', '投票須有 2 至 6 個選項。');
+  if (
+    !raw ||
+    !Array.isArray(raw.options) ||
+    raw.options.length < 2 ||
+    raw.options.length > 6
+  )
+    fail("INVALID_POLL", "投票須有 2 至 6 個選項。");
   const options = raw.options.map((o) => {
-    if (!o || typeof o.id !== 'string' || !/^[A-Za-z0-9_-]{16,100}$/.test(o.id))
-      fail('INVALID_POLL', '投票選項識別碼不正確。');
-    return { id: o.id, label: content(o.label, 80, '投票選項', true) };
+    if (!o || typeof o.id !== "string" || !/^[A-Za-z0-9_-]{16,100}$/.test(o.id))
+      fail("INVALID_POLL", "投票選項識別碼不正確。");
+    return { id: o.id, label: content(o.label, 80, "投票選項", true) };
   });
   if (
     new Set(options.map((o) => o.id)).size !== options.length ||
     new Set(options.map((o) => o.label)).size !== options.length
   )
-    fail('INVALID_POLL', '投票選項不可重複。');
+    fail("INVALID_POLL", "投票選項不可重複。");
   return { options };
 }
 /**
  * samePoll：比對投票題目與選項是否相同。
  */
 function samePoll(a, b) {
-  return JSON.stringify(a?.options || null) === JSON.stringify(b?.options || null);
+  return (
+    JSON.stringify(a?.options || null) === JSON.stringify(b?.options || null)
+  );
 }
 /**
  * postContent — 驗證貼文欄位、本文、連結、附件、投票與白板草稿，產生允許保存的欄位。不要直接將未檢查的 input 合併進貼文。
  */
 function postContent(b, identity, input, postId) {
-  const title = content(input.title, 120, '標題', true),
-    body = content(input.body, 10000, '內文');
+  const title = content(input.title, 120, "標題", true),
+    body = content(input.body, 10000, "內文");
   const attachmentIds = input.attachmentIds || [],
     links = input.links || [],
-    color = input.color || 'ink',
+    color = input.color || "ink",
     existing = b.posts.find((p) => p.id === postId),
-    photoLayout = input.photoLayout ?? existing?.photoLayout ?? 'list';
+    photoLayout = input.photoLayout ?? existing?.photoLayout ?? "list";
   if (
-    !['list', 'album'].includes(photoLayout) ||
+    !["list", "album"].includes(photoLayout) ||
     !Array.isArray(attachmentIds) ||
     !Array.isArray(links) ||
     attachmentIds.length + links.length > MAX_ALBUM_ITEMS ||
     new Set(attachmentIds).size !== attachmentIds.length ||
     !COLORS.includes(color)
   )
-    fail('INVALID_INPUT', '每篇附件與連結合計最多 20 項，請檢查設定。');
+    fail("INVALID_INPUT", "每篇附件與連結合計最多 20 項，請檢查設定。");
   const normalizedLinks = links.map(cleanLink);
-  const poll = pollOptions(input.poll === undefined ? existing?.poll : input.poll);
-  const whiteboardEnabled = input.whiteboardEnabled ?? existing?.whiteboardEnabled ?? false;
-  if (typeof whiteboardEnabled !== 'boolean') fail('INVALID_INPUT', '白板設定不正確。');
+  const poll = pollOptions(
+    input.poll === undefined ? existing?.poll : input.poll,
+  );
+  const whiteboardEnabled =
+    input.whiteboardEnabled ?? existing?.whiteboardEnabled ?? false;
+  if (typeof whiteboardEnabled !== "boolean")
+    fail("INVALID_INPUT", "白板設定不正確。");
   if (!whiteboardEnabled && existing?.stickyNotes?.length)
-    fail('WHITEBOARD_HAS_NOTES', '白板已有便利貼，請保留白板以免遺失討論內容。');
-  if (!body && !attachmentIds.length && !normalizedLinks.length && !poll && !whiteboardEnabled)
-    fail('INVALID_INPUT', '請填寫內容、加入附件或建立投票。');
+    fail(
+      "WHITEBOARD_HAS_NOTES",
+      "白板已有便利貼，請保留白板以免遺失討論內容。",
+    );
+  if (
+    !body &&
+    !attachmentIds.length &&
+    !normalizedLinks.length &&
+    !poll &&
+    !whiteboardEnabled
+  )
+    fail("INVALID_INPUT", "請填寫內容、加入附件或建立投票。");
   const attachments = attachmentIds.map((id) => {
     const a = (b.assets || []).find((a) => a.id === id);
     if (
       !a ||
-      a.source === 'background' ||
+      a.source === "background" ||
       a.ownerSub !== identity.sub ||
-      a.status !== 'ready' ||
+      a.status !== "ready" ||
       (a.postId && a.postId !== postId)
     )
-      fail('INVALID_FILE', '附件未完成上傳或不屬於這則貼文。');
+      fail("INVALID_FILE", "附件未完成上傳或不屬於這則貼文。");
     return publicAsset(a);
   });
-  if (photoLayout === 'album' && !attachments.some(isPhoto))
-    fail('INVALID_ALBUM', '相片集至少需要 1 張照片。');
+  if (photoLayout === "album" && !attachments.some(isPhoto))
+    fail("INVALID_ALBUM", "相片集至少需要 1 張照片。");
   if (attachments.reduce((sum, a) => sum + a.size, 0) > MAX_POST_BYTES)
-    fail('FILE_SIZE', '每篇附件合計最多 1 GB。');
-  if (!b.sections.some((s) => s.id === input.sectionId)) fail('INVALID_INPUT', '分類不存在。');
+    fail("FILE_SIZE", "每篇附件合計最多 1 GB。");
+  if (!b.sections.some((s) => s.id === input.sectionId))
+    fail("INVALID_INPUT", "分類不存在。");
   const draft =
     input.whiteboardDraft === undefined
       ? {}
-      : { stickyNotes: normalizeStickyDraft(input.whiteboardDraft, fail), whiteboardRevision: 1 };
+      : {
+          stickyNotes: normalizeStickyDraft(input.whiteboardDraft, fail),
+          whiteboardRevision: 1,
+        };
   if (draft.stickyNotes) {
-    if (!whiteboardEnabled) fail('INVALID_INPUT', '便利貼需要啟用白板。');
+    if (!whiteboardEnabled) fail("INVALID_INPUT", "便利貼需要啟用白板。");
     draft.stickyDraftSignature = JSON.stringify(draft.stickyNotes);
   }
   return {
@@ -494,14 +604,18 @@ function postContent(b, identity, input, postId) {
  * requirePostFeatures：確認貼文使用的附件或活動工具目前已開放。
  */
 export function requirePostFeatures(b, fields, previous) {
-  if (fields.whiteboardEnabled && !previous?.whiteboardEnabled) requireInteraction(b, 'whiteboard');
-  if (fields.stickyNotes?.length) requireInteraction(b, 'whiteboard');
-  if (fields.poll && !samePoll(fields.poll, previous?.poll)) requireInteraction(b, 'polls');
-  if ((fields.links || []).some((url) => !(previous?.links || []).includes(url)))
-    requireInteraction(b, 'links');
+  if (fields.whiteboardEnabled && !previous?.whiteboardEnabled)
+    requireInteraction(b, "whiteboard");
+  if (fields.stickyNotes?.length) requireInteraction(b, "whiteboard");
+  if (fields.poll && !samePoll(fields.poll, previous?.poll))
+    requireInteraction(b, "polls");
+  if (
+    (fields.links || []).some((url) => !(previous?.links || []).includes(url))
+  )
+    requireInteraction(b, "links");
   for (const a of fields.attachments || [])
     if (!(previous?.attachments || []).some((old) => old.id === a.id))
-      requireInteraction(b, a.source === 'drive' ? 'drive' : 'uploads');
+      requireInteraction(b, a.source === "drive" ? "drive" : "uploads");
 }
 /**
  * sameContent：比對貼文內容是否有實際變更。
@@ -513,12 +627,12 @@ function sameContent(post, fields) {
     post.title === fields.title &&
     post.body === fields.body &&
     post.sectionId === fields.sectionId &&
-    (post.color || 'ink') === fields.color &&
+    (post.color || "ink") === fields.color &&
     JSON.stringify(post.links || []) === JSON.stringify(fields.links) &&
     JSON.stringify((post.attachments || []).map((a) => a.id)) ===
       JSON.stringify(fields.attachments.map((a) => a.id)) &&
     samePoll(post.poll, fields.poll) &&
-    (post.photoLayout || 'list') === fields.photoLayout &&
+    (post.photoLayout || "list") === fields.photoLayout &&
     !!post.whiteboardEnabled === fields.whiteboardEnabled
   );
 }
@@ -528,10 +642,11 @@ function sameContent(post, fields) {
 function prepareStickyDraft(b, fields, identity, now) {
   if (!fields.stickyNotes) return;
   if (
-    b.posts.reduce((n, p) => n + (p.stickyNotes || []).length, 0) + fields.stickyNotes.length >
+    b.posts.reduce((n, p) => n + (p.stickyNotes || []).length, 0) +
+      fields.stickyNotes.length >
     5000
   )
-    fail('NOTE_LIMIT', '便利貼保存數量已達上限，請另開看板。');
+    fail("NOTE_LIMIT", "便利貼保存數量已達上限，請另開看板。");
   fields.stickyNotes = fields.stickyNotes.map((n) => ({
     ...n,
     authorSub: identity.sub,
@@ -550,14 +665,19 @@ export function submitPost(b, identity, input, now) {
   const fields = postContent(b, identity, input, input.operationId);
   const old = b.posts.find((p) => p.operationId === input.operationId);
   if (old) {
-    if (old.deletedAt || old.authorSub !== identity.sub || !sameContent(old, fields))
-      fail('OPERATION_CONFLICT', '重送內容不一致，請重新送出。');
+    if (
+      old.deletedAt ||
+      old.authorSub !== identity.sub ||
+      !sameContent(old, fields)
+    )
+      fail("OPERATION_CONFLICT", "重送內容不一致，請重新送出。");
     return { post: old, changed: false };
   }
   if (b.locked && !isTeacher(b, identity))
-    fail('BOARD_LOCKED', '老師已暫停投稿，草稿仍保留在此裝置。');
+    fail("BOARD_LOCKED", "老師已暫停投稿，草稿仍保留在此裝置。");
   assertCanPostInSection(b, identity, fields.sectionId, now);
-  if (b.posts.length >= 1000) fail('PROTOTYPE_LIMIT', '原型目前最多保存 1,000 篇，請先匯出。');
+  if (b.posts.length >= 1000)
+    fail("PROTOTYPE_LIMIT", "原型目前最多保存 1,000 篇，請先匯出。");
   requirePostFeatures(b, fields, old);
   prepareStickyDraft(b, fields, identity, now);
   const post = {
@@ -571,7 +691,9 @@ export function submitPost(b, identity, input, now) {
     revision: 1,
   };
   if (post.poll) post.poll = { ...post.poll, revision: 1, votes: [] };
-  fields.attachments.forEach((a) => (b.assets.find((x) => x.id === a.id).postId = post.id));
+  fields.attachments.forEach(
+    (a) => (b.assets.find((x) => x.id === a.id).postId = post.id),
+  );
   b.posts.push(post);
   touchPostOrder(b);
   b.version++;
@@ -585,10 +707,11 @@ function authorPost(b, identity, input) {
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p) fail('NOT_FOUND', '找不到這篇貼文。');
-  if (p.authorSub !== identity.sub) fail('FORBIDDEN', '只有原貼文者可以編輯、刪除或還原這篇貼文。');
+  if (!p) fail("NOT_FOUND", "找不到這篇貼文。");
+  if (p.authorSub !== identity.sub)
+    fail("FORBIDDEN", "只有原貼文者可以編輯、刪除或還原這篇貼文。");
   if (!Number.isInteger(input.baseRevision) || input.baseRevision < 1)
-    fail('INVALID_INPUT', '請重新整理看板後操作。');
+    fail("INVALID_INPUT", "請重新整理看板後操作。");
   return p;
 }
 /**
@@ -596,8 +719,11 @@ function authorPost(b, identity, input) {
  */
 function mutationRetry(p, input, kind) {
   if (p.lastMutation?.operationId !== input.operationId) return false;
-  if (p.lastMutation.kind !== kind || p.lastMutation.baseRevision !== input.baseRevision)
-    fail('OPERATION_CONFLICT', '重送操作不一致，請重新整理後再試。');
+  if (
+    p.lastMutation.kind !== kind ||
+    p.lastMutation.baseRevision !== input.baseRevision
+  )
+    fail("OPERATION_CONFLICT", "重送操作不一致，請重新整理後再試。");
   return true;
 }
 /**
@@ -605,14 +731,21 @@ function mutationRetry(p, input, kind) {
  */
 function checkRevision(p, revision) {
   if (postRevision(p) !== revision)
-    fail('POST_CONFLICT', '貼文已在其他視窗修改或經老師審核。請先保留草稿，再載入最新內容。');
+    fail(
+      "POST_CONFLICT",
+      "貼文已在其他視窗修改或經老師審核。請先保留草稿，再載入最新內容。",
+    );
 }
 /**
  * markMutation — 更新內容版號及最後操作憑據，同時增加全板 version，讓其他人的輪詢知道資料已改變。
  */
 function markMutation(b, p, input, kind, now) {
   p.revision = postRevision(p) + 1;
-  p.lastMutation = { operationId: input.operationId, kind, baseRevision: input.baseRevision };
+  p.lastMutation = {
+    operationId: input.operationId,
+    kind,
+    baseRevision: input.baseRevision,
+  };
   p.updatedAt = now;
   b.version++;
 }
@@ -622,13 +755,14 @@ function markMutation(b, p, input, kind, now) {
 export function updatePost(b, identity, input, now) {
   const p = authorPost(b, identity, input),
     fields = postContent(b, identity, input, p.id);
-  if (mutationRetry(p, input, 'edit')) {
-    if (!sameContent(p, fields)) fail('OPERATION_CONFLICT', '重送內容不一致，請重新送出。');
+  if (mutationRetry(p, input, "edit")) {
+    if (!sameContent(p, fields))
+      fail("OPERATION_CONFLICT", "重送內容不一致，請重新送出。");
     return { post: p, changed: false };
   }
-  if (p.deletedAt) fail('POST_DELETED', '貼文已刪除，請先到我的回收區還原。');
+  if (p.deletedAt) fail("POST_DELETED", "貼文已刪除，請先到我的回收區還原。");
   if (fields.stickyNotes && (p.whiteboardEnabled || p.stickyNotes?.length))
-    fail('WHITEBOARD_HAS_NOTES', '既有白板請直接編輯便利貼，不能用草稿覆蓋。');
+    fail("WHITEBOARD_HAS_NOTES", "既有白板請直接編輯便利貼，不能用草稿覆蓋。");
   checkRevision(p, input.baseRevision);
   assertCanPost(b, identity);
   requirePostFeatures(b, fields, p);
@@ -636,8 +770,8 @@ export function updatePost(b, identity, input, now) {
   assertCanPostInSection(b, identity, fields.sectionId, now);
   if (p.poll?.votes?.length && !samePoll(p.poll, fields.poll))
     fail(
-      'POLL_HAS_VOTES',
-      '已有人投票，不能修改或移除投票選項。可修改其他內容，或另建一篇新投票。',
+      "POLL_HAS_VOTES",
+      "已有人投票，不能修改或移除投票選項。可修改其他內容，或另建一篇新投票。",
     );
   fields.poll = samePoll(p.poll, fields.poll)
     ? p.poll || null
@@ -646,11 +780,14 @@ export function updatePost(b, identity, input, now) {
       : null;
   prepareStickyDraft(b, fields, identity, now);
   const status = submissionStatus(b, identity);
-  if (p.sectionId !== fields.sectionId || p.status !== status) touchPostOrder(b);
+  if (p.sectionId !== fields.sectionId || p.status !== status)
+    touchPostOrder(b);
   Object.assign(p, fields, { status });
   // Removed attachments stay bound to this post, but cannot be downloaded unless currently attached.
-  fields.attachments.forEach((a) => (b.assets.find((x) => x.id === a.id).postId = p.id));
-  markMutation(b, p, input, 'edit', now);
+  fields.attachments.forEach(
+    (a) => (b.assets.find((x) => x.id === a.id).postId = p.id),
+  );
+  markMutation(b, p, input, "edit", now);
   return { post: p, changed: true };
 }
 /**
@@ -658,12 +795,12 @@ export function updatePost(b, identity, input, now) {
  */
 export function deletePost(b, identity, input, now) {
   const p = authorPost(b, identity, input);
-  if (mutationRetry(p, input, 'delete')) return { post: p, changed: false };
+  if (mutationRetry(p, input, "delete")) return { post: p, changed: false };
   checkRevision(p, input.baseRevision);
-  if (p.deletedAt) fail('POST_DELETED', '這篇貼文已在回收區。');
+  if (p.deletedAt) fail("POST_DELETED", "這篇貼文已在回收區。");
   p.deletedAt = now;
   touchPostOrder(b);
-  markMutation(b, p, input, 'delete', now);
+  markMutation(b, p, input, "delete", now);
   return { post: p, changed: true };
 }
 /**
@@ -671,25 +808,26 @@ export function deletePost(b, identity, input, now) {
  */
 export function restorePost(b, identity, input, now) {
   const p = authorPost(b, identity, input);
-  if (mutationRetry(p, input, 'restore')) return { post: p, changed: false };
+  if (mutationRetry(p, input, "restore")) return { post: p, changed: false };
   checkRevision(p, input.baseRevision);
   assertCanPost(b, identity);
   assertCanPostInSection(b, identity, p.sectionId);
-  if (!p.deletedAt) fail('POST_NOT_DELETED', '這篇貼文已經還原。');
+  if (!p.deletedAt) fail("POST_NOT_DELETED", "這篇貼文已經還原。");
   delete p.deletedAt;
   p.status = submissionStatus(b, identity);
   touchPostOrder(b);
-  markMutation(b, p, input, 'restore', now);
+  markMutation(b, p, input, "restore", now);
   return { post: p, changed: true };
 }
 /**
  * moderate — 教師審核貼文為已發布或退回；使用貼文版號避免對較新內容套用舊審核決定。
  */
 export function moderate(b, identity, postId, decision, revision) {
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以審核。');
-  if (!['published', 'rejected'].includes(decision)) fail('INVALID_INPUT', '審核狀態不正確。');
+  if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以審核。");
+  if (!["published", "rejected"].includes(decision))
+    fail("INVALID_INPUT", "審核狀態不正確。");
   const post = b.posts.find((p) => p.id === postId);
-  if (!post || post.deletedAt) fail('NOT_FOUND', '找不到這篇作品。');
+  if (!post || post.deletedAt) fail("NOT_FOUND", "找不到這篇作品。");
   checkRevision(post, revision);
   if (post.status === decision) return false;
   post.status = decision;
@@ -709,29 +847,40 @@ export function setPostHighlight(b, identity, input) {
   operation(input);
   const { postId, kind, value, baseRevision } = input;
   if (
-    typeof postId !== 'string' ||
-    !['pinned', 'recommended'].includes(kind) ||
-    typeof value !== 'boolean' ||
+    typeof postId !== "string" ||
+    !["pinned", "recommended"].includes(kind) ||
+    typeof value !== "boolean" ||
     !Number.isInteger(baseRevision) ||
     baseRevision < 1
   )
-    fail('INVALID_INPUT', '貼文標記設定不正確。');
-  const signature = JSON.stringify({ sub: identity.sub, postId, kind, value, baseRevision });
-  const receipt = (b.postHighlightOperations || []).find((r) => r.id === input.operationId);
+    fail("INVALID_INPUT", "貼文標記設定不正確。");
+  const signature = JSON.stringify({
+    sub: identity.sub,
+    postId,
+    kind,
+    value,
+    baseRevision,
+  });
+  const receipt = (b.postHighlightOperations || []).find(
+    (r) => r.id === input.operationId,
+  );
   if (receipt) {
     if (receipt.signature !== signature)
-      fail('OPERATION_CONFLICT', '重送的標記設定不同，請重新操作。');
+      fail("OPERATION_CONFLICT", "重送的標記設定不同，請重新操作。");
     return { changed: false };
   }
   const p = b.posts.find((p) => p.id === postId);
-  if (!p || p.deletedAt) fail('NOT_FOUND', '貼文已移除，請重新整理看板。');
+  if (!p || p.deletedAt) fail("NOT_FOUND", "貼文已移除，請重新整理看板。");
   const revision = highlightRevision(p);
   if (baseRevision !== revision)
-    fail('HIGHLIGHT_CONFLICT', '老師已更新這篇貼文的標記，請載入最新看板後再操作。');
+    fail(
+      "HIGHLIGHT_CONFLICT",
+      "老師已更新這篇貼文的標記，請載入最新看板後再操作。",
+    );
   if ((p[kind] === true) !== value) {
     p[kind] = value;
     p.highlightRevision = revision + 1;
-    if (kind === 'pinned') touchPostOrder(b);
+    if (kind === "pinned") touchPostOrder(b);
   }
   b.postHighlightOperations = [
     ...(b.postHighlightOperations || []),
@@ -750,21 +899,22 @@ export function movePost(b, identity, input) {
   const { postId, targetSectionId, baseRevision, baseOrderRevision } = input,
     beforePostId = input.beforePostId ?? null;
   if (
-    typeof postId !== 'string' ||
+    typeof postId !== "string" ||
     postId.length > 110 ||
-    typeof targetSectionId !== 'string' ||
+    typeof targetSectionId !== "string" ||
     targetSectionId.length > 110 ||
-    (beforePostId !== null && (typeof beforePostId !== 'string' || beforePostId.length > 110)) ||
+    (beforePostId !== null &&
+      (typeof beforePostId !== "string" || beforePostId.length > 110)) ||
     !Number.isInteger(baseRevision) ||
     baseRevision < 1 ||
     !Number.isInteger(baseOrderRevision) ||
     baseOrderRevision < 1
   )
-    fail('INVALID_INPUT', '貼文移動設定不正確。');
+    fail("INVALID_INPUT", "貼文移動設定不正確。");
   const p = b.posts.find((p) => p.id === postId);
-  if (!p) fail('NOT_FOUND', '找不到這篇貼文。');
+  if (!p) fail("NOT_FOUND", "找不到這篇貼文。");
   if (!isTeacher(b, identity) && p.authorSub !== identity.sub)
-    fail('FORBIDDEN', '學生只能移動自己的貼文。');
+    fail("FORBIDDEN", "學生只能移動自己的貼文。");
   const signature = JSON.stringify({
     sub: identity.sub,
     postId,
@@ -773,21 +923,23 @@ export function movePost(b, identity, input) {
     baseRevision,
     baseOrderRevision,
   });
-  const receipt = (b.postMoveOperations || []).find((r) => r.id === input.operationId);
+  const receipt = (b.postMoveOperations || []).find(
+    (r) => r.id === input.operationId,
+  );
   if (receipt) {
     if (receipt.signature !== signature)
-      fail('OPERATION_CONFLICT', '重送的移動內容不一致，請重新操作。');
+      fail("OPERATION_CONFLICT", "重送的移動內容不一致，請重新操作。");
     return { changed: false };
   }
   assertCanPost(b, identity);
-  if (p.deletedAt) fail('POST_DELETED', '貼文已在回收區，請先還原。');
+  if (p.deletedAt) fail("POST_DELETED", "貼文已在回收區，請先還原。");
   assertCanPostInSection(b, identity, p.sectionId);
   assertCanPostInSection(b, identity, targetSectionId);
   checkRevision(p, baseRevision);
   if (postOrderRevision(b) !== baseOrderRevision)
-    fail('POST_ORDER_CONFLICT', '貼文位置已更新，請載入最新看板後重新移動。');
+    fail("POST_ORDER_CONFLICT", "貼文位置已更新，請載入最新看板後重新移動。");
   if (!b.sections.some((s) => s.id === targetSectionId))
-    fail('SECTION_NOT_FOUND', '目的欄位已不存在，請重新選擇。');
+    fail("SECTION_NOT_FOUND", "目的欄位已不存在，請重新選擇。");
   if (beforePostId !== null) {
     const anchor = b.posts.find((p) => p.id === beforePostId);
     if (
@@ -796,13 +948,17 @@ export function movePost(b, identity, input) {
       anchor.sectionId !== targetSectionId ||
       !canReadPost(b, identity, anchor)
     )
-      fail('POST_ORDER_CONFLICT', '目的位置已變更或無法使用，請重新選擇。');
+      fail("POST_ORDER_CONFLICT", "目的位置已變更或無法使用，請重新選擇。");
     if ((anchor.pinned === true) !== (p.pinned === true))
-      fail('POST_ORDER_CONFLICT', '置頂與一般貼文分區排序，請在同一區內選擇位置。');
+      fail(
+        "POST_ORDER_CONFLICT",
+        "置頂與一般貼文分區排序，請在同一區內選擇位置。",
+      );
   }
   const next = b.posts.filter((post) => post.id !== p.id);
   let at;
-  if (beforePostId !== null) at = next.findIndex((post) => post.id === beforePostId);
+  if (beforePostId !== null)
+    at = next.findIndex((post) => post.id === beforePostId);
   else {
     at = next.length;
     for (let i = next.length - 1; i >= 0; i--)
@@ -819,7 +975,10 @@ export function movePost(b, identity, input) {
   const newIds = next
     .filter((post) => post.id === p.id || post.sectionId === targetSectionId)
     .map((post) => post.id);
-  if (p.sectionId === targetSectionId && JSON.stringify(oldIds) === JSON.stringify(newIds))
+  if (
+    p.sectionId === targetSectionId &&
+    JSON.stringify(oldIds) === JSON.stringify(newIds)
+  )
     return { changed: false };
   p.sectionId = targetSectionId;
   p.revision = postRevision(p) + 1;
@@ -837,11 +996,11 @@ export function movePost(b, identity, input) {
  * setLocked：切換看板鎖定狀態，保存前確認教師權限。
  */
 export function setLocked(b, identity, locked) {
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以調整投稿狀態。');
-  if (typeof locked !== 'boolean') fail('INVALID_INPUT', '鎖定狀態不正確。');
+  if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以調整投稿狀態。");
+  if (typeof locked !== "boolean") fail("INVALID_INPUT", "鎖定狀態不正確。");
   if (b.locked === locked) return false;
   b.locked = locked;
-  b.postingRevision = settingRevision(b, 'posting') + 1;
+  b.postingRevision = settingRevision(b, "posting") + 1;
   b.version++;
   return true;
 }
@@ -850,12 +1009,17 @@ export function setLocked(b, identity, locked) {
  */
 export function setModeration(b, identity, required, baseRevision) {
   checkBoard(b);
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以切換貼文審核模式。');
-  if (typeof required !== 'boolean' || !Number.isInteger(baseRevision) || baseRevision < 1)
-    fail('INVALID_INPUT', '審核設定不正確，請重新整理後再試。');
+  if (!isTeacher(b, identity))
+    fail("FORBIDDEN", "只有老師可以切換貼文審核模式。");
+  if (
+    typeof required !== "boolean" ||
+    !Number.isInteger(baseRevision) ||
+    baseRevision < 1
+  )
+    fail("INVALID_INPUT", "審核設定不正確，請重新整理後再試。");
   if (requiresModeration(b) === required) return false;
   if (moderationRevision(b) !== baseRevision)
-    fail('SETTINGS_CONFLICT', '審核模式已在其他視窗變更，請重新整理後再切換。');
+    fail("SETTINGS_CONFLICT", "審核模式已在其他視窗變更，請重新整理後再切換。");
   b.moderationRequired = required;
   b.moderationRevision = moderationRevision(b) + 1;
   b.version++;
@@ -869,9 +1033,9 @@ export function boardSettings(b) {
   return Object.fromEntries(
     SETTING_KEYS.map((key) => [
       key,
-      key === 'posting'
+      key === "posting"
         ? !b.locked
-        : key === 'moderation'
+        : key === "moderation"
           ? requiresModeration(b)
           : b.interactions?.[key] !== false,
     ]),
@@ -882,9 +1046,9 @@ export function boardSettings(b) {
  */
 export function settingRevision(b, key) {
   const n =
-    key === 'moderation'
+    key === "moderation"
       ? moderationRevision(b)
-      : key === 'posting'
+      : key === "posting"
         ? b.postingRevision
         : b.interactionRevisions?.[key];
   return Number.isInteger(n) && n > 0 ? n : 1;
@@ -893,45 +1057,60 @@ export function settingRevision(b, key) {
  * settingRevisions：整理全部功能開關的版本資訊。
  */
 export function settingRevisions(b) {
-  return Object.fromEntries(SETTING_KEYS.map((key) => [key, settingRevision(b, key)]));
+  return Object.fromEntries(
+    SETTING_KEYS.map((key) => [key, settingRevision(b, key)]),
+  );
 }
 /**
  * requireInteraction：檢查加入資格與互動開關，阻擋未獲允許的寫入。
  */
 export function requireInteraction(b, key) {
   if (!boardSettings(b)[key])
-    fail('FEATURE_DISABLED', FEATURE_NAMES[key] + '已由老師暫停，原有紀錄仍保留。');
+    fail(
+      "FEATURE_DISABLED",
+      FEATURE_NAMES[key] + "已由老師暫停，原有紀錄仍保留。",
+    );
 }
 /**
  * setBoardSetting — 老師修改單一功能開關，使用該設定自己的版號及操作憑據。關閉只暫停互動，不抹去舊留言、讚或投票。
  */
 export function setBoardSetting(b, identity, input) {
   checkBoard(b);
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以調整全班功能。');
+  if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以調整全班功能。");
   operation(input);
   const { key, enabled, baseRevision } = input;
   if (
     !SETTING_KEYS.includes(key) ||
-    typeof enabled !== 'boolean' ||
+    typeof enabled !== "boolean" ||
     !Number.isInteger(baseRevision) ||
     baseRevision < 1
   )
-    fail('INVALID_INPUT', '功能設定不正確，請重新整理後操作。');
+    fail("INVALID_INPUT", "功能設定不正確，請重新整理後操作。");
   const signature = JSON.stringify({ key, enabled, baseRevision }),
-    receipt = (b.settingOperations || []).find((r) => r.id === input.operationId);
+    receipt = (b.settingOperations || []).find(
+      (r) => r.id === input.operationId,
+    );
   if (receipt) {
-    if (receipt.signature !== signature) fail('OPERATION_CONFLICT', '重送的功能設定不一致。');
+    if (receipt.signature !== signature)
+      fail("OPERATION_CONFLICT", "重送的功能設定不一致。");
     return { changed: false };
   }
   if (settingRevision(b, key) !== baseRevision)
-    fail('SETTINGS_CONFLICT', '這項功能已在其他視窗變更，已保留目前設定，請更新後再切換。');
+    fail(
+      "SETTINGS_CONFLICT",
+      "這項功能已在其他視窗變更，已保留目前設定，請更新後再切換。",
+    );
   if (boardSettings(b)[key] === enabled) return { changed: false };
-  if (key === 'posting') setLocked(b, identity, !enabled);
-  else if (key === 'moderation') setModeration(b, identity, enabled, baseRevision);
+  if (key === "posting") setLocked(b, identity, !enabled);
+  else if (key === "moderation")
+    setModeration(b, identity, enabled, baseRevision);
   else {
     b.interactions = { ...b.interactions, [key]: enabled };
-    b.interactionRevisions = { ...b.interactionRevisions, [key]: baseRevision + 1 };
-    if (key === 'wordCloud') for (const a of b.wordClouds || []) a.revision++;
+    b.interactionRevisions = {
+      ...b.interactionRevisions,
+      [key]: baseRevision + 1,
+    };
+    if (key === "wordCloud") for (const a of b.wordClouds || []) a.revision++;
     b.version++;
   }
   b.settingOperations = [
@@ -945,21 +1124,24 @@ export function setBoardSetting(b, identity, input) {
  */
 export function addSection(b, identity, input) {
   checkBoard(b);
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以增加欄位。');
+  if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以增加欄位。");
   operation(input);
-  const name = content(input.name, 80, '欄位名稱', true);
-  if (/[\x00-\x1f\x7f]/.test(name)) fail('INVALID_INPUT', '欄位名稱不可包含換行或控制字元。');
-  const sectionId = 'section-' + input.operationId,
+  const name = content(input.name, 80, "欄位名稱", true);
+  if (/[\x00-\x1f\x7f]/.test(name))
+    fail("INVALID_INPUT", "欄位名稱不可包含換行或控制字元。");
+  const sectionId = "section-" + input.operationId,
     existing = b.sections.find((s) => s.id === sectionId);
   if ((b.deletedSections || []).some((s) => s.id === sectionId))
-    fail('SECTION_DELETED', '這個欄位已刪除，請從已刪欄位還原。');
+    fail("SECTION_DELETED", "這個欄位已刪除，請從已刪欄位還原。");
   if (existing) {
-    if (existing.name !== name) fail('OPERATION_CONFLICT', '重送的欄位名稱不一致，請重新操作。');
+    if (existing.name !== name)
+      fail("OPERATION_CONFLICT", "重送的欄位名稱不一致，請重新操作。");
     return { section: existing, changed: false };
   }
   if (b.sections.some((s) => s.name === name))
-    fail('SECTION_EXISTS', '已有相同名稱的欄位，請使用其他名稱。');
-  if (b.sections.length >= 50) fail('SECTION_LIMIT', '目前每個看板最多 50 個欄位。');
+    fail("SECTION_EXISTS", "已有相同名稱的欄位，請使用其他名稱。");
+  if (b.sections.length >= 50)
+    fail("SECTION_LIMIT", "目前每個看板最多 50 個欄位。");
   const section = { id: sectionId, name };
   b.sections.push(section);
   b.sectionsRevision = sectionsRevision(b) + 1;
@@ -977,70 +1159,85 @@ export function sectionsRevision(b) {
  */
 export function manageSection(b, identity, input, now) {
   checkBoard(b);
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以管理欄位。');
+  if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以管理欄位。");
   operation(input);
   const { action, sectionId, targetId, order, baseRevision } = input;
   if (
-    !['rename', 'delete', 'restore', 'reorder'].includes(action) ||
+    !["rename", "delete", "restore", "reorder"].includes(action) ||
     !Number.isInteger(baseRevision) ||
     baseRevision < 1
   )
-    fail('INVALID_INPUT', '欄位操作不正確。');
+    fail("INVALID_INPUT", "欄位操作不正確。");
   let name;
-  if (action === 'rename' || action === 'restore') {
-    name = content(input.name, 80, '欄位名稱', true);
-    if (/[\x00-\x1f\x7f]/.test(name)) fail('INVALID_INPUT', '欄位名稱不可包含換行或控制字元。');
+  if (action === "rename" || action === "restore") {
+    name = content(input.name, 80, "欄位名稱", true);
+    if (/[\x00-\x1f\x7f]/.test(name))
+      fail("INVALID_INPUT", "欄位名稱不可包含換行或控制字元。");
   }
-  if (action === 'reorder') {
+  if (action === "reorder") {
     if (
       !Array.isArray(order) ||
       order.length > 50 ||
-      order.some((id) => typeof id !== 'string' || id.length > 110)
+      order.some((id) => typeof id !== "string" || id.length > 110)
     )
-      fail('INVALID_INPUT', '欄位順序不正確。');
-  } else if (typeof sectionId !== 'string' || sectionId.length > 110)
-    fail('INVALID_INPUT', '欄位識別碼不正確。');
-  if (action === 'delete' && (typeof targetId !== 'string' || targetId.length > 110))
-    fail('INVALID_INPUT', '請選擇貼文移往的欄位。');
+      fail("INVALID_INPUT", "欄位順序不正確。");
+  } else if (typeof sectionId !== "string" || sectionId.length > 110)
+    fail("INVALID_INPUT", "欄位識別碼不正確。");
+  if (
+    action === "delete" &&
+    (typeof targetId !== "string" || targetId.length > 110)
+  )
+    fail("INVALID_INPUT", "請選擇貼文移往的欄位。");
   const signature = JSON.stringify({
     action,
-    sectionId: action === 'reorder' ? undefined : sectionId,
+    sectionId: action === "reorder" ? undefined : sectionId,
     name,
-    targetId: action === 'delete' ? targetId : undefined,
-    order: action === 'reorder' ? order : undefined,
+    targetId: action === "delete" ? targetId : undefined,
+    order: action === "reorder" ? order : undefined,
     baseRevision,
   });
-  const receipt = (b.sectionOperations || []).find((r) => r.id === input.operationId);
+  const receipt = (b.sectionOperations || []).find(
+    (r) => r.id === input.operationId,
+  );
   if (receipt) {
-    if (receipt.signature !== signature) fail('OPERATION_CONFLICT', '重送內容不一致，請重新操作。');
+    if (receipt.signature !== signature)
+      fail("OPERATION_CONFLICT", "重送內容不一致，請重新操作。");
     return { changed: false };
   }
   if (baseRevision !== sectionsRevision(b))
-    fail('SECTION_CONFLICT', '欄位已在其他視窗變更，請載入最新欄位後重新操作。');
+    fail(
+      "SECTION_CONFLICT",
+      "欄位已在其他視窗變更，請載入最新欄位後重新操作。",
+    );
   const index = b.sections.findIndex((s) => s.id === sectionId),
     section = b.sections[index];
-  if (['rename', 'delete'].includes(action) && !section)
-    fail('SECTION_NOT_FOUND', '欄位已不存在，請重新整理。');
-  if (action === 'rename' || action === 'restore') {
-    if (b.sections.some((s) => s.name === name && (action === 'restore' || s.id !== sectionId)))
-      fail('SECTION_EXISTS', '已有相同名稱的欄位，請使用其他名稱。');
+  if (["rename", "delete"].includes(action) && !section)
+    fail("SECTION_NOT_FOUND", "欄位已不存在，請重新整理。");
+  if (action === "rename" || action === "restore") {
+    if (
+      b.sections.some(
+        (s) => s.name === name && (action === "restore" || s.id !== sectionId),
+      )
+    )
+      fail("SECTION_EXISTS", "已有相同名稱的欄位，請使用其他名稱。");
   }
-  if (action === 'rename') {
+  if (action === "rename") {
     if (section.name === name) return { changed: false };
     section.name = name;
-  } else if (action === 'reorder') {
+  } else if (action === "reorder") {
     if (
       order.length !== b.sections.length ||
       new Set(order).size !== order.length ||
       order.some((id) => !b.sections.some((s) => s.id === id))
     )
-      fail('INVALID_INPUT', '欄位順序必須包含每個現有欄位，且不可重複。');
-    if (order.every((id, i) => id === b.sections[i].id)) return { changed: false };
+      fail("INVALID_INPUT", "欄位順序必須包含每個現有欄位，且不可重複。");
+    if (order.every((id, i) => id === b.sections[i].id))
+      return { changed: false };
     b.sections = order.map((id) => b.sections.find((s) => s.id === id));
-  } else if (action === 'delete') {
-    if (b.sections.length <= 1) fail('LAST_SECTION', '至少須保留一個欄位。');
+  } else if (action === "delete") {
+    if (b.sections.length <= 1) fail("LAST_SECTION", "至少須保留一個欄位。");
     if (targetId === sectionId || !b.sections.some((s) => s.id === targetId))
-      fail('INVALID_INPUT', '請選擇另一個仍存在的欄位。');
+      fail("INVALID_INPUT", "請選擇另一個仍存在的欄位。");
     // Includes pending/rejected posts and the author's trash. Nothing is erased.
     if (b.posts.some((p) => p.sectionId === sectionId)) touchPostOrder(b);
     for (const p of b.posts)
@@ -1049,16 +1246,23 @@ export function manageSection(b, identity, input, now) {
         p.revision = postRevision(p) + 1;
       }
     b.deletedSections = b.deletedSections || [];
-    b.deletedSections.push({ ...section, deletedAt: now, previousIndex: index });
+    b.deletedSections.push({
+      ...section,
+      deletedAt: now,
+      previousIndex: index,
+    });
     b.sections.splice(index, 1);
   } else {
     const archived = (b.deletedSections || []).find((s) => s.id === sectionId);
-    if (!archived) fail('SECTION_NOT_FOUND', '找不到已刪欄位，可能已經還原。');
-    if (b.sections.length >= 50) fail('SECTION_LIMIT', '目前每個看板最多 50 個欄位。');
+    if (!archived) fail("SECTION_NOT_FOUND", "找不到已刪欄位，可能已經還原。");
+    if (b.sections.length >= 50)
+      fail("SECTION_LIMIT", "目前每個看板最多 50 個欄位。");
     b.sections.splice(Math.min(archived.previousIndex, b.sections.length), 0, {
       id: archived.id,
       name,
-      ...(archived.postingGroupId ? { postingGroupId: archived.postingGroupId } : {}),
+      ...(archived.postingGroupId
+        ? { postingGroupId: archived.postingGroupId }
+        : {}),
     });
     b.deletedSections = b.deletedSections.filter((s) => s.id !== sectionId);
   }
@@ -1096,29 +1300,32 @@ export function castVote(b, identity, input) {
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || p.deletedAt || p.status !== 'published')
-    fail('POLL_UNAVAILABLE', '投票尚未發布或已移除，請重新整理看板。');
-  if (!p.poll) fail('POLL_UNAVAILABLE', '這篇貼文沒有投票。');
+  if (!p || p.deletedAt || p.status !== "published")
+    fail("POLL_UNAVAILABLE", "投票尚未發布或已移除，請重新整理看板。");
+  if (!p.poll) fail("POLL_UNAVAILABLE", "這篇貼文沒有投票。");
   if (p.poll.revision !== input.pollRevision)
-    fail('POLL_CONFLICT', '投票選項已變更，請看過最新選項後再投票。');
+    fail("POLL_CONFLICT", "投票選項已變更，請看過最新選項後再投票。");
   if (
     !p.poll.options.some((o) => o.id === input.optionId) ||
     !Number.isInteger(input.baseRevision) ||
     input.baseRevision < 0
   )
-    fail('INVALID_VOTE', '投票選項或版本不正確。');
+    fail("INVALID_VOTE", "投票選項或版本不正確。");
   const votes = p.poll.votes,
     mine = votes.find((v) => v.sub === identity.sub);
   if (mine?.operationId === input.operationId) {
-    if (mine.optionId !== input.optionId || mine.baseRevision !== input.baseRevision)
-      fail('OPERATION_CONFLICT', '重送的投票不一致，請重新整理後再試。');
+    if (
+      mine.optionId !== input.optionId ||
+      mine.baseRevision !== input.baseRevision
+    )
+      fail("OPERATION_CONFLICT", "重送的投票不一致，請重新整理後再試。");
     return { post: p, changed: false };
   }
   if ((mine?.revision || 0) !== input.baseRevision)
-    fail('VOTE_CONFLICT', '你已在其他視窗投票，請重新整理後再選擇。');
+    fail("VOTE_CONFLICT", "你已在其他視窗投票，請重新整理後再選擇。");
   if (mine?.optionId === input.optionId) return { post: p, changed: false };
-  requireInteraction(b, 'polls');
-  requireActivityTime(b, 'polls', p.id);
+  requireInteraction(b, "polls");
+  requireActivityTime(b, "polls", p.id);
   const vote = {
     sub: identity.sub,
     optionId: input.optionId,
@@ -1146,7 +1353,7 @@ export function publicBoard(b, identity) {
 export function requireStudentPreview(b, identity) {
   checkBoard(b);
   requireMember(b, identity);
-  if (!isTeacher(b, identity)) fail('FORBIDDEN', '只有老師可以切換學生檢視。');
+  if (!isTeacher(b, identity)) fail("FORBIDDEN", "只有老師可以切換學生檢視。");
 }
 /**
  * publicStudentBoard — 讓老師取得唯讀學生投影。以空的作者身分過濾，避免老師自己的未發布貼文透過作者例外出現在學生檢視。
@@ -1174,20 +1381,25 @@ function boardView(b, identity, owner) {
       name: s.name,
       postingGroupId: s.postingGroupId || null,
       postingGroupName: s.postingGroupId
-        ? (b.studentGroups?.groups || []).find((g) => g.id === s.postingGroupId)?.name || '指定組別'
+        ? (b.studentGroups?.groups || []).find((g) => g.id === s.postingGroupId)
+            ?.name || "指定組別"
         : null,
       canPost: sectionGroupAllowed(b, identity, s.id, owner),
     })),
     sectionsRevision: sectionsRevision(b),
     postOrderRevision: postOrderRevision(b),
     deletedSections: owner
-      ? (b.deletedSections || []).map((s) => ({ id: s.id, name: s.name, deletedAt: s.deletedAt }))
+      ? (b.deletedSections || []).map((s) => ({
+          id: s.id,
+          name: s.name,
+          deletedAt: s.deletedAt,
+        }))
       : [],
     version: b.version,
     locked: b.locked,
     moderationRequired: requiresModeration(b),
     moderationRevision: moderationRevision(b),
-    role: owner ? 'teacher' : 'student',
+    role: owner ? "teacher" : "student",
     isBoardOwner: owner && isOwner(b, identity),
     wordClouds: (b.wordClouds || []).map((a) => ({
       id: a.id,
@@ -1196,10 +1408,14 @@ function boardView(b, identity, owner) {
       revision: a.revision,
       participants: a.answers.length,
     })),
-    memberCount: b.members.filter((m) => m.status === 'active' && !isTeacher(b, m)).length,
+    memberCount: b.members.filter(
+      (m) => m.status === "active" && !isTeacher(b, m),
+    ).length,
     posts: b.posts
       .filter(
-        (p) => !p.deletedAt && (owner || p.status === 'published' || p.authorSub === identity.sub),
+        (p) =>
+          !p.deletedAt &&
+          (owner || p.status === "published" || p.authorSub === identity.sub),
       )
       .map((p) => ({
         id: p.id,
@@ -1216,10 +1432,10 @@ function boardView(b, identity, owner) {
         updatedAt: p.updatedAt,
         revision: postRevision(p),
         isMine: p.authorSub === identity.sub,
-        color: p.color || 'ink',
+        color: p.color || "ink",
         links: p.links || [],
         attachments: (p.attachments || []).map(publicAsset),
-        photoLayout: p.photoLayout || 'list',
+        photoLayout: p.photoLayout || "list",
         whiteboardEnabled: !!p.whiteboardEnabled,
         whiteboardRevision: p.whiteboardRevision || 0,
         stickyPreview: stickyPreview(p.stickyNotes),
@@ -1248,8 +1464,8 @@ function responsePost(b, identity, input) {
   requireMember(b, identity);
   operation(input);
   const p = b.posts.find((p) => p.id === input.postId);
-  if (!p || p.deletedAt || p.status !== 'published')
-    fail('RESPONSE_UNAVAILABLE', '這篇貼文尚未發布或已移除，請重新整理。');
+  if (!p || p.deletedAt || p.status !== "published")
+    fail("RESPONSE_UNAVAILABLE", "這篇貼文尚未發布或已移除，請重新整理。");
   return p;
 }
 /**
@@ -1288,7 +1504,9 @@ export function publicResponses(b, p, identity) {
     comments: comments
       .filter((c) => needed.has(c.id))
       .map((c) =>
-        c.deletedAt ? { id: c.id, parentId: c.parentId || null, deleted: true } : view(c),
+        c.deletedAt
+          ? { id: c.id, parentId: c.parentId || null, deleted: true }
+          : view(c),
       ),
     deletedComments: comments
       .filter((c) => c.deletedAt && (owner || c.authorSub === identity.sub))
@@ -1308,8 +1526,9 @@ export function setPostLike(b, identity, input) {
 export function setCommentLike(b, identity, input) {
   const p = responsePost(b, identity, input),
     comment = (p.comments || []).find((c) => c.id === input.commentId);
-  if (!comment) fail('COMMENT_NOT_FOUND', '找不到這則留言。');
-  if (comment.deletedAt) fail('COMMENT_DELETED', '這則留言已刪除，無法按讚或取消讚。');
+  if (!comment) fail("COMMENT_NOT_FOUND", "找不到這則留言。");
+  if (comment.deletedAt)
+    fail("COMMENT_DELETED", "這則留言已刪除，無法按讚或取消讚。");
   return setLike(b, comment, identity, input, p.sectionId);
 }
 /**
@@ -1317,25 +1536,33 @@ export function setCommentLike(b, identity, input) {
  */
 function setLike(b, target, identity, input, sectionId) {
   if (
-    typeof input.liked !== 'boolean' ||
+    typeof input.liked !== "boolean" ||
     !Number.isInteger(input.baseRevision) ||
     input.baseRevision < 0
   )
-    fail('INVALID_INPUT', '按讚設定不正確，請重新整理。');
-  const reaction = input.reaction === undefined ? (input.liked ? 'like' : null) : input.reaction;
+    fail("INVALID_INPUT", "按讚設定不正確，請重新整理。");
+  const reaction =
+    input.reaction === undefined
+      ? input.liked
+        ? "like"
+        : null
+      : input.reaction;
   if (input.liked ? !validReaction(reaction) : reaction !== null)
-    fail('INVALID_INPUT', '請選擇有效的表情。');
+    fail("INVALID_INPUT", "請選擇有效的表情。");
   const mine = (target.likes || []).find((l) => l.sub === identity.sub);
   if (mine?.operationId === input.operationId) {
-    if (storedReaction(mine) !== reaction || mine.baseRevision !== input.baseRevision)
-      fail('OPERATION_CONFLICT', '重送的表情操作不一致。');
+    if (
+      storedReaction(mine) !== reaction ||
+      mine.baseRevision !== input.baseRevision
+    )
+      fail("OPERATION_CONFLICT", "重送的表情操作不一致。");
     return { changed: false };
   }
   if ((mine?.revision || 0) !== input.baseRevision)
-    fail('LIKE_CONFLICT', '你已在其他視窗變更按讚，請查看最新狀態後再操作。');
+    fail("LIKE_CONFLICT", "你已在其他視窗變更按讚，請查看最新狀態後再操作。");
   if (storedReaction(mine) === reaction) return { changed: false };
-  requireInteraction(b, 'likes');
-  requireActivityTime(b, 'likes', sectionId);
+  requireInteraction(b, "likes");
+  requireActivityTime(b, "likes", sectionId);
   const value = {
     sub: identity.sub,
     liked: input.liked,
@@ -1357,14 +1584,14 @@ function setLike(b, target, identity, input, sectionId) {
  */
 export function addComment(b, identity, input, now) {
   const p = responsePost(b, identity, input),
-    body = content(input.body, 1000, '留言', true),
+    body = content(input.body, 1000, "留言", true),
     old = (p.comments || []).find((c) => c.id === input.operationId);
   const parentId = input.parentId ?? null;
   if (
     parentId !== null &&
-    (typeof parentId !== 'string' || !/^[A-Za-z0-9_-]{16,100}$/.test(parentId))
+    (typeof parentId !== "string" || !/^[A-Za-z0-9_-]{16,100}$/.test(parentId))
   )
-    fail('INVALID_INPUT', '回覆對象不正確。');
+    fail("INVALID_INPUT", "回覆對象不正確。");
   // Keep the original record, including deleted records, so a lost reply never duplicates a comment.
   if (old) {
     if (
@@ -1372,21 +1599,22 @@ export function addComment(b, identity, input, now) {
       (old.initialBody ?? old.body) !== body ||
       (old.parentId || null) !== parentId
     )
-      fail('OPERATION_CONFLICT', '重送的留言不一致，請重新送出。');
+      fail("OPERATION_CONFLICT", "重送的留言不一致，請重新送出。");
     return { changed: false };
   }
-  requireInteraction(b, 'comments');
-  requireActivityTime(b, 'comments', p.sectionId, now);
+  requireInteraction(b, "comments");
+  requireActivityTime(b, "comments", p.sectionId, now);
   if (parentId) {
     const parent = (p.comments || []).find((c) => c.id === parentId);
-    if (!parent) fail('COMMENT_NOT_FOUND', '找不到要回覆的留言。');
-    if (parent.deletedAt) fail('COMMENT_DELETED', '原留言已刪除，請先還原原留言再回覆。');
+    if (!parent) fail("COMMENT_NOT_FOUND", "找不到要回覆的留言。");
+    if (parent.deletedAt)
+      fail("COMMENT_DELETED", "原留言已刪除，請先還原原留言再回覆。");
   }
   if (
     (p.comments || []).length >= 500 ||
     b.posts.reduce((n, p) => n + (p.comments || []).length, 0) >= 5000
   )
-    fail('COMMENT_LIMIT', '留言儲存量已達上限，請老師匯出並另開看板。');
+    fail("COMMENT_LIMIT", "留言儲存量已達上限，請老師匯出並另開看板。");
   p.comments = p.comments || [];
   p.comments.push({
     id: input.operationId,
@@ -1406,15 +1634,17 @@ export function addComment(b, identity, input, now) {
 function commentMutation(b, identity, input, now, kind) {
   const p = responsePost(b, identity, input),
     c = (p.comments || []).find((c) => c.id === input.commentId);
-  if (!c) fail('COMMENT_NOT_FOUND', '找不到這則留言。');
-  if (kind === 'edit' && c.authorSub !== identity.sub)
-    fail('FORBIDDEN', '只有原留言者可以編輯這則留言。');
+  if (!c) fail("COMMENT_NOT_FOUND", "找不到這則留言。");
+  if (kind === "edit" && c.authorSub !== identity.sub)
+    fail("FORBIDDEN", "只有原留言者可以編輯這則留言。");
   if (!isTeacher(b, identity) && c.authorSub !== identity.sub)
-    fail('FORBIDDEN', '只能管理自己的留言；老師可以管理全班留言。');
+    fail("FORBIDDEN", "只能管理自己的留言；老師可以管理全班留言。");
   if (!Number.isInteger(input.baseRevision) || input.baseRevision < 1)
-    fail('INVALID_INPUT', '留言版本不正確。');
-  const body = kind === 'edit' ? content(input.body, 1000, '留言', true) : undefined;
-  if (kind === 'edit' && c.deletedAt) fail('COMMENT_DELETED', '這則留言已刪除，請先還原再編輯。');
+    fail("INVALID_INPUT", "留言版本不正確。");
+  const body =
+    kind === "edit" ? content(input.body, 1000, "留言", true) : undefined;
+  if (kind === "edit" && c.deletedAt)
+    fail("COMMENT_DELETED", "這則留言已刪除，請先還原再編輯。");
   const signature = JSON.stringify({
     kind,
     sub: identity.sub,
@@ -1423,24 +1653,24 @@ function commentMutation(b, identity, input, now, kind) {
   });
   if (c.lastMutation?.id === input.operationId) {
     if (c.lastMutation.signature !== signature)
-      fail('OPERATION_CONFLICT', '重送的留言操作不一致。');
+      fail("OPERATION_CONFLICT", "重送的留言操作不一致。");
     return { changed: false };
   }
   if ((c.revision || 1) !== input.baseRevision)
-    fail('COMMENT_CONFLICT', '留言已在其他視窗變更，請查看最新留言後再操作。');
-  if (kind === 'edit') {
+    fail("COMMENT_CONFLICT", "留言已在其他視窗變更，請查看最新留言後再操作。");
+  if (kind === "edit") {
     if (c.body === body) return { changed: false };
-    requireInteraction(b, 'comments');
-    requireActivityTime(b, 'comments', p.sectionId, now);
+    requireInteraction(b, "comments");
+    requireActivityTime(b, "comments", p.sectionId, now);
     // Preserve the creation receipt when an older add request is retried after an edit.
     if (c.initialBody === undefined) c.initialBody = c.body;
     c.body = body;
     c.updatedAt = now;
   } else {
-    if (!!c.deletedAt === (kind === 'delete')) return { changed: false };
-    if (kind === 'delete') c.deletedAt = now;
+    if (!!c.deletedAt === (kind === "delete")) return { changed: false };
+    if (kind === "delete") c.deletedAt = now;
     else {
-      requireActivityTime(b, 'comments', p.sectionId, now);
+      requireActivityTime(b, "comments", p.sectionId, now);
       delete c.deletedAt;
     }
   }
@@ -1453,17 +1683,17 @@ function commentMutation(b, identity, input, now, kind) {
  * deleteComment — 將自己的留言標記刪除，交由公開轉換決定畫面呈現；保存資料供還原並維持回覆關係。
  */
 export function deleteComment(b, identity, input, now) {
-  return commentMutation(b, identity, input, now, 'delete');
+  return commentMutation(b, identity, input, now, "delete");
 }
 /**
  * restoreComment — 還原自己刪除的留言；仍要核對目前身分、留言狀態與版本。
  */
 export function restoreComment(b, identity, input, now) {
-  return commentMutation(b, identity, input, now, 'restore');
+  return commentMutation(b, identity, input, now, "restore");
 }
 /**
  * updateComment — 修改自己的留言，核對作者與留言版號；修改文字不應把其他人的回覆或按讚一起覆蓋。
  */
 export function updateComment(b, identity, input, now) {
-  return commentMutation(b, identity, input, now, 'edit');
+  return commentMutation(b, identity, input, now, "edit");
 }

@@ -227,13 +227,18 @@ test("co-teacher is board scoped and verified profile names appear", (t) => {
   const created = call("createBlankBoard", [
     { operationId: operation(), title: "共同課程" },
   ]);
+  call("joinClass", [created.joinCode], co, created.boardId);
+  store.setSetting("ntpcVerified:" + hash(co.sub), {
+    ...co,
+    affiliations: [{ role: "教師" }],
+  });
   call(
     "setCoTeacher",
     [
       {
         operationId: operation(),
         action: "add",
-        email: co.email,
+        sub: co.sub,
         baseRevision: 1,
       },
     ],

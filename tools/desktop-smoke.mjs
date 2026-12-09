@@ -17,18 +17,25 @@ const app = await electron.launch({
 });
 try {
   const page = await app.firstWindow();
-  await page.locator('#setupNtpc').waitFor();
-  mkdirSync("artifacts/ntpc", { recursive: true });
-  await page.screenshot({ path: "artifacts/ntpc/desktop-setup.png" });
-  await page.locator('[data-panel="google"]').click();
-  await page.locator('#firebaseConfig').waitFor();
-  assert.equal(await page.locator('#callback').isVisible(), false);
-  const state = await page.evaluate(() => window.desktop.state());
-  assert.equal(state.configured, false);
-  assert.equal(state.dataDirectory, path.join(directory, "data"));
+  await page.locator("#openBoard").waitFor();
   assert.equal(
-    (await fetch(state.localUrl + "health").then((r) => r.json())).ok,
-    true,
+    await page
+      .locator('#firebaseConfig, #importGoogle, [data-panel="google"]')
+      .count(),
+    0,
+  );
+  const state = await page.evaluate(() => window.desktop.state());
+  assert.equal(state.ready, false);
+  assert.equal(state.dataDirectory, path.join(directory, "data"));
+  assert.deepEqual(
+    (
+      await fetch(state.localUrl + "api/rpc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-MyPad-Request": "1" },
+        body: JSON.stringify({ name: "getPublicInfo" }),
+      }).then((r) => r.json())
+    ).value.loginProviders,
+    { ntpc: true },
   );
   const security = await app.evaluate(({ app, BrowserWindow, safeStorage }) => {
     const w = BrowserWindow.getAllWindows()[0],
@@ -50,10 +57,19 @@ try {
   assert.equal(security.sandbox, true);
   assert.equal(security.nodeIntegration, false);
   assert.equal(security.encryptionRoundtrip, true);
+  // 安裝版的說明必須是真實可開啟檔案，不能指向系統瀏覽器無法讀取的 ASAR 內部。
+  await app.evaluate(({shell}) => {
+    globalThis.originalOpenPath = shell.openPath;
+    shell.openPath = async file => { globalThis.openedHelpPath = file; return ''; };
+  });
+  await page.evaluate(() => window.desktop.openHelp());
+  const help = await app.evaluate(({shell}) => {
+    shell.openPath = globalThis.originalOpenPath;
+    return {file:globalThis.openedHelpPath,exists:process.getBuiltinModule('node:fs').existsSync(globalThis.openedHelpPath)};
+  });
+  assert.equal(help.exists,true);
+  assert.match(help.file,/app\.asar\.unpacked/);
   mkdirSync("artifacts", { recursive: true });
-  // 公開教學截圖僅把網路範例換成文件用 IP，不輸入任何真實 Firebase 設定。
-  await page.locator('#firebaseHosts').evaluate(el => { el.textContent = 'localhost\n127.0.0.1\n192.168.10.20（範例，請以本機實際 IP 為準）'; });
-  await page.screenshot({ path: "artifacts/desktop-google-setup.png" });
   await page.locator('[data-panel="classroom"]').click();
   // 公開文件不暴露執行測試電腦的真實 IP；只替換畫面文字，後端測試結果仍取真實狀態。
   await page.evaluate(() => {
@@ -65,7 +81,7 @@ try {
     document.getElementById("networkHint").textContent =
       "範例連線網址。實際使用時，請選擇與學生相同的校園網路。";
   });
-  await page.screenshot({ path: "artifacts/desktop-classroom.png" });
+  await page.screenshot({ path: "artifacts/ntpc-only-desktop.png" });
   await page.locator('[data-panel="storage"]').click();
   await page.locator("#dataDirectory").filter({ hasText: directory }).waitFor();
   // 真正主程序的第二次啟動事件：只打開教學網站，不能重啟服務或清除資料。
@@ -76,12 +92,13 @@ try {
     const db = new DatabaseSync(
       path.join(app.getPath("userData"), "data", "mypad.sqlite"),
     );
-    const encrypted = safeStorage
-      .encryptString(JSON.stringify({ teacherEmail: "test@example.invalid" }))
-      .toString("base64");
     db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
-      "google",
-      JSON.stringify(encrypted),
+      "owner",
+      JSON.stringify({
+        sub: "ntpc:test-only",
+        name: "測試教師",
+        authProvider: "ntpc",
+      }),
     );
     db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
       "launcher-test",
@@ -97,8 +114,15 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 100));
       app.emit("second-instance", {}, [app.getPath("exe"), "--manage"], "");
       await new Promise((resolve) => setTimeout(resolve, 100));
+      const beforeMigrationLaunch = opened.length;
+      db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
+        "owner", JSON.stringify({sub:"legacy-unconverted-owner",name:"待轉換教師"}),
+      );
+      app.emit("second-instance", {}, [app.getPath("exe")], "");
+      await new Promise((resolve) => setTimeout(resolve, 100));
       return {
         opened,
+        unconvertedOwnerStayedInManager: opened.length === beforeMigrationLaunch,
         preserved: JSON.parse(
           db
             .prepare("SELECT value FROM settings WHERE key=?")
@@ -112,12 +136,13 @@ try {
   });
   assert.deepEqual(launcher.opened, [state.shareUrl + "?view=home"]);
   assert.equal(launcher.preserved, "preserved");
+  assert.equal(launcher.unconvertedOwnerStayedInManager, true);
   assert.equal(
     (await fetch(state.localUrl + "health").then((r) => r.json())).ok,
     true,
   );
   writeFileSync(
-    "artifacts/desktop-smoke.json",
+    "artifacts/ntpc-only-desktop-smoke.json",
     JSON.stringify(
       { passed: true, executablePath, ...security, launcher },
       null,

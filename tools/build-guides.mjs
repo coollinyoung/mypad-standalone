@@ -20,10 +20,11 @@ await QRCode.toFile(path.join(out, "assets/guide-qr.png"), guideUrl, {
   color: { dark: "#152b4c", light: "#ffffff" },
 });
 for (const file of [
-  "desktop-google-setup.png",
-  "desktop-ntpc-setup.png",
-  "desktop-classroom.png",
-  "desktop-backup.png",
+  "desktop-ntpc-only.png",
+  "desktop-ntpc-backup.png",
+  "board-previews-75.png",
+  "board-previews-100.png",
+  "board-qr.png",
 ])
   fs.copyFileSync(
     path.join(root, "docs/assets", file),
@@ -36,7 +37,7 @@ for (const [theme, name, other] of [
   fs.writeFileSync(
     path.join(out, theme + ".html"),
     `<!doctype html>
-<html lang="zh-Hant" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MyPad Windows 11 安裝說明簡報：下載、Firebase Google 登入、新北登入、學生連線與 ZIP 備份還原。${name}配色，離線可讀。"><title>MyPad 安裝教學｜${name}</title><link rel="stylesheet" href="deck.css"></head><body>
+<html lang="zh-Hant" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MyPad Windows 11 安裝說明簡報：新北教育帳號免填設定安裝、資訊組派送、縮圖、縮放、QR 與 ZIP 備份還原。${name}配色，離線可讀。"><title>MyPad 安裝教學｜${name}</title><link rel="stylesheet" href="deck.css"></head><body>
 <header class="topbar"><a class="brand" href="index.html"><span class="brandmark">M</span>MyPad<small>INSTALLATION GUIDE</small></a><nav class="tools" aria-label="簡報工具"><a id="theme-link" class="tool optional" href="${theme === "blue" ? "forest" : "blue"}.html"><span class="theme-dot"></span>${other}</a><button class="tool" id="open-outline">目錄</button><button class="tool" id="fullscreen">全螢幕</button><a class="tool optional" href="index.html">下載</a></nav></header>
 <main class="stage" aria-label="安裝教學投影片"></main><noscript>此簡報需啟用 JavaScript。也可閱讀 <a href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md">文字安裝說明</a>。</noscript>
 <footer class="bottombar"><div class="page-state"><span id="counter" aria-live="polite"></span><div class="progress" aria-hidden="true"><div id="progress"></div></div><span id="chapter" class="chapter-name"></span></div><span id="status" role="status"></span><div class="nav-buttons"><span class="chapter-name">← → 換頁 · F 全螢幕</span><button id="prev" aria-label="上一頁">←</button><button id="next" aria-label="下一頁">→</button></div></footer>

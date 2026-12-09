@@ -207,6 +207,8 @@ textarea {
   display: none;
 }
 .column {
+  /* 只縮放欄位；選單、閱讀視窗與縮放控制保持正常大小。 */
+  zoom: var(--board-zoom, 1);
   flex: 0 0 340px;
   min-width: 0;
   width: 340px;
@@ -234,7 +236,7 @@ textarea {
 .cards {
   display: grid;
   gap: 15px;
-  max-height: 65vh;
+  max-height: calc(65vh / var(--board-zoom, 1));
   overflow: auto;
   padding: 2px;
 }
@@ -659,7 +661,7 @@ summary {
     width: min(340px, 83vw);
   }
   .cards {
-    max-height: 60vh;
+    max-height: calc(60vh / var(--board-zoom, 1));
   }
   .panel {
     margin: 12px 18px 30px;
@@ -3424,7 +3426,7 @@ body.custom-background {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 60vh;
+  max-height: calc(60vh / var(--board-zoom, 1));
   font-family: "Microsoft JhengHei", sans-serif;
 }
 .cloud-stage > p {
@@ -5491,9 +5493,181 @@ body.sticky-viewing {
 }
 
 /* 學生課程清單只呈現伺服器已驗證的成員課程，行動版亦可直接點選。 */
-:is(#accountLinksDialog, #accountLinkConfirm) { width:min(92vw,620px); padding:32px; border:0; border-radius:20px; }
-.login-options { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0; }
-#accountLinksIdentity, #accountLinkCurrent, #accountLinkNew { overflow-wrap:anywhere; }
+:is(#accountLinksDialog, #accountLinkConfirm) {
+  width: min(92vw, 620px);
+  padding: 32px;
+  border: 0;
+  border-radius: 20px;
+}
+.login-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+#accountLinksIdentity,
+#accountLinkCurrent,
+#accountLinkNew {
+  overflow-wrap: anywhere;
+}
 
 /* 已加入學生名單僅教師可讀；限制長度避免擠出抽籤操作區。 */
-.lottery-joined{margin:12px 0}.lottery-joined summary{cursor:pointer;font-weight:700}.lottery-joined-list{max-height:160px;overflow:auto;padding-left:24px;overflow-wrap:anywhere}
+.lottery-joined {
+  margin: 12px 0;
+}
+.lottery-joined summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.lottery-joined-list {
+  max-height: 160px;
+  overflow: auto;
+  padding-left: 24px;
+  overflow-wrap: anywhere;
+}
+
+/* Word 式縮放：數字可點擊回到 100%，手機上仍保留可操作的滑桿。 */
+.board-zoom {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding-left: 12px;
+  border-left: 1px solid #d5bd86;
+}
+.board-zoom input {
+  width: 130px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  accent-color: #196a66;
+  cursor: pointer;
+}
+.board-zoom #boardZoomReset {
+  width: 62px;
+  flex-basis: 62px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 650px) {
+  .board-zoom {
+    gap: 2px;
+    padding-left: 6px;
+  }
+  .board-zoom input {
+    width: 75px;
+  }
+  .board-zoom button {
+    width: 28px;
+    flex-basis: 28px;
+  }
+  .board-zoom #boardZoomReset {
+    width: 48px;
+    flex-basis: 48px;
+  }
+}
+
+/* 網頁／文件預覽共用樣式；圖片失敗時回到類型卡，不顯示破圖或空白框。 */
+.resource-preview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 14px 0;
+  padding: 0;
+  border: 1px solid #ffffff35;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff0d;
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.resource-preview:hover {
+  background: #ffffff18;
+  border-color: #ffffff70;
+}
+.resource-preview:focus-visible {
+  outline: 3px solid #ecc965;
+  outline-offset: 3px;
+}
+.resource-preview-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 118px;
+  width: 100%;
+  background: linear-gradient(135deg, #e9f4f2, #ceddd5);
+  color: #28635e;
+}
+.resource-preview-badge {
+  font-weight: 800;
+  font-size: 1.8rem;
+  letter-spacing: 0.08em;
+  padding: 15px 20px;
+  border: 2px solid #28635e35;
+  border-radius: 12px;
+  background: #ffffff8c;
+}
+.resource-preview-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 15px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.resource-preview-title {
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.resource-preview-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  opacity: 0.8;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.resource-preview-hint {
+  opacity: 0.75;
+  font-size: 0.74rem;
+}
+.resource-preview .resource-preview-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  max-height: 260px;
+  object-fit: cover;
+  background: #eef2f0;
+}
+.resource-preview.has-preview-image .resource-preview-placeholder {
+  display: none;
+}
+.card-attachment .document-preview {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.document-preview .resource-preview-image {
+  object-fit: contain;
+  background: #f4f5f5;
+}
+.settings-nav #classAccessButton {
+  border: 1px solid #196a6638;
+  background: #e2efeb;
+  color: #164944;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+@media (max-width: 420px) {
+  .board-scroll-dock {
+    gap: 4px;
+    padding: 8px 6px;
+  }
+  .board-zoom input {
+    width: 62px;
+  }
+}

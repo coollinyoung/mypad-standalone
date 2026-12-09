@@ -1,4 +1,4 @@
-/* 桌面畫面不保存任何密鑰；所有系統操作由受限 preload → main IPC 執行。 */
+/* 原生視窗只提供受限 IPC；不收取密碼、Google JSON 或 Firebase 設定。 */
 const $ = (id) => document.getElementById(id);
 let state;
 function tell(message, error = false) {
@@ -11,25 +11,29 @@ function selectPanel(id) {
     .querySelectorAll("[data-panel]")
     .forEach((b) => b.classList.toggle("selected", b.dataset.panel === id));
 }
+async function run(button, fn) {
+  button.disabled = true;
+  try {
+    await fn();
+  } catch (e) {
+    tell(e.message || "操作未完成", true);
+  } finally {
+    button.disabled = false;
+  }
+}
 async function reload() {
   state = await window.desktop.state();
   $("version").textContent = "v" + state.version + " · Windows 11";
   $("teacherLabel").textContent = state.owner
     ? [state.owner.name, state.owner.email].filter(Boolean).join(" · ")
-    : state.configured ? state.teacherEmail : "選擇新北市教育帳號或 Google，開始教學。";
-  $("setupNtpc").textContent = state.ready ? "開啟看板，綁定新北帳號 ↗" : "使用新北帳號建立教學空間 ↗";
-  $("ntpcSetupHint").textContent = state.ready ? "請以原本帳號登入，再到齒輪 → 帳號 → 登入方式與帳號綁定。" : "此操作只可從老師電腦的桌面程式啟動，學生無法透過網頁取得擁有權。";
+    : "首次使用，只需完成新北官方登入。";
+  $("openBoard").textContent = state.ready
+    ? "開啟我的看板 ↗"
+    : "使用新北帳號建立教學空間 ↗";
+  $("setupHint").textContent = state.migrationCandidates.some((x) => x.owner)
+    ? "原教師尚未轉換，請先到「舊帳號轉換」核對身分。原課程仍完整保留。"
+    : "教師與學生都使用新北市教育帳號，無需填寫應用程式設定。";
   $("boardCount").textContent = state.boards;
-  $("teacherEmail").value = state.teacherEmail;
-  $("clientInfo").textContent = state.clientId
-    ? "已保存：" + state.clientId
-    : "尚未匯入";
-  $("projectNumber").value = state.projectNumber;
-  $("callback").textContent = state.callback;
-  $('firebaseTeacher').value = state.firebase?.teacherEmail || state.owner?.email || state.teacherEmail;
-  $('firebaseHosts').textContent = state.authHosts.join('、');
-  $('firebaseInfo').textContent = state.firebase ? '使用中：' + state.firebase.projectId + ' · ' + state.firebase.authDomain : '目前未使用 Firebase 登入。';
-  $('legacyGoogle').hidden = !state.clientId || !state.firebase;
   $("dataDirectory").textContent = state.dataDirectory;
   $("shareUrl").textContent = state.shareUrl;
   $("network").replaceChildren();
@@ -42,90 +46,102 @@ async function reload() {
     $("network").append(option);
   }
   $("networkHint").textContent = state.lanUrls.length
-    ? "首次連線時，Windows 可能要求允許私人網路連線。校園 Wi-Fi 須允許裝置互相連線。"
-    : "尚未偵測到校園網路。請先連接 Wi-Fi 或網路線；127.0.0.1 僅供本機使用。";
-  if (
-    !/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(
-      new URL(state.shareUrl).hostname,
-    )
-  )
-    $("networkHint").textContent +=
-      " 此網卡使用公有 IPv4，請由校方將 43110 連入範圍限制於授課網段。";
-  if (state.configError) tell(state.configError, true);
-}
-async function run(button, fn) {
-  button.disabled = true;
-  try {
-    await fn();
-  } catch (error) {
-    tell(error.message || "操作未完成", true);
-  } finally {
-    button.disabled = false;
+    ? "校園 Wi-Fi 須允許裝置互連；由資訊組確認 Windows 防火牆允許授課網段的 TCP 43110。"
+    : "尚未偵測到校園網路；127.0.0.1 只供本機使用。";
+  const selected = $("migrationAccount").value;
+  $("migrationAccount").replaceChildren();
+  for (const account of state.migrationCandidates) {
+    const option = document.createElement("option");
+    option.value = account.sub;
+    option.textContent = [
+      account.owner ? "原授課教師" : "課程成員",
+      account.name,
+      account.email,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    option.selected = account.sub === selected;
+    $("migrationAccount").append(option);
   }
+  $("openMigration").disabled = $("copyMigration").disabled =
+    !state.migrationCandidates.length;
+  $("migrationPending").replaceChildren();
+  for (const item of state.migrationPending) {
+    const row = document.createElement("article"),
+      text = document.createElement("p"),
+      yes = document.createElement("button"),
+      no = document.createElement("button");
+    const label = (x) =>
+      [x?.name, x?.email, x?.school].filter(Boolean).join(" · ");
+    text.textContent =
+      "原帳號：" +
+      label(item.previous) +
+      " → 新北已驗證：" +
+      label(item.verified);
+    yes.textContent = "核對並轉換";
+    no.textContent = "取消";
+    no.className = "secondary";
+    yes.onclick = () =>
+      run(yes, async () => {
+        const r = await window.desktop.confirmMigration(item.id);
+        await reload();
+        tell(
+          r ? "已完成轉換，請本人重新登入。備份：" + r.backup : "已取消確認。",
+        );
+      });
+    no.onclick = () =>
+      run(no, async () => {
+        await window.desktop.cancelMigration(item.id);
+        await reload();
+        tell("已取消轉換，原課程未變更。");
+      });
+    row.append(text, yes, no);
+    $("migrationPending").append(row);
+  }
+  if (!state.migrationPending.length)
+    $("migrationPending").textContent = "目前沒有待確認的新北身分。";
 }
-document
-  .querySelectorAll("[data-panel]")
-  .forEach((b) =>
-    b.addEventListener("click", () => selectPanel(b.dataset.panel)),
-  );
+document.querySelectorAll("[data-panel]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      selectPanel(b.dataset.panel);
+      reload().catch((e) => tell(e.message, true));
+    }),
+);
 $("openBoard").onclick = () =>
   run($("openBoard"), async () => {
-    if (!state.ready) {
-      selectPanel("ntpc");
-      tell("先選擇新北市教育帳號，或設定 Google 登入。");
+    if (state.migrationCandidates.some((x) => x.owner)) {
+      selectPanel("migration");
       return;
     }
-    await window.desktop.openBoard();
+    await window.desktop.setupNtpc();
+    tell("已開啟瀏覽器，請完成新北本人驗證。");
   });
-$("setupNtpc").onclick = () => run($("setupNtpc"), async () => {
-  const result = await window.desktop.setupNtpc();
-  tell(result.existing ? "已開啟看板，請以原帳號登入後綁定。" : "已開啟新北登入，請完成驗證；完成後可按「重新偵測網路與看板數量」。");
-});
-for (const id of ["help", "guide"])
-  $(id).onclick = () => window.desktop.openHelp();
-$("cloud").onclick = () => window.desktop.openCloud();
-$('firebaseConsole').onclick = () => window.desktop.openFirebase();
-$('saveFirebase').onclick = () => run($('saveFirebase'), async () => {
-  await window.desktop.saveFirebase({ configText: $('firebaseConfig').value, teacherEmail: $('firebaseTeacher').value });
-  $('firebaseConfig').value = ''; await reload(); tell('Firebase 設定已保存；請重新開啟測試看板，原有課程與帳號權限會沿用。');
-});
-$('legacyGoogle').onclick = () => run($('legacyGoogle'), async () => {
-  await window.desktop.useLegacyGoogle(); await reload(); tell('已回復原 Google 登入，課程資料未變更。');
-});
+$("openMigration").onclick = () =>
+  run($("openMigration"), () =>
+    window.desktop.openMigration($("migrationAccount").value),
+  );
+$("copyMigration").onclick = () =>
+  run($("copyMigration"), async () => {
+    const r = await window.desktop.prepareMigration(
+      $("migrationAccount").value,
+    );
+    await window.desktop.copy(r.url);
+    tell("已複製 10 分鐘有效的本人驗證連結，請只交給原帳號本人。");
+  });
+$("help").onclick = () => window.desktop.openHelp();
 $("openData").onclick = () => window.desktop.openData();
-$("importGoogle").onclick = () =>
-  run($("importGoogle"), async () => {
-    const result = await window.desktop.importGoogle();
-    if (result) {
-      $("clientInfo").textContent = "待儲存：" + result.clientId;
-      tell("JSON 已讀取，請填寫授課教師 Email 後儲存。");
-    }
-  });
-$("saveGoogle").onclick = () =>
-  run($("saveGoogle"), async () => {
-    await window.desktop.saveGoogle({
-      teacherEmail: $("teacherEmail").value,
-      pickerApiKey: $("pickerKey").value,
-      projectNumber: $("projectNumber").value,
-    });
-    $("pickerKey").value = "";
-    await reload();
-    tell("設定已加密保存。可回到教學空間開啟教師看板。");
-  });
 $("network").onchange = () =>
   run($("network"), async () => {
     await window.desktop.chooseNetwork($("network").value);
     await reload();
-    tell("分享與 QR 碼將使用選定的網路位址。");
+    tell("分享與 QR 碼已使用選定網址。");
   });
-$("refreshNetwork").onclick = () => run($("refreshNetwork"), reload);
+for (const id of ["refreshNetwork", "refreshMigration"])
+  $(id).onclick = () => run($(id), reload);
 $("copyShare").onclick = async () => {
   await window.desktop.copy(state.shareUrl);
   tell("已複製學生連線網址。");
-};
-$("copyCallback").onclick = async () => {
-  await window.desktop.copy(state.callback);
-  tell("已複製 Google 重新導向 URI。");
 };
 $("backup").onclick = () =>
   storageRun($("backup"), async () => {
@@ -155,8 +171,5 @@ for (const id of ["restore", "restoreFolder"])
       await window.desktop[id]();
       tell("已取消還原，目前資料未變更。");
     });
-reload()
-  .then(() => {
-    if (!state.ready) selectPanel("ntpc");
-  })
-  .catch((e) => tell(e.message, true));
+reload().catch((e) => tell(e.message, true));
+window.addEventListener("focus", () => reload().catch(() => {}));

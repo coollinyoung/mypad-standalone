@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.9-beta.1";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const REPO = "https://github.com/coollinyoung/mypad-standalone";
@@ -29,284 +29,433 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>給學校教師的一份逐步操作指南。</p>${qr}<span class="edition">v1.0.9-beta.1 教師試用版　／　2026.12.09</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.10-beta.2 教師試用版　／　2026.12.09</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
   ),
+
   section(
     "開始",
-    "今天的路線，只有四個階段。",
-    "先完成一次設定，再把注意力留給教學。",
-    split(
-      `<div class="timeline"><div><strong>01</strong><section><b>安裝桌面程式</b><span>下載 → 安裝 → 開啟管理畫面</span></section></div><div><strong>02</strong><section><b>選擇登入方式</b><span>新北教師直接驗證，或選配 Google</span></section></div><div><strong>03</strong><section><b>開始一堂共學課</b><span>教師選課 → 學生加入 → 投稿驗收</span></section></div><div><strong>04</strong><section><b>帶走完整教學資料</b><span>匯出 ZIP → 換機還原 → 重新分享</span></section></div></div>`,
-      `<div class="diagram"><p class="label">您將準備好的三件事</p><ul class="checklist"><li>一台 Windows 11 x64 教師電腦</li><li>新北教師帳號，或可設定 Google 的帳號</li><li>同一網路上的學生測試裝置</li></ul>${note("官方本人驗證與授權由帳號持有人完成。學生裝置不需要安裝 MyPad。")}</div>`,
-    ),
-  ),
-  section(
-    "開始",
-    "教學資料，保存在教師電腦。",
-    "SQLite、附件與背景都在本機，登入由新北或 Google 驗證",
-    `<div class="flow"><div class="node"><span class="symbol">▣</span><b>教師電腦</b><p>MyPad 桌面程式<br>SQLite ＋ 附件 ＋ 背景</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">⌘</span><b>校園網路 / Wi-Fi</b><p>學生連到教師電腦<br>保持程式開啟、電腦喚醒</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">▤</span><b>學生瀏覽器</b><p>自己的新北或 Google 帳號<br>加入課程、投稿與互動</p></div></div>${note("新北與 Google 登入都需網際網路。預設為 HTTP 區網服務；若處理敏感內容，請由校方依政策配置受信任 TLS 與網路權限。")}`,
-  ),
-  section(
-    "01 / 安裝",
-    "下載 Windows 安裝程式。",
-    "一般教師直接使用安裝檔，不必安裝 Node.js 或自行建立資料庫。",
+    "四個階段，走進共學課堂",
+    "教師免填應用程式設定；官方登入仍由本人完成",
     split(
       steps([
-        ["開啟正式 Release", "請從本專案 GitHub 下載，確認版本為 v1.0.9-beta.1。"],
-        ["選擇 x64 安裝檔", "檔名為 MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe。"],
-        ["保留校驗碼", "SHA256SUMS.txt 可讓資訊人員核對下載完整性。"],
+        ["安裝桌面程式", "下載 → 安裝 → 點桌面捷徑"],
+        ["用新北帳號建立空間", "首次教師認領；舊帳號另走核對轉換"],
+        ["邀請學生、開始教學", "選課 → 分享 QR 與代碼 → 投稿互動"],
+        ["備份、換機與派送", "完整 ZIP 帶走資料，資訊組統一安裝"],
       ]),
-      `<div class="diagram"><p class="label">WINDOWS INSTALLER</p><h2>MyPad<br>Standalone</h2><p class="lead">Windows 11 · x64 · v1.0.9-beta.1</p><div class="actions">${external(DOWNLOAD + "MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe", "下載安裝程式 ↓", "button")}${external(RELEASE, "查看版本與校驗碼 ↗", "button secondary")}</div><p class="footnote">安裝檔目前未簽章。如遇校方阻擋，交由資訊人員核對，不需關閉 Windows 防護。</p></div>`,
+      '<div class="diagram"><p class="label">課前準備</p><ul class="checklist"><li>Windows 11 x64 教師電腦</li><li>可登入的新北教育帳號</li><li>可互連的校園網路／Wi-Fi</li><li>一台學生測試裝置</li></ul>' +
+        note("不用 Firebase、OAuth JSON、自有網域或 GitHub 帳號。") +
+        "</div>",
     ),
   ),
   section(
-    "01 / 安裝",
-    "安裝後，開啟桌面捷徑。",
-    "首次使用會進入設定；完成設定後，捷徑會帶您到「我的看板」。",
+    "開始",
+    "資料在教師電腦，學生用瀏覽器加入",
+    "教師電腦保持喚醒並開啟 MyPad，官方登入需要網際網路",
+    '<div class="flow"><div class="node"><span class="symbol">▣</span><b>教師電腦</b><p>MyPad + SQLite<br>課程、附件與背景</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">⌘</span><b>校園網路</b><p>預設 TCP 43110<br>同網路裝置可互連</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">▤</span><b>學生瀏覽器</b><p>自己的新北帳號<br>加入課程及互動</p></div></div>' +
+      note(
+        "GitHub 僅供下載與教學，登入不經作者網站。預設 HTTP 不加密，請限受信任授課網路，勿直接開放公網。",
+      ),
+  ),
+  section(
+    "安裝",
+    "01　下載同一版本的安裝程式",
+    "v1.0.10-beta.2 新北專用試用版，不需自行建置",
     split(
       steps([
-        ["執行下載的 .exe", "依安裝精靈選擇位置並完成安裝。"],
+        ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
-          "點「MyPad 一鍵開啟看板」",
-          "桌面程式會啟動本機服務，全新安裝預設顯示新北市教育帳號設定。",
+          "核對版本與校驗碼",
+          "檔名含 1.0.10-beta.2；資訊組可協助核對 SHA-256。",
         ],
-        ["保持桌面程式開啟", "瀏覽器是教學畫面；桌面程式負責連線與保存資料。"],
+        ["執行安裝", "依安裝畫面完成；已含 Node.js、SQLite 與 PDF 閱讀器。"],
+      ]),
+      '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
+        external(RELEASE, "開啟 Release ↗", "button") +
+        "</div>" +
+        note(
+          "安裝檔尚未簽章，請依校方軟體信任政策處理，不需關閉 Windows 防護。",
+        ) +
+        "</div>",
+    ),
+  ),
+  section(
+    "安裝",
+    "02　點桌面捷徑，開啟 MyPad",
+    "安裝結束不自動啟動，請由教師自己的 Windows 帳號開啟",
+    split(
+      steps([
+        ["點桌面捷徑", "開啟「MyPad 一鍵開啟看板」。"],
+        ["首次進入管理畫面", "看到「使用新北帳號建立教學空間」。"],
+        ["日後一鍵使用", "已有空間時開啟「我的看板」，選擇要授課的課程。"],
+      ]),
+      shot("desktop-ntpc-only.png", "v1.0.10-beta.2 實際管理介面；位址為範例", [
+        [46, 36, 1],
+      ]),
+    ),
+  ),
+  section(
+    "安裝",
+    "03　以新北教師帳號建立空間",
+    "只在新北官方 HTTPS 頁面輸入帳號與密碼",
+    split(
+      steps([
+        ["從桌面程式開始", "按「使用新北帳號建立教學空間」。"],
+        [
+          "本人完成官方驗證",
+          "核對 openid.ntpc.edu.tw，登入教師帳號並審閱授權。",
+        ],
+        ["返回 MyPad", "取得官方教師資格後建立空間；選擇或新增課程。"],
+      ]),
+      shot("desktop-ntpc-only.png", "按鈕 1 開啟官方驗證；不代填登入資料", [
+        [46, 36, 1],
+      ]),
+    ),
+  ),
+  section(
+    "安裝",
+    "舊課程升級，先備份再轉換",
+    "已綁定新北直接沿用；未綁定的舊帳號由本機管理員核對",
+    split(
+      steps([
+        ["升級前先匯出 ZIP", "結束 MyPad，沿用原 Windows 帳號及安裝位置。"],
+        [
+          "在「舊帳號轉換」選取原身分",
+          "用 10 分鐘單次連結，由本人完成新北官方驗證。",
+        ],
+        [
+          "回到管理程式核對",
+          "確認是本人後按「核對並轉換」；程式先備份，再保存對應。",
+        ],
+      ]),
+      '<div class="diagram"><p class="label">原課程與作者保留</p><ul class="checklist"><li>不重編歷史作者 ID</li><li>不憑同名或 Email 自動合併</li><li>取消不變更身分對應</li></ul>' +
+        note(
+          "此流程不重新驗證舊 Google 帳號，管理員需核實本人。新版不提供 Google／Firebase 登入。",
+        ) +
+        "</div>",
+    ),
+  ),
+  section(
+    "資訊組",
+    "資訊組派送，教師不用填設定",
+    "先在一台校內電腦驗收，再擴大部署",
+    split(
+      steps([
+        [
+          "下載資訊組派送 ZIP",
+          "同版 EXE、Deploy-MyPad.ps1、文件及內部校驗碼一次取得。",
+        ],
+        ["安排維護時段", "先備份、結束 MyPad；腳本在程式使用中會拒絕派送。"],
+        ["管理員執行安裝", "使用 /S /allusers；安裝結束不以 SYSTEM 自動啟動。"],
+      ]),
+      '<div class="diagram"><p class="label">派送前要知道</p><p>不同 Windows 使用者有自己的資料；相同帳號共用教學空間。</p><p>派送程式，不派送教師資料庫、登入狀態或備份。</p><div class="actions">' +
+        external(
+          DOWNLOAD + "MyPad-NTPC-IT-Deployment-1.0.10-beta.2.zip",
+          "下載派送包 ↓",
+          "button",
+        ) +
+        "</div></div>",
+    ),
+  ),
+  section(
+    "連線",
+    "讓學生連到正確的教師電腦",
+    "網卡、防火牆與 Wi-Fi 隔離由資訊組協助確認",
+    split(
+      steps([
+        ["選擇授課網路", "使用與學生相同、可互連的校園網路／Wi-Fi。"],
+        [
+          "分享管理頁顯示的位址",
+          "使用實際 IP 與連接埠；不能把 localhost 給另一台裝置。",
+        ],
+        [
+          "從另一台裝置開啟",
+          "無法連線時先檢查 TCP 43110、VLAN 及 Wi-Fi 裝置隔離。",
+        ],
+      ]),
+      '<div class="diagram"><p class="label">網址範例</p><h3>http://192.168.10.20:43110/</h3><p>這是說明用位址，請以您電腦畫面顯示的網址為準。</p>' +
+        note("IP 改變後重新分享網址和 QR，課程資料不會因此消失。") +
+        "</div>",
+    ),
+  ),
+  section(
+    "教學",
+    "我的看板，依課程選擇教學空間",
+    "師生登入主入口後，列出自己可進入的課程",
+    split(
+      steps([
+        ["選擇課程卡片", "在「我的看板」搜尋並進入指定課程。"],
+        [
+          "準備不同主題",
+          "教師按「空白看板」，或複製／匯入課程包建立另一個看板。",
+        ],
+        ["確認課程後再分享", "不同看板有自己的加入資格及班級代碼。"],
       ]),
       shot(
-        "desktop-ntpc-setup.png",
-        "MyPad 桌面新北帳號設定實際畫面",
-        [[10, 28, 1]],
-        "crop",
+        "board-previews-75.png",
+        "合成帳號與獨立示範課程；右上可返回我的看板",
+        [
+          [69, 4, 1],
+          [80, 4, 2],
+        ],
       ),
     ),
   ),
   section(
-    "02 / 新北登入",
-    "新北教師，直接建立教學空間",
-    "全新安裝不需要 Google Cloud，請由授課教師在自己的電腦操作",
+    "教學",
+    "班級 QR 碼，移到主功能表第一項",
+    "教師點齒輪 →「班級 QR 碼」，就能投影與下載",
     split(
       steps([
-        ["點「新北市教育帳號」", "在桌面管理視窗左側選擇。"],
-        ["按「使用新北帳號建立教學空間」", "瀏覽器開啟新北官方網站，親自登入並審閱授權。"],
-        ["回到「我的看板」", "核對姓名與工作信箱，即可選課或建立看板。"],
+        ["打開齒輪主功能表", "選第一項「班級 QR 碼」。"],
+        ["投影或分享", "全螢幕投影、下載圖片／PDF，將班級代碼交給學生。"],
+        ["提醒學生登入加入", "QR 只開啟課程，仍需自己的帳號與首次加入代碼。"],
       ]),
-      shot("desktop-ntpc-setup.png", "MyPad 桌面新北帳號設定實拍", [[10,28,1],[38,40,2]]),
+      shot("board-qr.png", "隔離課程示例 QR；請勿掃此圖加入正式課程", [
+        [53, 25, 1],
+        [53, 36, 2],
+        [54, 81, 3],
+      ]),
     ),
-    { foot: "只用新北帳號可從目錄跳到「開始授課」。學生真實帳號流程仍待現場驗收。" },
   ),
   section(
-    "02 / 帳號綁定",
-    "已有 Google 課程，先登入原帳號",
-    "驗證並綁定自己的另一個帳號，沿用原有課程與作品",
+    "教學",
+    "貼上網址，讓教材有辨識度",
+    "既有貼文也會產生預覽，不必重新編輯",
+    split(
+      steps([
+        ["貼入公開連結", "在貼文內文或「加入連結」貼上網址，保存貼文。"],
+        ["自動載入封面卡", "網站有公開提供封面時，顯示圖片、標題及摘要。"],
+        ["點卡片前往網站", "連結在另一分頁開啟，原課程保留。"],
+      ]),
+      shot(
+        "board-previews-100.png",
+        "真實公開 Arcade 網頁預覽；課程帳號為合成資料",
+        [[11, 43, 1]],
+      ),
+    ),
+  ),
+  section(
+    "教學",
+    "文件也有封面，閱讀更直接",
+    "PDF 顯示第一頁；其他文件顯示類型與檔名",
+    split(
+      steps([
+        ["將附件上傳到貼文", "PDF、Word、Excel、PowerPoint 等沿用原附件流程。"],
+        [
+          "確認文件卡片",
+          "不超過 20 MB 的 PDF 產生首頁縮圖；其他文件為類型封面。",
+        ],
+        ["點開閱讀或下載", "PDF 繼續支援放大、翻頁與縮放；原始檔案不被改寫。"],
+      ]),
+      shot("board-previews-100.png", "PDF 第一頁實際縮圖，不上傳第三方轉檔", [
+        [31, 43, 1],
+      ]),
+    ),
+  ),
+  section(
+    "教學",
+    "右下角滑桿，決定一眼看見多少欄",
+    "50%～150%，每格 5%；點百分比恢復 100%",
+    split(
+      steps([
+        ["拖曳右下角滑桿", "向左縮小、向右放大，也可按減號／加號。"],
+        ["選適合教室的比例", "1920×1080 的驗證畫面，75% 可完整容納六欄。"],
+        ["重新整理仍保留", "同一分頁、同一看板記住比例；不影響其他師生。"],
+      ]),
+      shot("board-previews-75.png", "75% 六欄；PDF 與選單不跟著縮小", [
+        [90, 97, 1],
+        [97, 97, 2],
+      ]),
+    ),
+  ),
+  section(
+    "教學",
+    "學生第一次加入，完成三個動作",
+    "學生不必安裝 MyPad，使用自己的新北教育帳號",
+    split(
+      steps([
+        ["開啟教師分享的課程", "掃正式 QR 或點連結，確認看板名稱。"],
+        ["按新北教育帳號登入", "本人完成官方驗證，再回到 MyPad。"],
+        [
+          "輸入六位班級代碼",
+          "首次加入後保存資格，日後同身分可在「我的看板」選課。",
+        ],
+      ]),
+      '<div class="diagram"><p class="label">先做校內小規模試點</p><p>新北學生真人跨裝置測試依使用者要求略過。</p>' +
+        note(
+          "上課前，請用真實學生裝置確認登入、加入、投稿、重整與附件；自動測試不能代替這一步。",
+        ) +
+        "</div>",
+    ),
+  ),
+  section(
+    "教學",
+    "第一次上課前，做一篇測試貼文",
+    "用獨立測試課程，避免影響正式教材",
     steps([
-      ["先用原 Google 帳號登入", "在「我的看板」左側開啟「登入方式與帳號綁定」。"],
-      ["選擇「綁定新北市教育帳號」", "親自完成新北官方驗證，回到 MyPad 核對兩個身分。"],
-      ["按「確認綁定」", "完成後兩種登入方式共用課程。按取消或 Esc 不會新增綁定。"],
-    ]) + note("姓名或 Email 相同不會自動合併。另一帳號若已有課程或作品，系統會拒絕直接合併。新北使用者也可反向綁定 Google，再授權 Drive 或 Classroom。"),
+      ["學生投稿", "輸入標題與內容，附上小型 PDF 或圖片。"],
+      ["教師檢視", "確認作者、附件、時間與核准規則符合設定。"],
+      ["雙方重新整理", "貼文、留言、表情仍在；學生無法取得教師管理功能。"],
+      [
+        "留下校內驗收紀錄",
+        "記錄裝置、瀏覽器、網路與結果，通過後再開始正式課程。",
+      ],
+    ]),
   ),
-  section("02 / Google 設定", "建立自己的 Firebase 專案", "Google 登入使用官方驗證服務，課程仍保存在教師電腦",
-    split(steps([
-      ["開啟 Firebase Console", "以能管理專案的教師帳號登入，新增 MyPad 專案。"],
-      ["先使用基本登入服務", "不需建立 Firestore、Storage，也不需啟用 Analytics。"],
-      ["保留自己的專案", "每位教師使用自己的設定，不使用作者的 GitHub 回跳。"],
-    ]) + `<div class="actions">${external("https://console.firebase.google.com/", "開啟 Firebase Console", "button secondary")}</div>`,
-    `<div class="diagram"><p class="label">一次完成設定</p><h3>不需自有網域</h3><p>Google 官方提供登入介面。學生從同網路的瀏覽器連入老師電腦。</p>${note("帳號登入需要網際網路。教學網站不必另外上傳到 Hosting。")}</div>`)),
-  section("02 / Google 設定", "啟用 Google 登入", "在 Firebase 專案內選擇 Authentication",
-    steps([["按「開始使用」", "開啟 Authentication，進入「登入方式」。"],
-      ["選 Google 並啟用", "填寫應用程式顯示名稱，選擇自己的支援 Email。"],
-      ["按儲存", "確認 Google 顯示已啟用。官方授權及學校限制由本人處理。"]]) + note("只需啟用本次需要的 Google 提供者，不需開啟匿名、密碼或電話登入。"),
-    { source: external("https://firebase.google.com/docs/auth/web/google-signin", "Firebase 官方 Google 登入說明") }),
-  section("02 / Google 設定", "註冊網頁應用程式", "專案設定的一般設定頁，找到「您的應用程式」",
-    steps([["選網頁圖示 &lt;/&gt;", "輸入容易辨識的名稱，例如 MyPad 教室。"],
-      ["註冊應用程式", "不用勾選 Firebase Hosting。"],
-      ["複製 firebaseConfig", "下一步貼到 MyPad。不要建立服務帳戶私鑰。"]]) +
-    `<div class="codebox">apiKey　authDomain　projectId　appId</div>` + note("這四項是 Firebase Web 公開設定。課程資料與附件不會放入 Firebase 資料庫。"),
-    { source: external("https://firebase.google.com/docs/web/setup", "Firebase 官方網頁應用程式設定") }),
-  section("02 / Google 設定", "把 Web 設定貼入 MyPad", "在桌面管理視窗選「Google 登入設定」",
-    split(steps([["貼上 firebaseConfig", "可貼 JSON 或 Console 提供的完整設定片段。"],
-      ["填授課教師 Email", "已有課程請用原教師帳號，保留原身分與權限。"],
-      ["核對需授權的位址", "記下畫面列出的 localhost、127.0.0.1 與實際校園 IP。"]]),
-      shot("desktop-google-setup.png", "本機程式實際畫面，IP 為文件範例"))),
-  section("02 / Google 設定", "加入電腦的已授權網域", "Authentication 的設定頁，開啟「已授權網域」",
-    split(steps([["逐項新增本機位址", "localhost 與 127.0.0.1 分別加入，保留 Firebase 預設網域。"],
-      ["加入老師電腦的校園 IP", "依 MyPad 畫面填寫實際位址，不含 http、連接埠或路徑。"],
-      ["回到 MyPad 儲存", "按「儲存並使用 Firebase Google 登入」。"]]),
-      `<div><p class="label">格式範例，請換成自己的 IP</p><div class="codebox large">localhost\n127.0.0.1\n192.168.10.20</div>${note("更換 Wi-Fi 或 IP 後，需更新授權清單並重新分享看板網址。")}</div>`)),
-  section("02 / Google 設定", "升級時保留原課程", "先備份，再切換登入設定",
-    split(steps([["匯出完整 ZIP", "保留全部看板、互動紀錄與附件的備份。"],
-      ["使用原教師 Google Email", "Firebase 登入沿用原 Google 身分，學生已加入資格也會保留。"],
-      ["需要時回復舊登入", "只有曾設定舊 OAuth 的電腦可按回復。舊設定不會自動刪除。"]]),
-      shot("desktop-backup.png", "完整 ZIP 備份管理畫面")),
-    { foot: "新北綁定繼續沿用。不要以相同姓名或 Email 自動合併另一個帳號。" }),
   section(
-    "02 / Google 設定",
-    "用教師帳號完成第一次登入。",
-    "桌面「教學空間」→ 開啟教師看板 → 使用 Google 登入。",
-    split(
-      steps([
-        ["按「開啟教師看板」", "MyPad 會在一般瀏覽器開啟首頁。"],
-        [
-          "選擇授課教師帳號",
-          "由本人完成 Google 驗證；登入後核對姓名與 Email。",
-        ],
-        ["看見「我的看板」", "選擇既有課程，或建立新的空白看板。"],
-      ]),
-      shot(
-        "desktop-classroom.png",
-        "教學空間：開啟教師看板與選擇網卡",
-        [[30, 48, 1]],
-        "crop",
+    "教學",
+    "功能開關，配合您的授課節奏",
+    "從齒輪設定決定開放項目，再用學生檢視確認",
+    '<div class="shelf"><article><span class="symbol">✎</span><h3>表達與探索</h3><p>文字、圖片、附件、影片、便利貼白板與文字雲。</p></article><article><span class="symbol">☷</span><h3>組織與互動</h3><p>分組、欄位投稿權、投票、抽籤、留言與表情。</p></article><article><span class="symbol">◷</span><h3>教學與回饋</h3><p>活動時間、同儕互評與多課程看板。</p></article></div>' +
+      note(
+        "Google Drive 選檔與 Classroom 匯入已移除；已匯入本機的教材、名單與課程保留。新北登入不自動取得全班名單。",
       ),
+  ),
+  section(
+    "教學",
+    "協同教師，明確授權給同一個人",
+    "官方教師身分不會自動取得所有看板管理權",
+    steps([
+      [
+        "邀請教師加入指定課程",
+        "對方先以新北教育帳號完成官方驗證，使用代碼加入。",
+      ],
+      ["原教師開啟「協同教師」", "從已加入課程、官方驗證為教師的名單選取。"],
+      [
+        "核對後授予管理權",
+        "以主體身分辨識，不能只憑姓名或 Email 判斷；請對方重新整理確認。",
+      ],
+    ]),
+  ),
+  section(
+    "教學",
+    "預覽不是每個網站都會有圖片",
+    "保持原連結可用，也保留原附件內容",
+    '<table class="comparison"><thead><tr><th>內容</th><th>顯示方式</th></tr></thead><tbody><tr><td>公開網頁有封面</td><td>標題、摘要、網域與縮圖；每篇最多 8 張連結卡</td></tr><tr><td>需登入／無圖片／載入失敗</td><td>網域或類型卡，不保證網站都有封面</td></tr><tr><td>PDF 大於 20 MB</td><td>保留附件入口，不繪製首頁縮圖</td></tr><tr><td>Office 文件</td><td>文件類型封面，不是實際第一頁畫面</td></tr></tbody></table>' +
+      note("公開網頁縮圖需要網際網路；私人文件不送第三方轉檔。"),
+  ),
+  section(
+    "備份",
+    "分享教材與搬移整台資料，是兩件事",
+    "依目的選擇，避免把學生互動一起送出",
+    '<table class="comparison"><thead><tr><th>用途</th><th>課程分享包</th><th>完整備份 ZIP</th></tr></thead><tbody><tr><td>給另一位教師備課</td><td>適合；匯入為獨立新看板</td><td>不建議公開分享</td></tr><tr><td>課程、貼文與附件</td><td>包含所選課程教材</td><td>包含所有看板與資料庫</td></tr><tr><td>留言、表情、身分對應</td><td>不包含留言與按讚</td><td>完整保留，須妥善保管</td></tr><tr><td>換一台電腦</td><td>只搬教材</td><td>適合完整還原</td></tr></tbody></table>',
+  ),
+  section(
+    "備份",
+    "01　匯出完整備份 ZIP",
+    "課程、附件與互動一起保存；定期留一份在其他磁碟",
+    split(
+      steps([
+        ["開啟管理程式", "左側選「資料與備份」。"],
+        ["按「匯出完整備份 ZIP」", "選擇位置，等待完成提示。"],
+        ["保管備份檔", "包含學生資料與身分對應，不要公開上傳。"],
+      ]),
+      shot("desktop-ntpc-backup.png", "實際備份畫面；路徑與資料為教學範例", [
+        [10, 24, 1],
+        [35, 75, 2],
+      ]),
     ),
   ),
   section(
-    "03 / 開始授課",
-    "在「我的看板」，選擇這堂課。",
-    "教師與學生都有自己的課程清單；每張卡片依登入身分顯示權限。",
-    `<div class="shelf"><article><span class="big-number">01</span><h3>新建空白看板</h3><p>為不同班級或單元取名，獨立管理欄位、貼文、附件與背景。</p></article><article><span class="big-number">02</span><h3>複製成熟課程</h3><p>複製精心準備的看板，附件獨立保存，再依新班需求調整。</p></article><article><span class="big-number">03</span><h3>回到課程首頁</h3><p>從「我的看板」重新選課。已加入的學生保留資格，不必每次輸入代碼。</p></article></div>${note("特定課程分享連結仍會前往指定看板。登入到期後要重新驗證，但不會因此清除已加入的課程。")}`,
-  ),
-  section(
-    "03 / 開始授課",
-    "選擇學生能連到的校園網路。",
-    "在桌面「教學空間」選擇實際的 Wi-Fi 或乙太網路介面。",
+    "備份",
+    "02　安裝新電腦，選 ZIP 還原",
+    "直接選 ZIP，不必先解壓縮；確認前核對內容",
     split(
       steps([
-        ["選同一校園網段", "依學生使用的 Wi-Fi 或有線網路選擇網卡。"],
+        ["新電腦安裝同版 MyPad", "先備份目的端既有課程，安排無人投稿時段。"],
+        ["按「匯入備份 ZIP」", "程式檢查資料及附件；讀取摘要後再確認取代。"],
         [
-          "使用程式顯示的網址",
-          "例如 http://192.168.10.20:43110/；請以自己的實際位址為準。",
-        ],
-        [
-          "先用另一台裝置打開",
-          "localhost 與 127.0.0.1 只能指向該裝置自己，不給學生使用。",
+          "重新啟動並登入",
+          "原資料另存保留；取消不覆寫，登入狀態不隨備份搬移。",
         ],
       ]),
-      shot(
-        "desktop-classroom.png",
-        "網路介面與連線網址（範例 IP）",
-        [],
-        "crop",
+      shot("desktop-ntpc-backup.png", "按鈕 1 選擇備份，正式還原仍須確認", [
+        [69, 72, 1],
+      ]),
+    ),
+  ),
+  section(
+    "備份",
+    "03　換機後，重新分享新的位址",
+    "課程保留；新電腦的 IP 可能與舊電腦不同",
+    steps([
+      ["核對課程與權限", "登入原新北身分，確認看板數、作者與教師操作。"],
+      ["開啟教材", "查看 PDF、圖片、背景及文字附件，核對留言與表情。"],
+      ["更新分享網址與 QR", "從目前看板重新取得，不沿用舊電腦位址。"],
+      ["用另一台裝置加入", "重新整理後仍能看到課程與教材，再恢復授課。"],
+    ]),
+  ),
+  section(
+    "排解",
+    "連不到、看不到，依序找原因",
+    "先確認網路及身分，避免重建同名課程造成混淆",
+    '<table class="comparison"><thead><tr><th>畫面／現象</th><th>下一步</th></tr></thead><tbody><tr><td>另一台裝置開不了</td><td>確認程式、電腦喚醒、IP、43110 與 Wi-Fi 隔離</td></tr><tr><td>官方無法登入</td><td>核對新北帳號與網際網路，不傳送密碼給他人</td></tr><tr><td>找不到原課程</td><td>核對 Windows／新北身分，必要時走舊帳號轉換</td></tr><tr><td>班級代碼不正確</td><td>確認看板名稱，使用該課程目前的六位代碼</td></tr></tbody></table>',
+  ),
+  section(
+    "維護",
+    "更新之前，保留可回復的資料",
+    "教學資料不應跟著安裝程式一起派送或公開",
+    split(
+      steps([
+        [
+          "匯出 ZIP 再更新",
+          "使用同一 Windows 帳號及原安裝位置；勿刪除資料目錄。",
+        ],
+        ["新版啟動後檢查", "重新登入、查看課程與附件，確認分享位址。"],
+        [
+          "定期備份與校內管理",
+          "依校方政策管理磁碟、Windows 帳號、授課網段與備份。",
+        ],
+      ]),
+      '<div class="diagram"><p class="label">資料位置</p><p><code>%APPDATA%/MyPad Standalone/data</code></p>' +
+        note(
+          "更新與解除安裝保留資料。回復舊版需搭配該版程式與相應備份，不要直接刪除資料嘗試修復。",
+        ) +
+        "</div>",
+    ),
+  ),
+  section(
+    "驗證",
+    "已完成與待驗收，分開記錄",
+    "v1.0.10-beta.2 保留試用版標記，適合先做校內試點",
+    '<div class="shelf"><article><h3>78 項自動測試通過</h3><p>權限、教學、預覽、縮放、拖曳、QR、備份及瀏覽器操作。打包啟動與 ZIP 還原／重啟通過。</p></article><article><h3>教師真人與資料保存</h3><p>beta.1 隔離驗收：新北既有綁定登入，3 看板、3 貼文及 4 附件／背景保留；beta.2 新 UI 使用合成身分。</p></article><article><h3>仍需現場驗收</h3><p>學生真人跨裝置依要求略過。首次認領、未綁定轉換為模擬；全校派送、第二台 Windows 與 250 人尚未驗收。</p></article></div>' +
+      note(
+        "舊 Firebase 手機結果不代表本版新北學生已通過。完整證據與限制請見 GitHub VALIDATION.md。",
       ),
-    ),
   ),
   section(
-    "03 / 開始授課",
-    "分享 QR 碼與六位班級代碼。",
-    "進入課程後，開啟齒輪選單中的分享／QR 碼。",
-    `<div class="flow"><div class="node"><span class="symbol">01</span><b>教師分享</b><p>投影 QR 碼<br>顯示該看板六位代碼</p></div><span class="arrow">→</span><div class="node"><span class="symbol">02</span><b>學生登入</b><p>同網路掃碼或開連結<br>選自己的新北或 Google 帳號</p></div><span class="arrow">→</span><div class="node"><span class="symbol">03</span><b>首次加入</b><p>輸入六位班級代碼<br>以後從「我的看板」選課</p></div></div>${note("重新產生代碼後，舊代碼失效；已加入的有效成員保留課程資格。換電腦或網卡位址後，請重新分享連結與 QR 碼。")}`,
-  ),
-  section(
-    "03 / 開始授課",
-    "用一篇貼文，完成授課前驗收。",
-    "老師與學生各一個帳號，加上另一台學生裝置。",
+    "帶走",
+    "把工具與教學，一起帶回課堂",
+    "公開觀看不需登入；離線包解壓縮即可開啟 HTML",
     split(
-      `<ul class="checklist"><li>教師看到正確姓名、Email 與課程。</li><li>學生能加入指定課程並送出貼文。</li><li>老師能看見貼文；若開審核，先核准。</li><li>雙方重新整理後仍看到內容。</li><li>圖片、PDF 與下載附件都能開啟。</li></ul>`,
-      `<div class="diagram"><p class="label">FIRST CLASS CHECK</p><h2>先兩人，<br>再全班。</h2><p class="lead">若學生無法連入，先確認電腦喚醒、程式運作、相同網段與校方防火牆規則。</p>${note("不需關閉整體防火牆。請由資訊人員依校園政策處理 TCP 43110 與 Wi-Fi 裝置隔離。")}</div>`,
-    ),
-  ),
-  section(
-    "03 / 開始授課",
-    "把教學工具，交給課程需要。",
-    "教師可在齒輪設定裡開關功能、安排活動時間與管理參與者。",
-    `<div class="shelf"><article><span class="big-number">A</span><h3>分享與閱讀</h3><p>文字、附件、20 張相片集、YouTube、PDF 放大閱讀；欄位與貼文可拖曳排序。</p></article><article><span class="big-number">B</span><h3>回應與共創</h3><p>留言與回覆、四種表情反應、投票、文字雲、滿版六色便利貼白板。</p></article><article><span class="big-number">C</span><h3>課堂管理</h3><p>協同教師、學生分組、欄位投稿權限、同儕互評、審核與活動起訖時間。</p></article></div>${note("Google Drive 選檔、Classroom 名單是選配服務，另需啟用 API 與授權範圍。基本投稿可先完成，不必一次設定所有整合。")}`,
-  ),
-  section(
-    "04 / 備份搬家",
-    "先選對：分享教材，還是搬整台課程？",
-    "兩種匯出各有用途，匯入方式也不同。",
-    `<table><thead><tr><th>需求</th><th>課程分享包</th><th>完整備份 ZIP</th></tr></thead><tbody><tr><td>從哪裡匯出</td><td>看板齒輪 → 課程分享</td><td>桌面管理 → 資料與備份</td></tr><tr><td>主要內容</td><td>課程貼文、附件、背景</td><td>全部看板、資料庫、附件與互動</td></tr><tr><td>留言與反應</td><td>不包含</td><td>包含已保存紀錄</td></tr><tr><td>匯入結果</td><td>建立新獨立看板</td><td>取代目的電腦全部看板</td></tr><tr><td>適用對象</td><td>把教材分享給另一位老師</td><td>原教師換機、備份與還原</td></tr></tbody></table>`,
-  ),
-  section(
-    "04 / 備份搬家",
-    "舊電腦：匯出一個完整 ZIP。",
-    "先暫停授課，讓要保存的內容與上傳都完成。",
-    split(
-      steps([
-        ["開啟「資料與備份」", "在 MyPad 桌面管理視窗操作。"],
-        ["按「匯出完整備份 ZIP」", "選擇資料目錄以外的位置，等待備份完成。"],
-        [
-          "保存到另一個安全位置",
-          "例如校方核准的備份設備；不要只留在原電腦同一顆磁碟。",
-        ],
-      ]),
-      shot("desktop-backup.png", "完整備份：資料與備份 → 匯出完整備份 ZIP", [
-        [13, 34, 1],
-        [38, 72, 2],
-      ]),
-    ),
-    {
-      foot: "備份包含學生資料且未加密，請妥善保管。未送出的草稿、未完成上傳與備份開始後的新資料不在本次快照內。",
-    },
-  ),
-  section(
-    "04 / 備份搬家",
-    "新電腦：選 ZIP，確認後還原。",
-    "先安裝 MyPad，只有使用 Google 時才須補上原教師的 Google 設定",
-    split(
-      steps([
-        ["按「匯入備份 ZIP」", "直接選擇完整 ZIP，不需要自行解壓縮。"],
-        [
-          "檢查數量與完整性",
-          "系統核對資料庫與附件，再列出看板、貼文及檔案數量。",
-        ],
-        [
-          "確認「還原並重新啟動」",
-          "按取消不改資料；確認後才取代全部看板，目的端原資料另存保留。",
-        ],
-      ]),
-      shot("desktop-backup.png", "完整還原：選擇 ZIP，再閱讀確認視窗", [
-        [75, 72, 1],
-      ]),
-    ),
-    {
-      foot: "這是整機還原，不合併兩台電腦的看板。若目的電腦設定為另一位教師，會拒絕匯入。",
-    },
-  ),
-  section(
-    "04 / 備份搬家",
-    "重新登入，核對內容，再分享新網址。",
-    "備份保留課程、加入資格與帳號綁定，目的電腦沿用自己的 Google 設定",
-    `<div class="shelf"><article><span class="big-number">1</span><h3>核對教學內容</h3><p>師生登入原帳號，檢查看板、貼文、留言、反應及背景，再重新整理確認。</p></article><article><span class="big-number">2</span><h3>開啟附件</h3><p>查看圖片，測試 PDF 翻頁，下載文字或其他檔案，確認內容可讀。</p></article><article><span class="big-number">3</span><h3>重新分享入口</h3><p>新電腦可能有不同 IP，請重新選網卡並分享網址／QR 碼，原班級代碼仍保留。</p></article></div>${note("ZIP 不包含 Google 密鑰、登入 session、額外授權 token、舊網卡位址或 TLS 私鑰。請在目的電腦自行完成必要設定與登入。")}`,
-  ),
-  section(
-    "驗證紀錄",
-    "過往還原驗證，保留完整紀錄。",
-    "2026.12.07 · v1.0.6 實際安裝版 · 真實教師與學生 Google 帳號",
-    `<div class="metric-row"><article><strong>3</strong><span>還原看板</span></article><article><strong>3</strong><span>保存貼文</span></article><article><strong>4</strong><span>附件／背景檔案雜湊相符</span></article></div><div class="shelf" style="margin-top:28px"><article><h3>身分與互動</h3><p>師生角色正確；留言、回覆、貼文暖心與留言加油反應完整。</p></article><article><h3>檔案與重整</h3><p>圖片可開啟、PDF 可翻頁、文字下載相符；雙方重整後仍保留。</p></article><article><h3>原課程保護</h3><p>原資料庫邏輯資料與檔案雜湊未變；還原測試使用獨立資料目錄。</p></article></div>`,
-    {
-      foot: "此頁為歷史驗收：同一台 Windows 的隔離目錄，尚未在第二台實體電腦完成整套還原。本次 v1.0.9-beta.1 另通過 90 項自動測試及打包程式 ZIP 還原／重啟檢查。",
-      source: external(
-        REPO + "/blob/main/docs/VALIDATION.md",
-        "完整驗證紀錄與限制",
-      ),
-    },
-  ),
-  section(
-    "疑難排解",
-    "遇到問題，從對應環節檢查。",
-    "先確認是哪一段失敗，再處理該段設定。",
-    `<table><thead><tr><th>畫面或狀況</th><th>優先檢查</th></tr></thead><tbody><tr><td>登入位址尚未授權</td><td>在 Firebase 已授權網域加入目前的校園 IP，不含 http 或連接埠。</td></tr><tr><td>登入視窗未開啟／拒絕存取</td><td>由本人檢查彈出視窗設定、Google 提供者是否啟用及學校帳號政策。</td></tr><tr><td>學生打不開網址</td><td>教師程式是否運作、網卡是否正確、同網段與 TCP 43110 規則。</td></tr><tr><td>班級代碼不正確</td><td>核對看板名稱與最新六位代碼，確認沒有開到另一門課。</td></tr><tr><td>換機後看不到課程</td><td>是否匯入完整 ZIP、完成 Firebase 設定，並用原教師／學生帳號登入？</td></tr></tbody></table>`,
-  ),
-  section(
-    "Firebase 師生實測",
-    "換了登入方式，課程完整保留。",
-    "2026.12.09 · v1.0.9-beta.1 · 獨立測試資料，不影響原課程",
-    `<div class="metric-row"><article><strong>2</strong><span>教師可見看板</span></article><article><strong>4</strong><span>原貼文逐筆相符</span></article><article><strong>90</strong><span>自動測試通過</span></article></div><div class="shelf" style="margin-top:28px"><article><h3>電腦登入與重整</h3><p>真實師生登入，沿用原 Google 身分；學生只見已加入課程，教師權限正確。</p></article><article><h3>手機投稿與保存</h3><p>使用者回報手機登入、投稿及重整成功；服務端核對新貼文與原作者。</p></article><article><h3>原資料與附件</h3><p>原正式看板未變，老師可開啟原圖片。另一位學生的待審核附件仍受權限保護。</p></article></div>`,
-    {
-      foot: "手機平台未回報，不宣稱所有 Android／iOS 均已驗收。新北學生、250 人負載及 Firebase 選配服務的真人驗收仍待完成，維持教師試用版。",
-      source: external(REPO + "/blob/main/docs/releases/v1.0.9-beta.1.md", "本版驗收結果與適用範圍"),
-    },
-  ),
-  section(
-    "完成",
-    "把設定收好，讓下一堂課更從容。",
-    "安裝教學可離線閱讀；下載程式、帳號登入與外部影片仍需網際網路。",
-    split(
-      `<div class="resource-list">${external(RELEASE, "下載 v1.0.9-beta.1 安裝程式與校驗碼")}${external(DOWNLOAD + "MyPad-Standalone-Guide-1.0.9-beta.1.zip", "下載完整離線說明包（含兩套簡報）")}${external(REPO + "/blob/main/docs/INSTALL.md", "查看完整安裝與選配服務說明")}${external(REPO + "/blob/main/docs/VALIDATION.md", "查看實測紀錄與適用限制")}${external(REPO, "GitHub 原始碼與問題回報")}</div>`,
-      `<div>${qr}${note("本版為教師試用版。未完成 250 人同時負載驗收，也不保證全班五秒同步；請先在您的校園環境完成師生操作驗收。")}</div>`,
+      '<div class="actions">' +
+        external(RELEASE, "Windows 與派送包 ↗", "button") +
+        external(
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.10-beta.2.zip",
+          "完整離線指南 ↓",
+          "button secondary",
+        ) +
+        "</div><p>" +
+        external(REPO + "/blob/main/docs/INSTALL.md", "安裝說明 ↗") +
+        "　" +
+        external(
+          REPO + "/blob/main/docs/SCHOOL-DEPLOYMENT.md",
+          "資訊組派送 ↗",
+        ) +
+        "</p><p>" +
+        external(REPO + "/blob/main/docs/AI-HANDOFF.md", "AI 工作交接 ↗") +
+        "　" +
+        external(
+          REPO + "/blob/main/docs/AI-HANDOFF-PROMPT.md",
+          "AI 接手提示詞 ↗",
+        ) +
+        "</p>" +
+        note("兩種配色內容相同；方向鍵換頁、F 全螢幕、Esc 返回。"),
+      '<div class="diagram">' + qr + "</div>",
     ),
   ),
 ];

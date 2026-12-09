@@ -1,7 +1,7 @@
 {
   "name": "mypad-standalone",
-  "version": "1.0.9-beta.1",
-  "description": "MyPad Windows 11 共學牆：新北與 Google 登入、SQLite 與校園網路教學",
+  "version": "1.0.10-beta.2",
+  "description": "MyPad Windows 11 新北教育帳號專用共學牆：本機 SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
   "type": "module",
@@ -17,7 +17,6 @@
   "dependencies": {
     "express": "5.3.0",
     "fflate": "0.8.3",
-    "jose": "6.3.0",
     "node-forge": "1.4.4",
     "openid": "2.0.19",
     "pdfjs-dist": "6.5.438",
@@ -29,7 +28,6 @@
     "electron": "45.6.1",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
-    "firebase": "13.4.0",
     "happy-dom": "21.0.4",
     "playwright": "1.65.2",
     "prettier": "3.10.2"
@@ -54,7 +52,8 @@
       "licenses/**"
     ],
     "asarUnpack": [
-      "dist/**"
+      "dist/**",
+      "src/desktop/help.html"
     ],
     "win": {
       "target": [

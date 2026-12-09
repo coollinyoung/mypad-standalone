@@ -1,16 +1,383 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MyPad Windows 11 共學牆：安裝在教師電腦，學生用同一校園網路加入。下載與逐步安裝說明。"><title>MyPad｜把課堂，連在一起。</title><link rel="stylesheet" href="site.css"></head>
-<body>
-<header class="nav"><a class="brand" href="#">M<span>MyPad<small>WINDOWS CLASSROOM</small></span></a><nav><a href="#start">開始使用</a><a href="#setup">登入設定</a><a href="installation/">安裝簡報</a><a href="https://github.com/coollinyoung/mypad-standalone">GitHub ↗</a></nav></header>
-<main>
-<section class="hero"><div><p class="eyebrow">為教師而設計 · WINDOWS 11</p><h1>把課堂，<br><em>連在一起。</em></h1><p class="intro">一台教師電腦，一個共學空間。<br>讓每個學生的想法，都有自己的位置。</p><div class="actions"><a class="primary" href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe">下載 Windows 安裝程式 <span>↓</span></a><a class="textlink" href="#start">從這裡開始 →</a></div><p class="caption">v1.0.9-beta.1 教師試用版 · x64 · 不需自行建置</p></div><div class="hero-art" aria-hidden="true"><div class="mini-top"><span>我的教學空間</span><i>● ● ●</i></div><div class="mini-label">今天，我們一起探索</div><div class="mini-columns"><div><b>觀察與提問</b><article class="note blue">如果世界上<br>沒有網路？<small>記錄你的第一個想法</small></article><article class="note white">讓問題<br>成為學習的起點。</article></div><div><b>我們的發現</b><article class="note cream">每一個觀點，<br>都值得被看見。<small>與同學交換回饋 ♡</small></article><div class="add">＋</div></div></div><div class="art-footer"><span>新北 / GOOGLE 登入</span><span>資料留在教師電腦 ↗</span></div></div></section>
-<div class="facts"><div><b>01</b><span>教師電腦安裝<br><small>內建 SQLite 資料庫</small></span></div><div><b>02</b><span>學生瀏覽器加入<br><small>同一校園網路／Wi-Fi</small></span></div><div><b>03</b><span>新北或 Google 帳號<br><small>保留教師與學生權限</small></span></div></div>
-<section class="section"><div class="section-heading"><p class="eyebrow">INSTALLATION, STEP BY STEP</p><h2>兩種配色，同一份清楚的安裝指引。</h2><p>27 頁 HTML 簡報，從下載、新北登入與 Google 選配設定、學生連線，一路帶到完整 ZIP 備份與換機還原。可公開觀看與離線開啟。</p></div><div class="actions"><a class="primary" href="installation/blue.html">霧藍・光白 →</a><a class="secondary" href="installation/forest.html">墨綠・米金 →</a><a class="textlink" href="installation/">QR 碼與離線簡報下載 ↗</a></div></section><section id="start" class="section"><div class="section-heading"><p class="eyebrow">START HERE</p><h2>四步，開始您的共學課堂。</h2><p>安裝一次，日後開啟程式即可授課。官方帳號登入與授權由教師親自完成。</p></div><div class="steps"><article><span class="number">1</span><h3>安裝 MyPad</h3><p>下載 Windows x64 安裝程式，依畫面完成安裝。Node.js、資料庫與 PDF 閱讀器已包含。</p></article><article><span class="number">2</span><h3>選擇登入方式</h3><p>新北教師直接從桌面登入並建立教學空間。需要 Google 登入時，設定自己的 Firebase Authentication，保留所有師生 Google 登入。</p></article><article><span class="number">3</span><h3>準備課程</h3><p>按「開啟教師看板」登入。選擇課程、新建空白牆，或匯入其他教師的課程包。</p></article><article><span class="number">4</span><h3>邀請學生</h3><p>選擇校園網路，分享看板 QR 碼及六位代碼。保持電腦喚醒，讓學生用自己的帳號加入。</p></article></div></section>
-<section class="showcase"><div><p class="eyebrow">YOUR CLASSROOM, YOUR COMPUTER</p><h2>教學空間，<br>由您掌握。</h2><p>完整教學畫面在一般瀏覽器開啟，桌面程式負責連線與資料。課程、附件及備份保存於教師電腦。</p><ul><li>多課程看板與協同教師</li><li>便利貼、文字雲、投票與分組</li><li>留言、反應、互評與活動時間</li><li>獨立附件複製與完整備份</li></ul></div><a href="assets/desktop-classroom.png"><img src="assets/desktop-classroom.png" alt="MyPad Windows 管理介面的實際測試畫面" loading="lazy"></a></section>
-<section id="ntpc" class="section"><div class="section-heading"><p class="eyebrow">NEW TAIPEI CITY LOGIN</p><h2>新北教師，用校務帳號開始。</h2><p>全新安裝選「新北市教育帳號」，按「使用新北帳號建立教學空間」，親自完成官方驗證後即可建立課程。基本功能不需 Google Cloud 設定。</p></div><div class="actions"><a class="primary" href="installation/blue.html#6">查看新北安裝步驟 →</a><a class="textlink" href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/NTPC-LOGIN.md">已有 Google 課程？先綁定帳號 ↗</a></div><p>教師 Google／新北帳號綁定、重新登入與重整已通過實測；新北學生目前只有模擬驗證，仍需真實學生帳號完成校園驗收。</p></section><section id="setup" class="section"><div class="section-heading"><p class="eyebrow">FIREBASE GOOGLE LOGIN</p><h2>自己的登入設定，自己的教學空間。</h2><p>使用教師自己的 Firebase Authentication，不需自有網域、DNS 或作者 GitHub 登入中繼。課程與附件仍在老師電腦。</p></div><div class="setup-layout"><div class="instructions"><article><span class="number">1</span><div><h3>建立 Firebase 專案</h3><p>Authentication 啟用 Google，選自己的支援 Email 並儲存。</p></div></article><article><span class="number">2</span><div><h3>註冊網頁應用程式</h3><p>不用 Firebase Hosting。複製 firebaseConfig，貼到 MyPad 桌面設定。</p></div></article><article><span class="number">3</span><div><h3>加入授權位址</h3><p>新增 localhost、127.0.0.1 與教師電腦校園 IP，只填位址，不含連接埠。</p></div></article><article><span class="number">4</span><div><h3>師生登入，開始授課</h3><p>填原教師 Email 並儲存。用一般瀏覽器登入，再用同網路手機投稿與重整。</p></div></article><a class="textlink" href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md">完整安裝與疑難排解 →</a></div><figure><a href="assets/desktop-google-setup.png"><img src="assets/desktop-google-setup.png" alt="Firebase 本機設定實際畫面" loading="lazy"></a><figcaption>本機程式實際畫面，網路位址為文件範例。</figcaption></figure></div></section>
-<section id="backup" class="section"><div class="section-heading"><p class="eyebrow">TAKE YOUR CLASSROOM WITH YOU</p><h2>換一台電腦，課程繼續。</h2><p>完整備份包含全部看板、資料庫、附件、背景及互動紀錄。Google 密鑰與登入狀態不隨 ZIP 搬移。</p></div><div class="steps"><article><span class="number">1</span><h3>匯出 ZIP</h3><p>舊電腦的「資料與備份」按「匯出完整備份 ZIP」，選擇位置並等待完成。</p></article><article><span class="number">2</span><h3>帶到新電腦</h3><p>安裝 MyPad。新北登入的備份可直接匯入；使用 Google 時須保留或補上原教師設定。</p></article><article><span class="number">3</span><h3>選 ZIP 還原</h3><p>按「匯入備份 ZIP」，不必解壓縮。檢查完成後確認取代全部看板，原資料會另存保留。</p></article><article><span class="number">4</span><h3>繼續教學</h3><p>重新啟動並登入原帳號，檢查課程及附件。分享新電腦的網址與 QR 碼。</p></article></div><p><a class="textlink" href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md#6-一鍵-zip-備份與換電腦還原">完整搬移說明與注意事項 →</a></p><a href="assets/desktop-backup.png"><img style="width:100%;border-radius:20px" src="assets/desktop-backup.png" alt="桌面資料與備份：匯出完整備份 ZIP 與匯入備份 ZIP" loading="lazy"></a></section>
-<section class="notice"><p class="eyebrow">BEFORE YOUR FIRST CLASS</p><h2>試用版的驗證範圍，清楚告訴您。</h2><div class="notice-grid"><div><h3>已完成</h3><p>90 項自動測試。Firebase 真實師生登入與電腦重整通過，使用者回報手機登入、投稿與重整成功，服務端已核對新貼文與作者。原有 2 個看板、4 篇貼文與附件保持完整。手機系統／瀏覽器版本未回報。以下為先前版本的驗收：真人教師 Google／新北綁定與重整後，共用相同 3 個看板、3 篇貼文與 4 份附件／背景；PDF 翻頁、圖片、文字下載與教師分組管理讀取均通過。綁定實測使用獨立資料目錄，原課程未變更。新北學生流程只有模擬驗證。前版另已完成真實師生 ZIP 還原與重整驗收，貼文、留言、反應及附件完整，原課程不受影響。還原實測使用同一台 Windows 的隔離環境。真實 Google 師生登入、學生投稿、老師核准，以及雙方重新整理後保留登入與內容。桌面捷徑固定開啟「我的看板」，同一瀏覽器在有效登入期間另開分頁可恢復身分。學生首次輸入六位代碼加入；師生登入主入口後，都會顯示「我的看板」卡片清單，搜尋並選擇要進入的課程，不需重複輸入代碼。</p></div><div><h3>仍需現場驗收</h3><p>新北學生帳號登入與投稿仍待真人驗收。Google 手機選課與重整已由使用者確認，投稿也在伺服器保存；各校網路仍需現場驗收，未進行 250 人負載測試。預設 HTTP 不加密，請使用受信任網路或由校方配置 TLS。</p></div></div><p class="caption">新北與 Google 登入都需要網際網路。安裝檔未簽章，請核對 Release 的 SHA-256；不需關閉 Windows 防護。</p><a href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md">查看完整測試與限制 ↗</a></section>
-<section class="download section"><p class="eyebrow">READY WHEN YOU ARE</p><h2>下一堂課，從這裡開始。</h2><div class="actions"><a class="primary" href="https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.9-beta.1">下載安裝程式與校驗碼 ↗</a><a class="secondary" href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/MyPad-Standalone-Guide-1.0.9-beta.1.zip">下載離線說明包 ↓</a></div></section>
-</main><footer><span>MyPad Standalone · coollinyoung · 2026</span><a href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md">資料與隱私說明</a><a href="https://github.com/coollinyoung/mypad">原 Google 版 MyPad ↗</a></footer>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="MyPad Windows 11 共學牆：安裝在教師電腦，學生用同一校園網路加入。下載與逐步安裝說明。"
+    />
+    <title>MyPad｜把課堂，連在一起。</title>
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#"
+        >M<span>MyPad<small>WINDOWS CLASSROOM</small></span></a
+      >
+      <nav>
+        <a href="#start">開始使用</a><a href="#setup">登入設定</a
+        ><a href="installation/">安裝簡報</a
+        ><a href="https://github.com/coollinyoung/mypad-standalone">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">為教師而設計 · WINDOWS 11</p>
+          <h1>把課堂，<br /><em>連在一起。</em></h1>
+          <p class="intro">
+            一台教師電腦，一個共學空間。<br />讓每個學生的想法，都有自己的位置。
+          </p>
+          <div class="actions">
+            <a
+              class="primary"
+              href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-Standalone-Setup-1.0.10-beta.2-x64.exe"
+              >下載 Windows 安裝程式 <span>↓</span></a
+            ><a class="textlink" href="#start">從這裡開始 →</a>
+          </div>
+          <p class="caption">v1.0.10-beta.2 教師試用版 · x64 · 不需自行建置</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="mini-top"><span>我的教學空間</span><i>● ● ●</i></div>
+          <div class="mini-label">今天，我們一起探索</div>
+          <div class="mini-columns">
+            <div>
+              <b>觀察與提問</b>
+              <article class="note blue">
+                如果世界上<br />沒有網路？<small>記錄你的第一個想法</small>
+              </article>
+              <article class="note white">讓問題<br />成為學習的起點。</article>
+            </div>
+            <div>
+              <b>我們的發現</b>
+              <article class="note cream">
+                每一個觀點，<br />都值得被看見。<small>與同學交換回饋 ♡</small>
+              </article>
+              <div class="add">＋</div>
+            </div>
+          </div>
+          <div class="art-footer">
+            <span>新北教育帳號登入</span><span>資料留在教師電腦 ↗</span>
+          </div>
+        </div>
+      </section>
+      <div class="facts">
+        <div>
+          <b>01</b
+          ><span>教師電腦安裝<br /><small>內建 SQLite 資料庫</small></span>
+        </div>
+        <div>
+          <b>02</b
+          ><span>學生瀏覽器加入<br /><small>同一校園網路／Wi-Fi</small></span>
+        </div>
+        <div>
+          <b>03</b
+          ><span>新北教育帳號<br /><small>保留教師與學生權限</small></span>
+        </div>
+      </div>
+      <section class="section">
+        <div class="section-heading">
+          <p class="eyebrow">INSTALLATION, STEP BY STEP</p>
+          <h2>兩種配色，同一份清楚的安裝指引。</h2>
+          <p>
+            27 頁 HTML
+            簡報，從下載、新北免填設定登入、資訊組派送、縮圖與學生連線，一路帶到完整
+            ZIP 備份與換機還原。可公開觀看與離線開啟。
+          </p>
+        </div>
+        <div class="actions">
+          <a class="primary" href="installation/blue.html">霧藍・光白 →</a
+          ><a class="secondary" href="installation/forest.html">墨綠・米金 →</a
+          ><a class="textlink" href="installation/">QR 碼與離線簡報下載 ↗</a>
+        </div>
+      </section>
+      <section id="start" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">START HERE</p>
+          <h2>四步，開始您的共學課堂。</h2>
+          <p>
+            安裝一次，日後開啟程式即可授課。官方帳號登入與授權由教師親自完成。
+          </p>
+        </div>
+        <div class="steps">
+          <article>
+            <span class="number">1</span>
+            <h3>安裝 MyPad</h3>
+            <p>
+              下載 Windows x64 安裝程式，依畫面完成安裝。Node.js、資料庫與 PDF
+              閱讀器已包含。
+            </p>
+          </article>
+          <article>
+            <span class="number">2</span>
+            <h3>使用新北教育帳號</h3>
+            <p>
+              按桌面程式「使用新北帳號建立教學空間」，本人完成官方驗證。無須填寫
+              OAuth、Firebase 或 DNS 設定。
+            </p>
+          </article>
+          <article>
+            <span class="number">3</span>
+            <h3>準備課程</h3>
+            <p>
+              按「開啟教師看板」登入。選擇課程、新建空白牆，或匯入其他教師的課程包。
+            </p>
+          </article>
+          <article>
+            <span class="number">4</span>
+            <h3>邀請學生</h3>
+            <p>
+              選擇校園網路，分享看板 QR
+              碼及六位代碼。保持電腦喚醒，讓學生用自己的帳號加入。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="showcase">
+        <div>
+          <p class="eyebrow">YOUR CLASSROOM, YOUR COMPUTER</p>
+          <h2>教學空間，<br />由您掌握。</h2>
+          <p>
+            完整教學畫面在一般瀏覽器開啟，桌面程式負責連線與資料。課程、附件及備份保存於教師電腦。
+          </p>
+          <ul>
+            <li>多課程看板與協同教師</li>
+            <li>便利貼、文字雲、投票與分組</li>
+            <li>留言、反應、互評與活動時間</li>
+            <li>獨立附件複製與完整備份</li>
+          </ul>
+        </div>
+        <a href="assets/board-previews-75.png"
+          ><img
+            src="assets/board-previews-75.png"
+            alt="MyPad Windows 管理介面的實際測試畫面"
+            loading="lazy"
+        /></a>
+      </section>
+      <section id="setup" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">NEW TAIPEI CITY LOGIN</p>
+          <h2>新北教師，登入就開始教學。</h2>
+          <p>
+            本版只用新北教育帳號。全新安裝從桌面程式發起首次教師認領，官方驗證後建立空間。課程、附件及名單保存於教師電腦。
+          </p>
+        </div>
+        <div class="setup-layout">
+          <div class="instructions">
+            <article>
+              <span class="number">1</span>
+              <div>
+                <h3>安裝、點捷徑</h3>
+                <p>
+                  使用新北帳號建立教學空間，不用準備 GitHub 帳號或登入中繼網站。
+                </p>
+              </div>
+            </article>
+            <article>
+              <span class="number">2</span>
+              <div>
+                <h3>舊課程先備份</h3>
+                <p>
+                  已有新北綁定可直接登入；未綁定的原 Google
+                  身分，透過「舊帳號轉換」由本機管理員核對後建立對應。
+                </p>
+              </div>
+            </article>
+            <article>
+              <span class="number">3</span>
+              <div>
+                <h3>保留教材與權限</h3>
+                <p>
+                  保留歷史作者、課程、附件及已匯入的學生名單；Google／Firebase
+                  登入、Drive 選檔與 Classroom API 已移除。
+                </p>
+              </div>
+            </article>
+            <a class="textlink" href="installation/blue.html#6"
+              >查看逐步登入與轉換 →</a
+            >
+          </div>
+          <figure>
+            <a href="assets/desktop-ntpc-only.png"
+              ><img
+                src="assets/desktop-ntpc-only.png"
+                alt="新北專用版桌面管理介面，網路位址為範例"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              v1.0.10-beta.2 實際隔離畫面；位址為文件範例。
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-heading">
+          <p class="eyebrow">MORE ROOM FOR IDEAS</p>
+          <h2>教材看得見，課程看得更完整。</h2>
+          <p>
+            公開連結自動顯示封面，PDF 顯示第一頁，其他文件顯示類型卡。右下角
+            50%～150% 縮放滑桿讓更多欄位同時呈現；齒輪最上方就是班級 QR 碼。
+          </p>
+        </div>
+        <div class="actions">
+          <a class="primary" href="installation/blue.html#11"
+            >看看三項新功能 →</a
+          ><a
+            class="textlink"
+            href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/POST-PREVIEWS-ZOOM-QR.md"
+            >操作及預覽限制 ↗</a
+          >
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-heading">
+          <p class="eyebrow">FOR SCHOOL IT</p>
+          <h2>資訊組統一派送，教師免填設定。</h2>
+          <p>
+            派送包提供同版安裝程式、PowerShell 腳本、安裝說明及校驗碼。支援 /S
+            /allusers；安裝後不以 SYSTEM 啟動，教師日後從自己的 Windows
+            帳號登入。
+          </p>
+        </div>
+        <div class="actions">
+          <a
+            class="primary"
+            href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-NTPC-IT-Deployment-1.0.10-beta.2.zip"
+            >下載資訊組派送包 ↓</a
+          ><a
+            class="textlink"
+            href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/SCHOOL-DEPLOYMENT.md"
+            >網路與派送說明 ↗</a
+          >
+        </div>
+      </section>
+      <section id="backup" class="section">
+        <div class="section-heading">
+          <p class="eyebrow">TAKE YOUR CLASSROOM WITH YOU</p>
+          <h2>換一台電腦，課程繼續。</h2>
+          <p>
+            完整備份包含全部看板、資料庫、附件、背景及互動紀錄。完整 ZIP
+            保留新北身分對應，不包含登入狀態或舊服務密鑰。
+          </p>
+        </div>
+        <div class="steps">
+          <article>
+            <span class="number">1</span>
+            <h3>匯出 ZIP</h3>
+            <p>
+              舊電腦的「資料與備份」按「匯出完整備份 ZIP」，選擇位置並等待完成。
+            </p>
+          </article>
+          <article>
+            <span class="number">2</span>
+            <h3>帶到新電腦</h3>
+            <p>
+              安裝同版
+              MyPad，保管好備份。目的端已有課程時，先匯出一份，再進行還原。
+            </p>
+          </article>
+          <article>
+            <span class="number">3</span>
+            <h3>選 ZIP 還原</h3>
+            <p>
+              按「匯入備份
+              ZIP」，不必解壓縮。檢查完成後確認取代全部看板，原資料會另存保留。
+            </p>
+          </article>
+          <article>
+            <span class="number">4</span>
+            <h3>繼續教學</h3>
+            <p>
+              重新啟動並登入原帳號，檢查課程及附件。分享新電腦的網址與 QR 碼。
+            </p>
+          </article>
+        </div>
+        <p>
+          <a
+            class="textlink"
+            href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md"
+            >完整搬移說明與注意事項 →</a
+          >
+        </p>
+        <a href="assets/desktop-ntpc-backup.png"
+          ><img
+            style="width: 100%; border-radius: 20px"
+            src="assets/desktop-ntpc-backup.png"
+            alt="桌面資料與備份：匯出完整備份 ZIP 與匯入備份 ZIP"
+            loading="lazy"
+        /></a>
+      </section>
+      <section class="notice">
+        <p class="eyebrow">BEFORE YOUR FIRST CLASS</p>
+        <h2>驗證範圍，清楚告訴您。</h2>
+        <div class="notice-grid">
+          <div>
+            <h3>已完成</h3>
+            <p>
+              78 項自動測試，以及打包啟動、第二次開啟首頁、ZIP
+              匯出／取消／還原／重啟通過。縮圖、縮放、跨欄拖曳與 QR
+              權限以合成師生測試。beta.1
+              隔離環境的真人新北教師既有綁定登入、重整及 3 看板、3 貼文、4
+              附件／背景保存通過。
+            </p>
+          </div>
+          <div>
+            <h3>仍需現場驗收</h3>
+            <p>
+              學生真人跨裝置測試依使用者要求略過；beta.2
+              未重做官方真人登入。首次認領及未綁定轉換為自動／打包模擬。學校派送系統、第二台實體
+              Windows 靜默安裝、原機覆蓋升級及 250
+              人負載尚未驗收，請先校內試點。
+            </p>
+          </div>
+        </div>
+        <p class="caption">
+          試用版・新北官方登入需要網際網路。預設 HTTP
+          限受信任區網；安裝檔未簽章，請依校方政策。雲端版未改動。
+        </p>
+        <a
+          href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md"
+          >完整驗證與限制 ↗</a
+        >
+      </section>
+      <section class="download section">
+        <p class="eyebrow">READY WHEN YOU ARE</p>
+        <h2>下一堂課，從這裡開始。</h2>
+        <div class="actions">
+          <a
+            class="primary"
+            href="https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2"
+            >下載安裝程式與校驗碼 ↗</a
+          ><a
+            class="secondary"
+            href="https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-Standalone-Guide-1.0.10-beta.2.zip"
+            >下載離線說明包 ↓</a
+          >
+        </div>
+      </section>
+      <section class="section">
+        <p class="eyebrow">CONTINUE THE WORK</p>
+        <h2>讓下一位維護者，從正確版本開始。</h2>
+        <div class="actions">
+          <a
+            class="secondary"
+            href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF.md"
+            >AI 工作交接手冊 ↗</a
+          ><a
+            class="textlink"
+            href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md"
+            >複製 AI 接手提示詞 ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>MyPad Standalone · coollinyoung · 2026</span
+      ><a
+        href="https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md"
+        >資料與隱私說明</a
+      ><a href="https://github.com/coollinyoung/mypad">原 Google 版 MyPad ↗</a>
+    </footer>
+  </body>
+</html>

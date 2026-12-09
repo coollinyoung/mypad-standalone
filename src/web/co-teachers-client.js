@@ -10,8 +10,8 @@
  */
 export function setupCoTeachers({ api, context, id, store, apply, handle }) {
   const $ = (n) => document.getElementById(n),
-    dialog = $('coTeachersDialog'),
-    confirm = $('coTeacherConfirm');
+    dialog = $("coTeachersDialog"),
+    confirm = $("coTeacherConfirm");
   let busy = false,
     roster = null,
     pending = null,
@@ -19,18 +19,18 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
     generation = 0,
     choice = null;
   const allowed = () =>
-    context().board?.role === 'teacher' &&
+    context().board?.role === "teacher" &&
     !context().board?.studentView &&
     !context().board?.deleted &&
     !document.body.dataset.embed;
-  const key = () => 'mypad:co-teacher:' + context().identity?.sub;
+  const key = () => "mypad:co-teacher:" + context().identity?.sub;
   // 切換帳號時只讀取該帳號尚未確認的操作；角色或檢視模式不允許時立即關閉管理視窗。
   function sync() {
-    $('coTeachersButton').hidden = !allowed();
+    $("coTeachersButton").hidden = !allowed();
     if (sub !== context().identity?.sub) {
       sub = context().identity?.sub;
       try {
-        pending = JSON.parse(store.get(key()) || 'null');
+        pending = JSON.parse(store.get(key()) || "null");
       } catch {
         pending = null;
       }
@@ -43,53 +43,76 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
   }
   // 讀取或保存期間禁止重複操作；未取得名單版號之前，也不能送出新增要求。
   function controls() {
-    $('coTeacherAdd').disabled = busy || !!pending || !roster || !allowed();
-    $('coTeacherEmail').disabled = busy || !!pending;
-    $('coTeacherCopyLink').disabled = busy || !$('coTeacherLink').value || !allowed();
-    $('coTeacherRetry').hidden = !pending;
-    $('coTeacherRetry').disabled = busy;
-    $('coTeacherConfirmYes').disabled = busy;
-    $('coTeacherConfirmNo').disabled = busy;
-    for (const b of $('coTeachersList').querySelectorAll('button'))
+    $("coTeacherAdd").disabled = busy || !!pending || !roster || !allowed();
+    $("coTeacherEmail").disabled = busy || !!pending;
+    $("coTeacherCopyLink").disabled =
+      busy || !$("coTeacherLink").value || !allowed();
+    $("coTeacherRetry").hidden = !pending;
+    $("coTeacherRetry").disabled = busy;
+    $("coTeacherConfirmYes").disabled = busy;
+    $("coTeacherConfirmNo").disabled = busy;
+    for (const b of $("coTeachersList").querySelectorAll("button"))
       b.disabled = busy || !!pending || !allowed();
   }
   // 以文字節點顯示姓名與 Email，避免姓名中的 HTML 被當成網頁執行。
   function paint() {
-    const list = $('coTeachersList');
+    const list = $("coTeachersList");
     list.replaceChildren();
-    function person(name, email, role, isMe, removable) {
-      const row = document.createElement('div');
-      row.className = 'co-teacher-row';
-      const label = document.createElement('div');
-      label.className = 'co-teacher-identity';
-      const title = document.createElement('strong');
-      title.className = 'co-teacher-name';
-      title.textContent = name || '尚未取得姓名';
-      const account = document.createElement('span');
-      account.className = 'co-teacher-email';
-      account.textContent = email || '尚未取得帳號';
-      const badge = document.createElement('span');
-      badge.className = 'co-teacher-role';
-      badge.textContent = role + (isMe ? ' · 您' : '');
+    const select = $("coTeacherEmail");
+    select.replaceChildren();
+    const empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = "請選擇已加入的新北教師";
+    select.append(empty);
+    for (const person of roster?.candidates || []) {
+      const option = document.createElement("option");
+      option.value = person.sub;
+      option.textContent = [person.name, person.email, person.school]
+        .filter(Boolean)
+        .join(" · ");
+      select.append(option);
+    }
+    function person(name, email, role, isMe, removable, sub = null) {
+      const row = document.createElement("div");
+      row.className = "co-teacher-row";
+      const label = document.createElement("div");
+      label.className = "co-teacher-identity";
+      const title = document.createElement("strong");
+      title.className = "co-teacher-name";
+      title.textContent = name || "尚未取得姓名";
+      const account = document.createElement("span");
+      account.className = "co-teacher-email";
+      account.textContent = email || "尚未取得帳號";
+      const badge = document.createElement("span");
+      badge.className = "co-teacher-role";
+      badge.textContent = role + (isMe ? " · 您" : "");
       label.append(title, account, badge);
       row.append(label);
       if (removable) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'secondary small';
-        b.textContent = '移除';
-        b.setAttribute('aria-label', '移除協同教師 ' + email);
-        b.onclick = () => ask('remove', email);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "secondary small";
+        b.textContent = "移除";
+        b.setAttribute("aria-label", "移除協同教師 " + email);
+        b.onclick = () =>
+          ask("remove", sub ? { sub, email, name } : { email, name });
         row.append(b);
       }
       list.append(row);
     }
-    person(roster?.ownerName, roster?.ownerEmail, '原授課教師', roster?.isOwner, false);
-    for (const t of roster?.teachers || []) person(t.name, t.email, '協同教師', t.isMe, !t.isMe);
+    person(
+      roster?.ownerName,
+      roster?.ownerEmail,
+      "原授課教師",
+      roster?.isOwner,
+      false,
+    );
+    for (const t of roster?.teachers || [])
+      person(t.name, t.email, "協同教師", t.isMe, !t.isMe, t.sub);
     if (!roster?.teachers?.length) {
-      const empty = document.createElement('p');
-      empty.className = 'hint';
-      empty.textContent = '目前尚未加入協同教師。';
+      const empty = document.createElement("p");
+      empty.className = "hint";
+      empty.textContent = "目前尚未加入協同教師。";
       list.append(empty);
     }
     controls();
@@ -101,27 +124,28 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
       run = ++generation;
     busy = true;
     roster = null;
-    $('coTeachersList').textContent = '正在載入教師名單…';
-    $('coTeacherLink').value = '';
-    $('coTeacherStatus').textContent = '';
+    $("coTeachersList").textContent = "正在載入教師名單…";
+    $("coTeacherLink").value = "";
+    $("coTeacherStatus").textContent = "";
     controls();
     try {
       const [r, share] = await Promise.all([
-        api('getCoTeachers', token),
-        api('getShareInfo', token),
+        api("getCoTeachers", token),
+        api("getShareInfo", token),
       ]);
       if (run !== generation || token !== context().token || !allowed()) return;
       roster = r;
-      $('coTeacherLink').value = share.url;
+      $("coTeacherLink").value = share.url;
       paint();
-      $('coTeacherStatus').textContent = pending
-        ? '上次設定尚未確認，請接續重試。'
-        : '加入後請把看板連結交給協同教師，以指定 Google 帳號登入即可。';
+      $("coTeacherStatus").textContent = pending
+        ? "上次設定尚未確認，請接續重試。"
+        : "請教師先以新北帳號加入課程，再選擇並授予此看板管理權限。";
     } catch (e) {
       if (run === generation) {
-        $('coTeachersList').replaceChildren();
-        $('coTeacherStatus').textContent = e.message || '讀取失敗，請重新開啟。';
-        if (e.code === 'LOGIN_REQUIRED') handle(e);
+        $("coTeachersList").replaceChildren();
+        $("coTeacherStatus").textContent =
+          e.message || "讀取失敗，請重新開啟。";
+        if (e.code === "LOGIN_REQUIRED") handle(e);
       }
     } finally {
       if (run === generation) {
@@ -131,15 +155,20 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
     }
   }
   // 先顯示即將授予或移除的權限，確認後才建立可重試的操作資料。
-  function ask(action, email) {
+  function ask(action, person) {
     if (!allowed() || busy || pending || !roster) return;
-    choice = { action, email };
-    $('coTeacherConfirmText').textContent =
-      action === 'add'
-        ? '將授予 ' +
+    if (!person) return;
+    const email = [person.name, person.email].filter(Boolean).join(" · ");
+    choice = {
+      action,
+      ...(person.sub ? { sub: person.sub } : { email: person.email }),
+    };
+    $("coTeacherConfirmText").textContent =
+      action === "add"
+        ? "將授予 " +
           email +
-          ' 此看板的完整教師管理功能，包含設定、審核、活動、複製、刪除與還原。是否加入？'
-        : '將移除 ' + email + ' 的協同教師權限；其既有作品保留。是否繼續？';
+          " 此看板的完整教師管理功能，包含設定、審核、活動、複製、刪除與還原。是否加入？"
+        : "將移除 " + email + " 的協同教師權限；其既有作品保留。是否繼續？";
     confirm.showModal();
   }
   // 斷線時沿用同一筆 operationId 重試；收到伺服器 saved 後才清除待確認操作。
@@ -150,37 +179,37 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
       token = context().token;
     busy = true;
     controls();
-    $('coTeacherStatus').textContent = '正在保存協同教師設定…';
+    $("coTeacherStatus").textContent = "正在保存協同教師設定…";
     try {
-      const r = await api('setCoTeacher', token, pending);
+      const r = await api("setCoTeacher", token, pending);
       if (run !== generation || token !== context().token || !allowed()) return;
-      if (!r.saved) throw Error('尚未確認保存。');
+      if (!r.saved) throw Error("尚未確認保存。");
       store.remove(key());
       pending = null;
       roster = r.roster;
       apply(r.board);
       paint();
-      $('coTeacherStatus').textContent = '協同教師設定已保存。';
+      $("coTeacherStatus").textContent = "協同教師設定已保存。";
     } catch (e) {
       if (run !== generation) return;
       if (
         [
-          'FORBIDDEN',
-          'INVALID_INPUT',
-          'TEACHER_SELF',
-          'TEACHER_CONFLICT',
-          'TEACHER_LIMIT',
-          'OPERATION_CONFLICT',
+          "FORBIDDEN",
+          "INVALID_INPUT",
+          "TEACHER_SELF",
+          "TEACHER_CONFLICT",
+          "TEACHER_LIMIT",
+          "OPERATION_CONFLICT",
         ].includes(e.code)
       ) {
         store.remove(key());
         pending = null;
         roster = null;
       }
-      $('coTeacherStatus').textContent =
-        (e.message || '尚未確認保存。') +
-        (pending ? ' 請重試同一筆設定。' : ' 請關閉後重新開啟名單。');
-      if (e.code === 'LOGIN_REQUIRED') handle(e);
+      $("coTeacherStatus").textContent =
+        (e.message || "尚未確認保存。") +
+        (pending ? " 請重試同一筆設定。" : " 請關閉後重新開啟名單。");
+      if (e.code === "LOGIN_REQUIRED") handle(e);
     } finally {
       if (run === generation) {
         busy = false;
@@ -188,19 +217,22 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
       }
     }
   }
-  $('coTeachersButton').onclick = () => {
+  $("coTeachersButton").onclick = () => {
     sync();
     if (!allowed()) return;
-    $('functionDrawer').close();
+    $("functionDrawer").close();
     dialog.showModal();
     load();
   };
-  $('coTeachersClose').onclick = () => dialog.close();
-  $('coTeacherForm').onsubmit = (e) => {
+  $("coTeachersClose").onclick = () => dialog.close();
+  $("coTeacherForm").onsubmit = (e) => {
     e.preventDefault();
-    ask('add', $('coTeacherEmail').value.trim().toLowerCase());
+    ask(
+      "add",
+      roster?.candidates.find((x) => x.sub === $("coTeacherEmail").value),
+    );
   };
-  $('coTeacherConfirmYes').onclick = () => {
+  $("coTeacherConfirmYes").onclick = () => {
     if (!choice || busy || !allowed() || !roster) return;
     pending = { ...choice, baseRevision: roster.revision, operationId: id() };
     store.set(key(), JSON.stringify(pending));
@@ -208,19 +240,19 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
     confirm.close();
     commit();
   };
-  $('coTeacherConfirmNo').onclick = () => {
+  $("coTeacherConfirmNo").onclick = () => {
     choice = null;
     confirm.close();
   };
-  $('coTeacherRetry').onclick = commit;
-  $('coTeacherCopyLink').onclick = async () => {
+  $("coTeacherRetry").onclick = commit;
+  $("coTeacherCopyLink").onclick = async () => {
     try {
-      await navigator.clipboard.writeText($('coTeacherLink').value);
-      $('coTeacherStatus').textContent = '已複製協同教師登入連結。';
+      await navigator.clipboard.writeText($("coTeacherLink").value);
+      $("coTeacherStatus").textContent = "已複製協同教師登入連結。";
     } catch {
-      $('coTeacherLink').focus();
-      $('coTeacherLink').select();
-      $('coTeacherStatus').textContent = '請複製已選取的看板連結。';
+      $("coTeacherLink").focus();
+      $("coTeacherLink").select();
+      $("coTeacherStatus").textContent = "請複製已選取的看板連結。";
     }
   };
   return {
@@ -234,12 +266,12 @@ export function setupCoTeachers({ api, context, id, store, apply, handle }) {
       choice = null;
       dialog.close();
       confirm.close();
-      $('coTeachersList').replaceChildren();
-      $('coTeacherEmail').value = '';
-      $('coTeacherLink').value = '';
-      $('coTeacherStatus').textContent = '';
-      $('coTeacherConfirmText').textContent = '';
-      $('coTeachersButton').hidden = true;
+      $("coTeachersList").replaceChildren();
+      $("coTeacherEmail").value = "";
+      $("coTeacherLink").value = "";
+      $("coTeacherStatus").textContent = "";
+      $("coTeacherConfirmText").textContent = "";
+      $("coTeachersButton").hidden = true;
     },
   };
 }

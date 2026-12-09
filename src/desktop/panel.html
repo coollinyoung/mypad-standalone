@@ -2,211 +2,151 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"
     />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MyPad · 新北教學空間</title>
     <link rel="stylesheet" href="panel.css" />
-    <title>MyPad Standalone</title>
   </head>
   <body>
     <aside>
-      <div class="logo">M<span>MyPad</span></div>
-      <p class="edition">WINDOWS CLASSROOM</p>
+      <div class="brand">MyPad<span>新北教育帳號專用版</span></div>
       <nav>
-        <button data-panel="classroom" class="selected">▦　教學空間</button
-        ><button data-panel="ntpc">◈　新北市教育帳號</button
-        ><button data-panel="google">◉　Google 登入設定</button
-        ><button data-panel="storage">▣　資料與備份</button>
+        <button data-panel="classroom" class="selected">教學空間</button
+        ><button data-panel="migration">舊帳號轉換</button
+        ><button data-panel="storage">資料與備份</button>
       </nav>
-      <div class="sidebar-bottom">
-        <span class="status-dot"></span>本機服務運作中
+      <div class="aside-bottom">
+        <button id="help" class="subtle">安裝與使用說明</button>
         <p id="version"></p>
-        <button id="help" class="subtle">使用說明 ↗</button>
       </div>
     </aside>
     <main>
       <section id="classroom" class="panel">
         <header>
-          <p class="eyebrow">讓每一個想法，都有位置。</p>
-          <h1>今天，一起學習。</h1>
-          <p class="lead">啟動您的共學牆，讓學生從同一網路加入課堂。</p>
+          <p class="eyebrow">READY FOR YOUR CLASS</p>
+          <h1>登入，開始教學。</h1>
+          <p class="lead">使用新北市教育帳號。課程與附件保存在這台電腦。</p>
         </header>
-        <div class="hero-card">
-          <div>
-            <span class="tag">YOUR TEACHING SPACE</span>
-            <h2>我的課程看板</h2>
-            <p id="teacherLabel">選擇新北市教育帳號或 Google，開始教學。</p>
-            <button id="openBoard" class="primary">開啟教師看板 ↗</button>
-          </div>
-          <div class="board-mark">
-            <span id="boardCount">0</span><small>使用中的看板</small>
-          </div>
-        </div>
+        <article class="card hero">
+          <p id="teacherLabel"></p>
+          <button id="openBoard" class="primary">
+            使用新北帳號建立教學空間 ↗
+          </button>
+          <p id="setupHint" class="hint"></p>
+          <p>已保存 <strong id="boardCount">0</strong> 個看板</p>
+        </article>
         <div class="grid">
           <article class="card">
-            <h2>學生連線網址</h2>
-            <p>
-              選擇與學生相同的校園網路；看板中的分享與 QR 碼會使用這個位址。
-            </p>
-            <label for="network">網路介面</label
-            ><select id="network"></select>
-            <div class="url-row">
-              <code id="shareUrl"></code
-              ><button id="copyShare" class="secondary">複製</button>
+            <div class="step-title">
+              <span>1</span>
+              <h2>教師登入</h2>
             </div>
-            <p class="hint" id="networkHint"></p>
-            <button id="refreshNetwork" class="subtle">
-              重新偵測網路與看板數量
-            </button>
+            <p>
+              點上方按鈕，在新北官方頁面完成本人驗證與資料授權，即可建立教學空間。
+            </p>
+            <p class="hint">
+              首次教師身分只可由這台電腦的管理程式指定。已綁定新北的舊帳號可直接登入。
+            </p>
           </article>
           <article class="card">
-            <h2>開始一堂課</h2>
-            <ol>
-              <li>用授課教師新北市教育帳號或 Google 登入。</li>
-              <li>選擇課程，或建立新的空白看板。</li>
-              <li>在齒輪選單開啟「分享／QR 碼」。</li>
-              <li>學生登入自己的帳號，輸入班級代碼。</li>
-            </ol>
-            <p class="hint">授課期間請保持本程式開啟，並讓電腦維持喚醒。</p>
+            <div class="step-title">
+              <span>2</span>
+              <h2>邀請學生</h2>
+            </div>
+            <p>
+              選擇課程，在主功能表開啟「班級 QR
+              碼」，把網址與班級代碼交給學生。學生使用同一網路的瀏覽器登入新北帳號。
+            </p>
           </article>
         </div>
+        <article class="card">
+          <h2>學生連線網址</h2>
+          <div class="url-row">
+            <code id="shareUrl"></code
+            ><button id="copyShare" class="secondary">複製</button>
+          </div>
+          <label for="network">使用中的校園網路</label
+          ><select id="network"></select>
+          <p id="networkHint" class="hint"></p>
+          <button id="refreshNetwork" class="secondary">
+            重新偵測網路與看板數量
+          </button>
+        </article>
       </section>
-      <section id="ntpc" class="panel" hidden>
-        <header><p class="eyebrow">NEW TAIPEI CITY · EDUCATION</p><h1>以新北帳號開始教學</h1><p class="lead">使用校務行政系統自訂帳號。基本教學功能不需設定 Google Cloud。</p></header>
-        <article class="card"><div class="step-title"><span>1</span><h2>確認這台電腦的授課教師</h2></div><p>按下方按鈕，在一般瀏覽器完成新北市官方登入。確認具備教師身分後，MyPad 會建立您的第一個共學牆。</p><button id="setupNtpc" class="primary">使用新北帳號建立教學空間 ↗</button><p id="ntpcSetupHint" class="hint">此操作只可從老師電腦的桌面程式啟動，學生無法透過網頁取得擁有權。</p></article>
-        <article class="card"><div class="step-title"><span>2</span><h2>分享課程，邀請學生加入</h2></div><p>建立看板後，從齒輪選單開啟分享與 QR 碼。學生以自己的新北帳號登入，再輸入班級代碼即可加入。</p><p class="hint">已有 Google 帳號課程時，請先以原 Google 帳號登入，再到齒輪 → 帳號 → 登入方式與帳號綁定。作品與班級資格會保留。</p></article>
-        <article class="card"><h2>Google 整合維持選用</h2><p>需要 Google 登入、Drive 選檔或 Classroom 名單時，再到「Google 登入設定」完成設定。新北登入不會授權 Google 服務，也不會自動取得全班名單。</p></article>
-      </section>
-      <section id="google" class="panel" hidden>
+      <section id="migration" class="panel" hidden>
         <header>
-          <p class="eyebrow">FIRST-TIME SETUP</p>
-          <h1>連接 Google 帳號</h1>
-          <p class="lead">一次設定，老師與學生便能用自己的 Google 帳號登入。</p>
+          <p class="eyebrow">KEEP YOUR COURSES</p>
+          <h1>把舊課程帶過來</h1>
+          <p class="lead">
+            已完成新北綁定的帳號不需轉換。其餘舊帳號，由原教師在這台電腦核對身分後轉換。
+          </p>
         </header>
         <article class="card">
-          <div class="step-title"><span>1</span><h2>Firebase Google 登入</h2></div>
-          <p>使用您自己的 Firebase Authentication 專案，免 GitHub 登入中繼、免自有網域。課程與附件仍保存在此電腦；Google 登入帳號資訊由 Firebase 管理。</p>
-          <button id="firebaseConsole" class="secondary">開啟 Firebase Console ↗</button>
-          <p>在專案啟用 Authentication → Google，登錄「網頁應用程式」，複製 firebaseConfig。只需要登入服務，不需建立 Firestore、Storage 或上傳網站。</p>
-          <label for="firebaseConfig">Firebase Web 設定（JSON 或 firebaseConfig 片段）</label>
-          <textarea id="firebaseConfig" rows="7" style="width:100%;font:14px/1.6 monospace" autocomplete="off" spellcheck="false"></textarea>
-          <label for="firebaseTeacher">原授課教師 Google Email</label><input id="firebaseTeacher" type="email" autocomplete="email" />
-          <p id="firebaseInfo" class="hint">尚未啟用 Firebase。</p>
-          <p>Authentication → 設定 → 已授權網域：加入下列實際使用的位址（不含 http、連接埠或路徑）。IP 改變時需更新。</p>
-          <code id="firebaseHosts"></code>
-          <div class="row"><button id="saveFirebase" class="primary">儲存並使用 Firebase Google 登入</button><button id="legacyGoogle" class="secondary">回復原 Google 登入</button></div>
-          <p class="hint">既有 Google 身分、課程與新北帳號綁定沿用。升級前先匯出完整 ZIP 備份，填寫原授課教師 Email；舊版登入設定會保留供回復。</p>
-          <p class="hint">選配 Drive／Classroom 請在同一 Firebase 專案啟用對應 API。Drive 選檔使用此 firebaseConfig 的 API key 與專案編號，須允許 Google Picker API；基本登入不需要這些額外授權。</p>
-        </article>
-        <details><summary>原版 Google 設定與選配服務（回復用）</summary>
-        <article class="card">
-          <div class="step-title">
-            <span>1</span>
-            <h2>建立 Google 登入用戶端</h2>
-          </div>
-          <p>
-            在 Google Cloud 建立「網頁應用程式」OAuth
-            用戶端。將下方網址加入「已授權的重新導向 URI」，下載用戶端 JSON。
-          </p>
-          <div class="url-row">
-            <code id="callback"></code
-            ><button id="copyCallback" class="secondary">複製</button>
-          </div>
+          <h2>1 · 選擇原帳號</h2>
+          <select id="migrationAccount" aria-label="原帳號"></select>
           <div class="row">
-            <button id="cloud" class="secondary">開啟 Google Cloud ↗</button
-            ><button id="guide" class="subtle">看逐步安裝說明 ↗</button>
+            <button id="openMigration" class="primary">
+              本人在這台電腦驗證 ↗</button
+            ><button id="copyMigration" class="secondary">
+              複製本人驗證連結
+            </button>
           </div>
           <p class="hint">
-            基本登入使用 openid、email、profile。Google
-            本人驗證、同意畫面與學校管理員限制須由帳號持有人完成。
+            連結只限同一校園網路使用，10
+            分鐘有效、限用一次；僅交給該帳號本人。這是本機管理員確認的身分轉換，不會重新驗證舊
+            Google 帳號。
           </p>
         </article>
         <article class="card">
-          <div class="step-title">
-            <span>2</span>
-            <h2>匯入設定並指定授課教師</h2>
-          </div>
-          <button id="importGoogle" class="secondary">
-            選擇 OAuth JSON 檔案
-          </button>
-          <p id="clientInfo" class="hint">尚未匯入</p>
-          <label for="teacherEmail">授課教師 Google Email</label
-          ><input
-            id="teacherEmail"
-            type="email"
-            placeholder="teacher@school.edu.tw"
-            autocomplete="email"
-          />
-          <details>
-            <summary>選用：Google Drive 選檔與 Classroom</summary>
-            <p class="hint">
-              要使用 Drive 選檔，請另外啟用 Google Drive API、Google Picker
-              API，並提供受網站來源限制的 API 金鑰。要使用 Classroom，請啟用
-              Classroom API；讀取授權於看板內另行取得。
-            </p>
-            <label for="pickerKey">Picker API 金鑰</label
-            ><input id="pickerKey" type="password" autocomplete="off" /><label
-              for="projectNumber"
-              >Google Cloud 專案編號（數字）</label
-            ><input id="projectNumber" inputmode="numeric" />
-          </details>
-          <button id="saveGoogle" class="primary">儲存 Google 設定</button>
-          <p class="hint">
-            OAuth 密鑰使用目前 Windows
-            帳號加密，不能從學生端讀取；不會隨備份或安裝包分送。
+          <h2>2 · 核對後確認</h2>
+          <p>
+            本人完成新北官方驗證後，請核對下方資料。只有確認是同一人，才授予原帳號的課程與權限。確認前自動建立完整
+            ZIP 備份。
           </p>
+          <div id="migrationPending"></div>
+          <button id="refreshMigration" class="secondary">
+            重新載入待確認身分
+          </button>
         </article>
-        </details>
       </section>
       <section id="storage" class="panel" hidden>
         <header>
           <p class="eyebrow">LOCAL & INDEPENDENT</p>
           <h1>資料留在您的電腦</h1>
-          <p class="lead">
-            SQLite 保存看板資料，附件與背景保存為本機獨立檔案。
-          </p>
+          <p class="lead">SQLite 保存課程，附件與背景保存為本機檔案。</p>
         </header>
         <article class="card">
           <h2>資料位置</h2>
           <code id="dataDirectory"></code>
-          <p>
-            程式更新或解除安裝預設保留教學資料。請定期備份到其他磁碟或學校核准的儲存空間。
-          </p>
+          <p>更新與解除安裝保留資料。請定期備份至其他磁碟。</p>
           <button id="openData" class="secondary">開啟資料資料夾</button>
         </article>
         <div class="grid">
           <article class="card">
-            <h2>一鍵匯出 · 帶走整個教學空間</h2>
+            <h2>完整備份</h2>
             <p>
-              將所有看板、SQLite
-              資料庫、貼文、留言、按讚、學生名單、附件與背景圖片打包成一個
-              ZIP。保留已保存的內容；不包含 Google
-              密鑰、登入狀態或尚未完成的上傳。
+              包含所有看板、貼文、留言、表情、名單、附件與背景及新北身分對應；不包含登入狀態或舊服務密鑰。
             </p>
             <button id="backup" class="primary">匯出完整備份 ZIP</button>
           </article>
           <article class="card">
-            <h2>一鍵匯入 · 換電腦繼續教學</h2>
+            <h2>換電腦繼續教學</h2>
             <p>
-              選擇 ZIP
-              即可還原，不用自行解壓縮。先核對完整性，再確認取代全部看板；原資料會另外保留。沿用這台電腦的
-              Google 設定，重新登入原帳號即可使用。
+              選擇
+              ZIP，核對後還原全部看板。原資料會另外保留，取消不改動資料。還原後以新北帳號登入。
             </p>
             <button id="restore" class="secondary">匯入備份 ZIP</button>
             <details>
               <summary>舊版資料夾備份</summary>
-              <p class="hint">選擇含 backup.json 的完整備份資料夾。</p>
               <button id="restoreFolder" class="secondary">
                 匯入舊版備份資料夾
               </button>
             </details>
           </article>
         </div>
-        <p class="hint">
-          要分享教材給其他老師，請在看板齒輪選單使用「課程分享包」，可排除留言與表情紀錄。
-        </p>
       </section>
       <p id="message" class="message" role="status" aria-live="polite"></p>
     </main>

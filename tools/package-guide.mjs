@@ -10,8 +10,19 @@ function collect(folder, prefix, files = {}) {
     const filename = path.join(folder, entry.name),
       key = prefix + entry.name;
     if (entry.isDirectory()) collect(filename, key + "/", files);
-    else if (!entry.name.startsWith("oauth."))
-      files[key] = new Uint8Array(readFileSync(filename));
+    else if (!entry.name.startsWith("oauth.")) {
+      // 完整指南以 docs 為根；其頂層 Markdown 的 ../tools 需指向同包 tools。
+      const bytes =
+        folder === "docs" && entry.name.endsWith(".md")
+          ? Buffer.from(
+              readFileSync(filename, "utf8").replaceAll(
+                "](../tools/",
+                "](tools/",
+              ),
+            )
+          : readFileSync(filename);
+      files[key] = new Uint8Array(bytes);
+    }
   }
   return files;
 }
@@ -20,12 +31,20 @@ const files = collect("docs", "MyPad-Standalone-Guide/");
 files["MyPad-Standalone-Guide/README.md"] = new TextEncoder().encode(
   readFileSync("README.md", "utf8").replaceAll("](docs/", "]("),
 );
+// 與離線根目錄的說明連結一致，將公開派送腳本放入同包。
+files["MyPad-Standalone-Guide/tools/Deploy-MyPad.ps1"] = new Uint8Array(
+  readFileSync("tools/Deploy-MyPad.ps1"),
+);
 files["MyPad-Standalone-Guide/開始閱讀.txt"] = new TextEncoder().encode(
   "請先解壓縮整個資料夾。雙擊 index.html 開啟安裝網站；installation/index.html 可選擇兩套簡報。\r\n本包不含安裝程式，請使用網站中的 GitHub Release 下載連結。帳號登入與外部網站需要網路。\r\n",
 );
 const guide = `release/MyPad-Standalone-Guide-${version}.zip`;
 writeFileSync(guide, zipSync(files, { level: 9 }));
-const assets = [`release/MyPad-Standalone-Setup-${version}-x64.exe`, guide];
+const assets = [
+  `release/MyPad-Standalone-Setup-${version}-x64.exe`,
+  `release/MyPad-NTPC-IT-Deployment-${version}.zip`,
+  guide,
+];
 for (const [theme, label] of [
   ["blue", "Blue"],
   ["forest", "Forest"],

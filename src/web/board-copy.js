@@ -4,33 +4,36 @@
  * 只複製教學內容與設定；學生名單、投票紀錄、文字雲答案及抽籤歷史不沿用。這裡暫留的來源 fileId 不得直接對外發布。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { cloneStickyNotes } from './sticky-board.js';
+import { cloneStickyNotes } from "./sticky-board.js";
 import {
   checkBoard,
   requireTeacher,
   createBoard,
   backgroundAsset,
   publicAsset,
-  teacherEmail,
   fail,
-} from './core.js';
+} from "./core.js";
 
 /**
  * boardCopyInput：驗證複製看板的名稱、操作識別碼與版本條件。
  */
 export function boardCopyInput(input) {
-  const title = typeof input?.title === 'string' ? input.title.trim() : '';
+  const title = typeof input?.title === "string" ? input.title.trim() : "";
   if (
     !input ||
-    !/^[a-f0-9]{64}$/.test(input.operationId || '') ||
+    !/^[a-f0-9]{64}$/.test(input.operationId || "") ||
     !Number.isSafeInteger(input.baseVersion) ||
     input.baseVersion < 1 ||
     !title ||
     title.length > 120 ||
     /[\x00-\x1f\x7f]/.test(title)
   )
-    fail('INVALID_INPUT', '請填寫 1～120 字的看板名稱，並重新載入看板後操作。');
-  return { operationId: input.operationId, title, baseVersion: input.baseVersion };
+    fail("INVALID_INPUT", "請填寫 1～120 字的看板名稱，並重新載入看板後操作。");
+  return {
+    operationId: input.operationId,
+    title,
+    baseVersion: input.baseVersion,
+  };
 }
 // Only teaching content is copied. Membership and interaction receipts never cross boards.
 /**
@@ -41,11 +44,23 @@ export function cloneTeachingBoard(source, identity, raw, now) {
   requireTeacher(source, identity);
   const input = boardCopyInput(raw);
   if (source.version !== input.baseVersion)
-    fail('BOARD_COPY_CONFLICT', '看板內容已更新，請重新開啟複製看板再試。');
-  const next = createBoard({ sub: source.ownerSub, email: source.ownerEmail }, now),
+    fail("BOARD_COPY_CONFLICT", "看板內容已更新，請重新開啟複製看板再試。");
+  const next = createBoard(
+      { sub: source.ownerSub, email: source.ownerEmail },
+      now,
+    ),
     prefix = input.operationId.slice(0, 56);
   if (identity.sub !== source.ownerSub)
-    next.coTeachers = [{ email: teacherEmail(identity), addedAt: now, addedBy: identity.sub }];
+    // 新北身分不靠 Email 授權；建立者在副本仍以原主體 ID 保有教師權限。
+    next.coTeachers = [
+      {
+        sub: identity.sub,
+        name: identity.name || "",
+        email: identity.email || "",
+        addedAt: now,
+        addedBy: identity.sub,
+      },
+    ];
   next.title = input.title;
   next.description = source.description;
   next.locked = source.locked;
@@ -58,35 +73,42 @@ export function cloneTeachingBoard(source, identity, raw, now) {
   if (source.studentGroups)
     next.studentGroups = {
       revision: 1,
-      groups: source.studentGroups.groups.map((g) => ({ id: g.id, name: g.name })),
+      groups: source.studentGroups.groups.map((g) => ({
+        id: g.id,
+        name: g.name,
+      })),
       assignments: [],
       operations: [],
     };
   const sections = new Map();
   next.sections = source.sections.map((s, i) => {
-    const id = 'section-' + prefix + '-' + i;
+    const id = "section-" + prefix + "-" + i;
     sections.set(s.id, id);
-    return { id, name: s.name, ...(s.postingGroupId ? { postingGroupId: s.postingGroupId } : {}) };
+    return {
+      id,
+      name: s.name,
+      ...(s.postingGroupId ? { postingGroupId: s.postingGroupId } : {}),
+    };
   });
   next.assets = [];
   let assetIndex = 0;
   function bind(original, postId) {
-    if (!original || original.status !== 'ready')
-      fail('COPY_FILE', '來源附件尚未完整保存，請稍後再複製。');
+    if (!original || original.status !== "ready")
+      fail("COPY_FILE", "來源附件尚未完整保存，請稍後再複製。");
     const a = {
-      id: prefix + (++assetIndex).toString(16).padStart(8, '0'),
+      id: prefix + (++assetIndex).toString(16).padStart(8, "0"),
       name: original.name,
       mime: original.mime,
       size: original.size,
-      source: original.source || 'upload',
+      source: original.source || "upload",
       fileId: original.fileId,
       ownerSub: identity.sub,
-      status: 'ready',
+      status: "ready",
       createdAt: now,
       copiedFromId: original.id,
     };
     if (postId) a.postId = postId;
-    if (original.source === 'background') a.backgroundTeacher = true;
+    if (original.source === "background") a.backgroundTeacher = true;
     // The server replaces every source file ID with a verified physical copy before publication.
     next.assets.push(a);
     return publicAsset(a);
@@ -97,9 +119,10 @@ export function cloneTeachingBoard(source, identity, raw, now) {
   next.posts = source.posts
     .filter((p) => !p.deletedAt)
     .map((p, i) => {
-      const id = 'boardcopy-' + input.operationId + '-' + i,
+      const id = "boardcopy-" + input.operationId + "-" + i,
         sectionId = sections.get(p.sectionId);
-      if (!sectionId) fail('COPY_CONFLICT', '來源貼文的欄位不存在，請先整理看板。');
+      if (!sectionId)
+        fail("COPY_CONFLICT", "來源貼文的欄位不存在，請先整理看板。");
       return {
         id,
         operationId: id,
@@ -110,24 +133,26 @@ export function cloneTeachingBoard(source, identity, raw, now) {
         title: p.title,
         body: p.body,
         sectionId,
-        color: p.color || 'ink',
+        color: p.color || "ink",
         pinned: p.pinned === true,
         recommended: p.recommended === true,
         links: [...(p.links || [])],
-        photoLayout: p.photoLayout || 'list',
+        photoLayout: p.photoLayout || "list",
         status: p.status,
         createdAt: now,
         revision: 1,
         attachments: (p.attachments || []).map((a) =>
           bind(
-            (source.assets || []).find((x) => x.id === a.id && x.postId === p.id),
+            (source.assets || []).find(
+              (x) => x.id === a.id && x.postId === p.id,
+            ),
             id,
           ),
         ),
         poll: p.poll
           ? {
               options: p.poll.options.map((o, n) => ({
-                id: input.operationId + '-option-' + i + '-' + n,
+                id: input.operationId + "-option-" + i + "-" + n,
                 label: o.label,
               })),
               revision: 1,
@@ -137,7 +162,7 @@ export function cloneTeachingBoard(source, identity, raw, now) {
       };
     });
   next.wordClouds = (source.wordClouds || []).map((a, i) => ({
-    id: prefix + i.toString(16).padStart(8, '0'),
+    id: prefix + i.toString(16).padStart(8, "0"),
     title: a.title,
     open: a.open,
     revision: 1,
@@ -169,12 +194,23 @@ export function cloneTeachingBoard(source, identity, raw, now) {
 export function createBlankTeachingBoard(source, identity, raw, now) {
   requireTeacher(source, identity);
   const input = boardCopyInput({ ...raw, baseVersion: 1 });
-  const next = createBoard({ sub: source.ownerSub, email: source.ownerEmail }, now);
+  const next = createBoard(
+    { sub: source.ownerSub, email: source.ownerEmail },
+    now,
+  );
   next.title = input.title;
-  next.description = '';
-  next.sections = [{ id: 'notice', name: '新欄位' }];
+  next.description = "";
+  next.sections = [{ id: "notice", name: "新欄位" }];
   next.assets = [];
   if (identity.sub !== source.ownerSub)
-    next.coTeachers = [{ email: teacherEmail(identity), addedAt: now, addedBy: identity.sub }];
+    next.coTeachers = [
+      {
+        sub: identity.sub,
+        name: identity.name || "",
+        email: identity.email || "",
+        addedAt: now,
+        addedBy: identity.sub,
+      },
+    ];
   return next;
 }

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import vm from "node:vm";
 import http from "node:http";
 import { readFileSync } from "node:fs";
-import { Authentication, CALLBACK } from "../src/server/auth.mjs";
+import { Authentication } from "../src/server/auth.mjs";
 import { startServer, lanNetworks } from "../src/server/server.mjs";
 import { hash, randomId } from "../src/server/database.mjs";
 import {
@@ -16,156 +16,7 @@ import {
   student,
   operation,
 } from "./helpers.mjs";
-const config = {
-  web: {
-    client_id: "123456789-testclient.apps.googleusercontent.com",
-    client_secret: "test-only-not-a-real-secret",
-  },
-  teacherEmail: teacher.email,
-};
 const digest = (s) => createHash("sha256").update(s).digest("base64url");
-function authentication(t) {
-  const f = fixture(t);
-  let claims, exchange;
-  const auth = new Authentication(f.store, f.boards, vault, {
-    fetcher: async (url, options) => {
-      exchange = { url, options };
-      return Response.json({
-        id_token: "test-token",
-        access_token: "test-access",
-        expires_in: 300,
-        scope:
-          "openid email profile https://www.googleapis.com/auth/drive.file",
-      });
-    },
-    verify: async () => claims,
-  });
-  auth.configure(config);
-  return {
-    ...f,
-    auth,
-    setClaims: (v) => {
-      claims = v;
-    },
-    exchange: () => exchange,
-  };
-}
-function login(
-  f,
-  { boardId = "", identity = teacher, kind = "login", token = null } = {},
-) {
-  const verifier = randomId(),
-    url = new URL(
-      f.auth.begin(
-        boardId,
-        digest(verifier),
-        "http://127.0.0.1:43110",
-        "board",
-        token,
-        kind,
-      ).url,
-    );
-  f.setClaims({
-    ...identity,
-    email_verified: true,
-    nonce: url.searchParams.get("nonce"),
-    azp: config.web.client_id,
-  });
-  return { verifier, url, state: url.searchParams.get("state") };
-}
-test("Google login uses registered HTTPS callback, PKCE, nonce and single-use local handoff", async (t) => {
-  const f = authentication(t),
-    l = login(f);
-  assert.equal(l.url.searchParams.get("redirect_uri"), CALLBACK);
-  assert.equal(l.url.searchParams.get("code_challenge_method"), "S256");
-  const result = await f.auth.callback(
-    { state: l.state, code: "one-time-code" },
-    "http://127.0.0.1:43110",
-  );
-  const token = new URLSearchParams(new URL(result.url).hash.slice(1)).get(
-    "login",
-  );
-  assert.throws(() => f.auth.finish("", token, "incorrect-verifier"));
-  assert.throws(() => f.auth.finish(operation(), token, l.verifier));
-  const finished = f.auth.finish("", token, l.verifier);
-  assert.equal(f.auth.session(finished.token).identity.sub, teacher.sub);
-  assert.throws(() => f.auth.finish("", token, l.verifier));
-  await assert.rejects(() =>
-    f.auth.callback(
-      { state: l.state, code: "reuse" },
-      "http://127.0.0.1:43110",
-    ),
-  );
-  const body = f.exchange().options.body;
-  assert.equal(
-    digest(body.get("code_verifier")),
-    l.url.searchParams.get("code_challenge"),
-  );
-  assert.equal(body.get("redirect_uri"), CALLBACK);
-  f.auth.logout(finished.token);
-  assert.throws(() => f.auth.session(finished.token));
-});
-test("wrong origin, nonce, unverified email, wrong client and expired sessions are rejected", async (t) => {
-  const f = authentication(t);
-  for (const changed of [
-    { nonce: "wrong" },
-    { email_verified: false },
-    { azp: "wrong-client" },
-  ]) {
-    const l = login(f);
-    f.setClaims({
-      ...teacher,
-      email_verified: true,
-      nonce: l.url.searchParams.get("nonce"),
-      ...changed,
-    });
-    await assert.rejects(() =>
-      f.auth.callback(
-        { state: l.state, code: "code" },
-        "http://127.0.0.1:43110",
-      ),
-    );
-  }
-  const l = login(f);
-  await assert.rejects(() =>
-    f.auth.callback(
-      { state: l.state, code: "code" },
-      "http://192.168.1.9:43110",
-    ),
-  );
-  assert.throws(() => f.auth.session("fake"));
-  f.store.put("session", hash("f".repeat(64)), { identity: teacher }, -10);
-  assert.throws(() => f.auth.session("f".repeat(64)));
-});
-test("Drive additional grant requires current Google identity and does not replace board session", async (t) => {
-  const f = authentication(t),
-    token = randomId();
-  f.store.put("session", hash(token), { identity: student }, 10000);
-  let l = login(f, { identity: teacher, kind: "drive", token });
-  await assert.rejects(() =>
-    f.auth.callback({ state: l.state, code: "code" }, "http://127.0.0.1:43110"),
-  );
-  l = login(f, { identity: student, kind: "drive", token });
-  const result = await f.auth.callback(
-    { state: l.state, code: "code" },
-    "http://127.0.0.1:43110",
-  );
-  assert.equal(result.kind, "drive");
-  assert.equal(f.auth.grant(token, "drive"), "test-access");
-  assert.equal(f.auth.session(token).identity.sub, student.sub);
-  assert.throws(
-    () =>
-      f.auth.begin(
-        "",
-        digest(randomId()),
-        "http://127.0.0.1:43110",
-        "board",
-        token,
-        "classroom",
-      ),
-    (e) => e.code === "FORBIDDEN",
-  );
-});
 test("HTTP uses explicit session, denies cross-origin writes, Host spoofing, data paths and unknown RPCs", async (t) => {
   const s = await startServer({
     directory: temporary(),
@@ -175,7 +26,6 @@ test("HTTP uses explicit session, denies cross-origin writes, Host spoofing, dat
     vault,
   });
   t.after(() => s.close());
-  s.auth.configure(config);
   s.boards.initialize(teacher);
   const token = randomId();
   s.store.put("session", hash(token), { identity: teacher }, 10000);
@@ -286,20 +136,41 @@ test("campus NIC discovery includes assigned public IPv4, puts virtual last, ign
   );
 });
 
-
 test("new-tab login restoration validates sessions, rejects cross-origin calls and respects logout/expiry", async (t) => {
-  const s = await startServer({ directory: temporary(), dist: path.resolve("dist"), port: 0, host: "127.0.0.1", vault });
+  const s = await startServer({
+    directory: temporary(),
+    dist: path.resolve("dist"),
+    port: 0,
+    host: "127.0.0.1",
+    vault,
+  });
   t.after(() => s.close());
-  s.auth.configure(config);
   s.boards.initialize(teacher);
-  const token = randomId(), second = randomId();
+  const token = randomId(),
+    second = randomId();
   s.store.put("session", hash(token), { identity: teacher }, 600000);
   s.store.put("session", hash(second), { identity: student }, 600000);
-  async function rpc(name, args = [], cookie = "", origin = s.localUrl.slice(0, -1)) {
-    const r = await fetch(s.localUrl + "api/rpc", { method: "POST", headers: {
-      "Content-Type": "application/json", "X-MyPad-Request": "1", Origin: origin, Cookie: cookie,
-    }, body: JSON.stringify({ name, args }) });
-    return { status: r.status, cookie: r.headers.get("set-cookie"), body: await r.json() };
+  async function rpc(
+    name,
+    args = [],
+    cookie = "",
+    origin = s.localUrl.slice(0, -1),
+  ) {
+    const r = await fetch(s.localUrl + "api/rpc", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-MyPad-Request": "1",
+        Origin: origin,
+        Cookie: cookie,
+      },
+      body: JSON.stringify({ name, args }),
+    });
+    return {
+      status: r.status,
+      cookie: r.headers.get("set-cookie"),
+      body: await r.json(),
+    };
   }
   assert.equal((await rpc("resumeLogin")).body.value, null);
   const saved = await rpc("resumeLogin", [token]);
@@ -307,10 +178,17 @@ test("new-tab login restoration validates sessions, rejects cross-origin calls a
   assert.match(saved.cookie, /HttpOnly; SameSite=Strict; Max-Age=43200/);
   const cookie = saved.cookie.split(";")[0];
   assert.equal((await rpc("resumeLogin", [], cookie)).body.value.token, token);
-  assert.equal((await rpc("resumeLogin", [], cookie, "https://evil.example")).body.error.code, "ORIGIN");
+  assert.equal(
+    (await rpc("resumeLogin", [], cookie, "https://evil.example")).body.error
+      .code,
+    "ORIGIN",
+  );
   // Cookie 只能用來恢復登入，不能當作教學 API 的隱含授權。
   assert.equal((await rpc("getBoard", [], cookie)).status, 401);
-  assert.equal((await rpc("resumeLogin", [second], cookie)).body.value.identity.sub, student.sub);
+  assert.equal(
+    (await rpc("resumeLogin", [second], cookie)).body.value.identity.sub,
+    student.sub,
+  );
   // 不同分頁的另一個帳號登出，不能清除目前 Cookie 對應的帳號。
   assert.equal((await rpc("logout", [second], cookie)).cookie, null);
   const logout = await rpc("logout", [token], cookie);
@@ -319,10 +197,26 @@ test("new-tab login restoration validates sessions, rejects cross-origin calls a
   s.store.put("session", hash(token), { identity: teacher }, -1);
   assert.equal((await rpc("resumeLogin", [], cookie)).body.value, null);
   // 原 OAuth 交接成功時立即設置 Cookie；額外 Drive 授權不替換登入。
-  const verifier = randomId(), handoff = randomId();
-  s.store.put("handoff", hash(handoff), { boardId: "", verifierHash: digest(verifier), kind: "login", identity: teacher }, 600000);
+  const verifier = randomId(),
+    handoff = randomId();
+  s.store.put(
+    "handoff",
+    hash(handoff),
+    {
+      boardId: "",
+      verifierHash: digest(verifier),
+      kind: "login",
+      identity: teacher,
+    },
+    600000,
+  );
   const finish = await rpc("finishLogin", [handoff, verifier]);
   assert.equal(finish.body.value.identity.sub, teacher.sub);
-  assert.ok(finish.cookie.startsWith("mypad_session=" + finish.body.value.token));
-  assert.equal((await rpc("finishLogin", [handoff, verifier])).body.error.code, "OAUTH");
+  assert.ok(
+    finish.cookie.startsWith("mypad_session=" + finish.body.value.token),
+  );
+  assert.equal(
+    (await rpc("finishLogin", [handoff, verifier])).body.error.code,
+    "OAUTH",
+  );
 });
