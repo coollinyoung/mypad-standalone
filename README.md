@@ -49,6 +49,8 @@ Google 原生文件轉 PDF、一般 PDF 匯入、兩次約 17 MB ZIP 上傳／�
 
 ## 文件
 
+**AI 接手請先讀：[完整接手提示詞](docs/AI-HANDOFF-PROMPT.md) → [工作交接手冊](docs/AI-HANDOFF.md)。** 2026-12-10 已將對話中的完整 v1.0.11 提示詞存入倉庫，包含必讀文件、驗收限制與 11 項簡報刪除要求。兩色線上／離線簡報維持 28 頁，已刪除內容及派送包下載入口不要再加回；學生真人跨裝置測試已略過，雲端版不可改動，ilovecoollin 雲端測試維持停止。技術驗收紀錄與既有資訊組派送包仍保留。
+
 - [安裝說明](docs/INSTALL.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)及 [派送腳本](tools/Deploy-MyPad.ps1)
 - [新北登入說明](docs/NTPC-LOGIN.md)

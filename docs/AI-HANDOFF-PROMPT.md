@@ -1,47 +1,144 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10；正式發布 **v1.0.11**。可將下列整段複製到新對話。
+更新：2026-12-10；正式發布 **v1.0.11**。以下完整提示詞與本次對話提供的版本一致，可整段複製到新對話。
 
 ```text
-請接手 MyPad Windows 本機版。先讀文件並核對實際 GitHub Release、main、package.json 與 git status，不覆蓋未提交的使用者異動。
-正式版本：v1.0.11（2026-12-10）
-GitHub：https://github.com/coollinyoung/mypad-standalone
-Release：https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11
-工作目錄：C:/Users/user/Desktop/Mypad/mypad-standalone
+請接手 MyPad Windows 本機版，依下列資料繼續工作。
 
-必讀：
+一、專案與目前版本
+
+正式版本：v1.0.11
+文件更新日期：2026-12-10
+最近簡報修訂提交：9ace2ff
+GitHub：
+https://github.com/coollinyoung/mypad-standalone
+
+正式 Release：
+https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11
+
+本機工作目錄：
+C:/Users/user/Desktop/Mypad/mypad-standalone
+
+開始前，先閱讀交接文件，核對 GitHub main、Release、package.json 與 git status。保留未提交的使用者異動，不要只依提示詞推定目前狀態。
+
+二、必讀文件
+
+README：
 https://github.com/coollinyoung/mypad-standalone/blob/main/README.md
+
+AI 工作交接手冊：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF.md
+
+AI 接手提示詞：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md
+
+安裝說明：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md
+
+資訊組派送：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/SCHOOL-DEPLOYMENT.md
+
+教師 Google Drive 操作：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md
+
+Google Drive 發布者設定：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/DRIVE-PUBLISHER.md
+
+驗收結果與限制：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md
+
+程式架構：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
+
+隱私與資料處理：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
-交付：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.11.md
-教學：https://coollinyoung.github.io/mypad-standalone/installation/
 
-新北教育帳號是唯一 MyPad 登入。Google 只供教師選用的 Drive 教材與完整 ZIP 備份；不恢復 Google/Firebase 登入或 Classroom。教師先從親師生平台進入 Google，再以新北帳號登入 MyPad，首次按「授權我的 Google Drive」並允許。一般教師不進 Cloud、不填 JSON、不加入測試名單、不需 DNS／GitHub／Firebase。
+v1.0.11 最終交付清單：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.11.md
 
-專用 Google 專案 MyPad Standalone Drive（magnetic-alloy-517217-k7）已是 Production，Desktop 用戶端 MyPad Windows Drive、Drive／Picker API 與唯一 drive.file 已設定。非測試名單教育帳號授權通過。品牌尚未驗證，非敏感範圍不需資料存取權驗證；Production 不等於品牌驗證通過。不要重建設定，不要更改雲端安裝工具的舊 OAuth 專案。
+安裝教學與雙配色簡報：
+https://coollinyoung.github.io/mypad-standalone/installation/
 
-發布者原生 JSON 在 Git 忽略的 resources/drive-desktop.json，建置隨包提供；不得輸出內容、提交 Git，或混入 Web 用戶端、教師權杖、資料庫。原生用戶端不是保密邊界；使用 PKCE、單次 state、127.0.0.1 隨機短期回跳及 Windows safeStorage。
+三、產品與登入規則
 
-完整 ZIP 存在實際教師 Drive/MyPad，核對本人擁有、可寫入、appProperties、parents、大小及 SHA-256；每次新建，不覆寫舊備份。只有空間擁有者可備份所有課程。有效授權重整／重啟沿用；選新教材依 Google 要求須 prompt=consent + trigger_onepick=true，只有明確換帳號才 select_account。不可移除必要 consent 假裝免授權。
+1. 本機版使用 Electron、Node.js／Express、SQLite；前端為 HTML、CSS、JavaScript。
+2. 新北市教育帳號是唯一 MyPad 登入方式。不要自行恢復 Google／Firebase 登入或 Classroom。
+3. Google 僅供教師選用的 Drive 教材匯入與完整 ZIP 備份。
+4. 教師可先從親師生平台進入 Google 服務，再以新北帳號登入 MyPad，按「授權我的 Google Drive」完成本人授權。先登入 Google 不等於已授予 MyPad Drive 權限。
+5. 一般教師不需建立 Google Cloud 專案、填 OAuth JSON、加入測試名單或設定網域。
+6. 頁首顯示官方新北身分與實際授權的 Google Drive Email，不猜測 @apps.ntpc.edu.tw 帳號，不依同名或 Email 自動合併身分。
+7. Google 專案 MyPad Standalone Drive、Desktop 用戶端 MyPad Windows Drive 已統一設定為 Production，僅使用 drive.file。不要任意重建或擴大權限；Production 不代表品牌驗證通過。
+8. resources/drive-desktop.json 已被 Git 忽略，建置時隨包提供。不得輸出內容、提交 Git，或混入教師權杖與私人資料。
+9. 保留 PKCE、單次 state、本機短期回跳及 Windows safeStorage。有效授權可沿用，但不可移除 Google 必要的授權確認。
 
-v1.0.11：106/106 自動測試通過；正式教師真人授權、Google 原生文件轉1頁PDF、一般32頁PDF匯入與重整通過。兩份16,957,885 bytes ZIP存同一教師MyPad，下載SHA-256相符；全新目錄還原8看板、7貼文、11檔案逐筆一致，records為空。原8看板9檔案保留，只在測試看板增加驗收資料。Windows打包啟動、重啟保存、雙配色29頁及離線包通過。
+四、資料保留原則
 
-學生真人跨裝置依要求略過；合成師生 UI、舊 Firebase 手機測試不可替代。全校派送、第二台實體 Windows 靜默安裝、原機覆蓋升級與250人負載未驗收；安裝檔未簽章，先校內試點。
+原始資料預設位置：
+%APPDATA%/MyPad Standalone/data
 
-保留穩定owner、作者、學生及協同主體ID，不依同名或Email合併，不猜@apps.ntpc.edu.tw。Google帳號只顯示目前用戶端實際授權資料。ZIP排除session、Google權杖及機器網路設定。原資料%APPDATA%/MyPad Standalone/data不能覆蓋；先備份、隔離驗收，使用者新建課程也要保留。artifacts可能含私人帳號／教材，不可公開。
+先備份、再於獨立環境驗收，不覆寫原課程或使用者新增資料。
 
-2026-12-10 簡報另依使用者要求精簡為28頁，移除指定段落、驗收整頁與末頁四個文件連結，教學首頁與三份離線ZIP同步更新。上方29頁為初次發布驗收的歷史紀錄；本次只修訂教學文件，Windows EXE、資訊組派送包與應用程式不變。不要自行加回使用者刪除的簡報文字；技術驗收文件仍保留原始事實與限制。
+保留看板、貼文、留言、反應、附件、背景及穩定的 owner／作者／學生／協同教師主體 ID。
 
-同日追加要求：兩色簡報與離線簡報均移除「下載派送包」及派送 ZIP 下載步驟；末頁只提供 Windows 安裝程式與完整離線指南下載。維持28頁，不要自行恢復簡報中的派送包下載入口。既有資訊組派送 ZIP 及技術文件連結保留；程式與安裝檔不變。
+完整 ZIP 備份存至實際授權教師的 Google Drive／MyPad 資料夾。每次建立新備份，不覆寫舊備份，核對位置、大小及 SHA-256。
 
-更新只限mypad-standalone：依任務範圍同步程式、Windows EXE、資訊組派送包、README、安裝指南、雙配色HTML、離線包、交付清單與AI文件。純教學修訂無須重建EXE或派送包。發布前測試及核對包內容，再推送main；tools/publish.mjs先草稿上傳並下載核對SHA-256，再公開stable，--draft-only不等於發布。未完成不得宣稱已發布。
+只有教學空間擁有者可備份整個空間。ZIP 不包含 session、Google 權杖或機器網路設定。
 
-雲端mypad／github-workshop-publish不可改動；ilovecoollin雲端測試已停止。GitHub只作程式／教學／下載，不作本機登入中繼。
+artifacts 可能含私人帳號、教材與驗收資料，不可整包上傳 GitHub。
 
-這次要做的工作：〔請填入〕
+五、既有驗收結果與限制
+
+依 v1.0.11 驗收紀錄：
+- 106／106 自動測試通過。
+- 正式教師新北登入與 Google Drive 真人授權通過。
+- Google 原生文件轉 PDF、一般 PDF 教材匯入及重新整理保存通過。
+- 兩份約 17 MB ZIP 上傳至教師 Drive／MyPad，下載 SHA-256 相符。
+- 獨立環境還原 8 個看板、7 篇貼文、11 個檔案，資料與檔案校驗一致。
+- Windows 打包啟動、重啟後登入／授權／課程附件保留通過。
+
+學生真人跨裝置測試已依使用者要求略過，不得宣稱通過。合成師生測試及舊 Firebase 手機測試不能替代本版新北學生真人驗收。
+
+全校派送、第二台實體 Windows 靜默安裝、原機覆蓋升級及 250 人負載未驗收。後續報告必須區分既有紀錄與本次實際測試。
+
+六、簡報刪除要求：不要再加回
+
+兩套簡報為「霧藍・光白」與「墨綠・米金」，共用：
+docs/installation/content.js
+
+目前都是 28 頁。歷史文件中的 29 頁是初次發布時的驗收紀錄，不能當作目前頁數。
+
+使用者已明確要求刪除以下簡報內容，後續不得自行恢復：
+
+1. 教學首頁的 v1.0.11 正式驗收介紹段落，以及「INSTALLATION GUIDE / v1.0.11」文字。
+2. 「不用 Firebase、OAuth JSON、自有網域或 GitHub 帳號。」段落。
+3. GitHub 用途、登入不經作者網站及 HTTP 網路注意事項段落。
+4. 安裝檔未簽章與 Windows 防護提醒段落。
+5. 舊 Google 帳號重新驗證、管理員核實及不提供 Google／Firebase 登入的說明段落。
+6. Classroom 匯入不提供及新北登入不會自動取得全班名單的段落。
+7. 「已完成與待驗收，分開記錄」整張驗收投影片。
+8. 「有效授權保留……老師不用 Cloud 或 JSON」段落。
+9. 正式用戶端、真人教材匯入、約 17 MB ZIP 與還原數量的驗收介紹段落。
+10. 末頁的「安裝說明、資訊組派送、AI 工作交接、AI 接手提示詞」四個文件連結。
+11. 「下載派送包」按鈕與派送 ZIP 下載步驟。末頁原「Windows 與派送包」已改為 Windows 安裝程式直接下載。
+
+最新末頁只提供 Windows 安裝程式與完整離線指南下載，另保留教學 QR 碼。
+
+上述要求適用兩色線上簡報及離線簡報，不代表刪除技術文件中的真實驗收證據與限制。GitHub 既有資訊組派送 ZIP 及技術文件下載連結仍保留。
+
+最新修訂已同步 GitHub、Pages、README、版本說明、最終交付清單、AI 文件、三份離線 ZIP 與 SHA256SUMS。公開網站及下載校驗已確認。本次為教學文件修訂，應用程式、Windows EXE 與資訊組派送包未重建，版本維持 v1.0.11。
+
+七、工作與發布範圍
+
+只處理 mypad-standalone 本機版。
+
+雲端版 mypad、github-workshop-publish、原雲端看板及其 OAuth 設定都不要改動。ilovecoollin 的雲端測試已停止，不要自行恢復。
+
+依新任務範圍同步必要文件及產物。純簡報／文件修改不需重建 Windows 程式；程式功能變更則需依交接文件完成測試、建置與發布。
+
+發布前核對來源、包內容及校驗碼；發布後確認 GitHub Release 公開下載與 Pages。未完成不得宣稱已發布，不把舊測試結果當作本次驗收。
+
+除必要的本人登入、授權及安全設定操作外，已授權範圍內的工作直接完成，避免逐項反覆確認。
+
+這次要做的工作：
+〔請在此填入新需求〕
 ```

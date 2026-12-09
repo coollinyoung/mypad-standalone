@@ -2,6 +2,8 @@
 
 更新：2026-12-10。本文件只適用 Windows 本機版 mypad-standalone。
 
+接手入口：[完整 AI 接手提示詞](AI-HANDOFF-PROMPT.md)。2026-12-10 已將對話提供的完整版本逐字存入該文件，包含必讀網址、既有驗收與限制、11 項簡報刪除要求，以及雲端版不可改動的範圍。README 同步指向這份完整提示詞；本手冊保留較詳細的技術紀錄。
+
 ## 發布狀態
 
 **v1.0.11 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 28 頁、三份離線包與交接文件。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) · [交付清單](FINAL-DELIVERY-v1.0.11.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
@@ -14,13 +16,42 @@ Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop
 
 新 Desktop JSON 位於 Git 忽略的 resources/drive-desktop.json，由安裝包內建；不得輸出內容、提交 Git 或混用舊 Testing 設定。使用者已授權正式發布，後續工作仍須先核對新任務範圍，保留未提交異動。
 
+## 簡報刪除清單（不得自行恢復）
+
+以下內容與完整接手提示詞第六節一致，維護時須同步兩份文件。
+
+兩套簡報為「霧藍・光白」與「墨綠・米金」，共用：
+docs/installation/content.js
+
+目前都是 28 頁。歷史文件中的 29 頁是初次發布時的驗收紀錄，不能當作目前頁數。
+
+使用者已明確要求刪除以下簡報內容，後續不得自行恢復：
+
+1. 教學首頁的 v1.0.11 正式驗收介紹段落，以及「INSTALLATION GUIDE / v1.0.11」文字。
+2. 「不用 Firebase、OAuth JSON、自有網域或 GitHub 帳號。」段落。
+3. GitHub 用途、登入不經作者網站及 HTTP 網路注意事項段落。
+4. 安裝檔未簽章與 Windows 防護提醒段落。
+5. 舊 Google 帳號重新驗證、管理員核實及不提供 Google／Firebase 登入的說明段落。
+6. Classroom 匯入不提供及新北登入不會自動取得全班名單的段落。
+7. 「已完成與待驗收，分開記錄」整張驗收投影片。
+8. 「有效授權保留……老師不用 Cloud 或 JSON」段落。
+9. 正式用戶端、真人教材匯入、約 17 MB ZIP 與還原數量的驗收介紹段落。
+10. 末頁的「安裝說明、資訊組派送、AI 工作交接、AI 接手提示詞」四個文件連結。
+11. 「下載派送包」按鈕與派送 ZIP 下載步驟。末頁原「Windows 與派送包」已改為 Windows 安裝程式直接下載。
+
+最新末頁只提供 Windows 安裝程式與完整離線指南下載，另保留教學 QR 碼。
+
+上述要求適用兩色線上簡報及離線簡報，不代表刪除技術文件中的真實驗收證據與限制。GitHub 既有資訊組派送 ZIP 及技術文件下載連結仍保留。
+
+最新修訂已同步 GitHub、Pages、README、版本說明、最終交付清單、AI 文件、三份離線 ZIP 與 SHA256SUMS。公開網站及下載校驗已確認。本次為教學文件修訂，應用程式、Windows EXE 與資訊組派送包未重建，版本維持 v1.0.11。
+
 ## 後續工作原則
 
 1. 工作目錄 C:/Users/user/Desktop/Mypad/mypad-standalone；先讀 README、INSTALL、TEACHER-GOOGLE-DRIVE、DRIVE-PUBLISHER、VALIDATION、ARCHITECTURE、PRIVACY。
 2. 一般教師不需要 Cloud／JSON／測試名單。維護者統一用戶端已設定，學校第三方應用程式政策仍有效。
 3. 原 %APPDATA%/MyPad Standalone/data 不能覆寫。現行隔離驗收資料也含使用者新增課程；先取新快照，不回寫舊基準。
 4. 不得擴大成完整 Drive 權限，不恢復 Google/Firebase 登入或 Classroom。
-5. 後續更新須同步同版安裝／派送／離線包、指南及 AI 文件；先草稿上傳校驗，確認公開 Release 與 Pages 後才能宣稱完成。
+5. 依新任務範圍同步必要產物、指南及 AI 文件；純文件修改不需重建 Windows EXE 或資訊組派送包。程式發布須先草稿上傳校驗，確認公開 Release 與 Pages 後才能宣稱完成。
 
 ## 產品與身分規則
 
