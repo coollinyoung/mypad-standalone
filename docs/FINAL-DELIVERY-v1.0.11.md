@@ -29,7 +29,9 @@
 | 霧藍版簡報離線包 | [下載 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-Install-Slides-Blue-1.0.11.zip) |
 | 墨綠版簡報離線包 | [下載 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-Install-Slides-Forest-1.0.11.zip) |
 
-完整離線包請先解壓縮，再開啟 `index.html`；個別簡報包解壓縮後開啟「開始簡報.html」。兩套簡報內容相同，共 29 頁；方向鍵換頁、F 全螢幕、Esc 返回。下載、官方帳號登入與外部網站仍需網路。
+完整離線包請先解壓縮，再開啟 `index.html`；個別簡報包解壓縮後開啟「開始簡報.html」。兩套簡報內容相同，共 28 頁；方向鍵換頁、F 全螢幕、Esc 返回。下載、官方帳號登入與外部網站仍需網路。
+
+2026-12-10 教學修訂：刪除指定說明段落與驗收頁，三份離線包同步更新，下載網址不變。安裝程式與資訊組派送包維持原 v1.0.11。
 
 ## AI 接手與驗證文件
 

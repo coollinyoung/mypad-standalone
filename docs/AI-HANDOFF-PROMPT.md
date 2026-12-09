@@ -35,7 +35,9 @@ v1.0.11：106/106 自動測試通過；正式教師真人授權、Google 原生�
 
 保留穩定owner、作者、學生及協同主體ID，不依同名或Email合併，不猜@apps.ntpc.edu.tw。Google帳號只顯示目前用戶端實際授權資料。ZIP排除session、Google權杖及機器網路設定。原資料%APPDATA%/MyPad Standalone/data不能覆蓋；先備份、隔離驗收，使用者新建課程也要保留。artifacts可能含私人帳號／教材，不可公開。
 
-更新只限mypad-standalone：程式、Windows EXE、資訊組派送包、README、安裝指南、雙配色HTML、離線包、交付清單與AI文件同版同步。發布前測試及核對包內容，再推送main；tools/publish.mjs先草稿上傳並下載核對SHA-256，再公開stable，--draft-only不等於發布。未完成不得宣稱已發布。
+2026-12-10 簡報另依使用者要求精簡為28頁，移除指定段落、驗收整頁與末頁四個文件連結，教學首頁與三份離線ZIP同步更新。上方29頁為初次發布驗收的歷史紀錄；本次只修訂教學文件，Windows EXE、資訊組派送包與應用程式不變。不要自行加回使用者刪除的簡報文字；技術驗收文件仍保留原始事實與限制。
+
+更新只限mypad-standalone：依任務範圍同步程式、Windows EXE、資訊組派送包、README、安裝指南、雙配色HTML、離線包、交付清單與AI文件。純教學修訂無須重建EXE或派送包。發布前測試及核對包內容，再推送main；tools/publish.mjs先草稿上傳並下載核對SHA-256，再公開stable，--draft-only不等於發布。未完成不得宣稱已發布。
 
 雲端mypad／github-workshop-publish不可改動；ilovecoollin雲端測試已停止。GitHub只作程式／教學／下載，不作本機登入中繼。
 

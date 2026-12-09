@@ -4,7 +4,9 @@
 
 ## 發布狀態
 
-**v1.0.11 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 29 頁、三份離線包與交接文件同版同步。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) · [交付清單](FINAL-DELIVERY-v1.0.11.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
+**v1.0.11 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 28 頁、三份離線包與交接文件。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) · [交付清單](FINAL-DELIVERY-v1.0.11.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
+
+2026-12-10 教學文件修訂：依使用者列出的 10 項刪除要求，移除簡報指定段落、整頁驗收內容及末頁四個文件連結，29 頁調整為 28 頁。同步教學首頁與三份離線 ZIP；Windows EXE、資訊組派送包及應用程式不變。下方 29 頁驗收紀錄是原始發布時的歷史結果，不能視為本次修訂後的驗收。技術文件的實測證據與限制繼續保留。
 
 Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop 用戶端 **MyPad Windows Drive**、Drive／Picker API、唯一 drive.file 與 Production 已設定。非測試名單教育教師真人授權通過；不必再重建或要求每位教師填設定。Google 驗證中心顯示品牌未驗證、非敏感範圍不需資料存取權驗證，不能把 Production 說成品牌驗證通過。原雲端安裝工具的 Testing 專案未改。
 
