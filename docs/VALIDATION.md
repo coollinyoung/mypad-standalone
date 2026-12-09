@@ -1,5 +1,7 @@
 # v1.0.10-beta.2 驗證範圍
 
+工作樹候選 v1.0.11-beta.1 的 105 項自動測試與真人 Drive 一般檔案／備份驗收，另見[教師 Google Drive 驗收紀錄](TEACHER-GOOGLE-DRIVE.md#驗收狀態)。新增首頁首次授權、授權沿用、備份資料夾自動建立／重用、目的地核對及中途切換帳號拒絕案例。候選版尚未發布；以下是現行下載版的既有證據。
+
 日期：2026-12-09；[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2)。這是新北教育帳號專用試用版。
 
 | 項目             | 結果                                                                                                                           |

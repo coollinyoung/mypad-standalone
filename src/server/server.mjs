@@ -9,6 +9,7 @@ import { Store, hash } from "./database.mjs";
 import { LinkPreviews } from "./link-preview.mjs";
 import { BoardService } from "./boards.mjs";
 import { Authentication } from "./auth.mjs";
+import { TeacherDrive } from "./teacher-drive.mjs";
 import { fail } from "../web/core.js";
 
 // 桌面標示與 HTTP 健康檢查共用套件版本，避免候選版被誤認為舊正式版。
@@ -64,11 +65,13 @@ export async function startServer({
   host = "0.0.0.0",
   vault,
   authOptions = {},
+  driveOptions = {},
   tls = null,
 }) {
   const store = new Store(directory),
     boards = new BoardService(store),
     auth = new Authentication(store, boards, vault, authOptions);
+  const drive = new TeacherDrive(store, boards, auth, vault, driveOptions);
   const previews = new LinkPreviews();
   const app = express();
   app.disable("x-powered-by");
@@ -155,6 +158,8 @@ export async function startServer({
         fail("RATE_LIMIT", "請稍候再試");
       rate.set(key, bucket);
       let value;
+      // 只由實際 TCP 來源判斷是否在安裝電腦，不能相信前端傳入 local 或 X-Forwarded-For。
+      const localDrive = ["127.0.0.1", "::1", ...lanAddresses()].includes(String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""));
       if (name === "getPublicInfo")
         value = {
           version: VERSION,
@@ -185,7 +190,13 @@ export async function startServer({
             "link",
           );
         else fail("INVALID_INPUT", "不支援的登入方式。");
-      } else if (name === "getLoginAccounts") value = auth.account(args[0]);
+      } else if (name === "getTeacherDrive") value = drive.status(args[0], localDrive);
+      else if (name === "beginTeacherDrive") value = await drive.begin(args[0], { local: localDrive, pick: args[1] === "pick", switchAccount: args[1] === "switch" });
+      else if (name === "listTeacherDriveSelection") value = await drive.selected(args[0]);
+      else if (name === "importTeacherDriveMaterial") value = await drive.importMaterial(args[0], boardId, args[1]);
+      else if (name === "backupTeacherDrive") value = await drive.startBackup(args[0], args[1]);
+      else if (name === "disconnectTeacherDrive") value = drive.disconnect(args[0]);
+      else if (name === "getLoginAccounts") value = auth.account(args[0]);
       else if (name === "confirmAccountLink")
         value = auth.confirmLink(args[0], args[1]);
       else if (name === "cancelAccountLink")
@@ -336,6 +347,7 @@ export async function startServer({
     store,
     boards,
     auth,
+    drive,
     server,
     port: listenPort,
     localUrl: `${scheme}://127.0.0.1:${listenPort}/`,
@@ -348,6 +360,7 @@ export async function startServer({
       })),
     async close() {
       clearInterval(timer);
+      await drive.close();
       await new Promise((resolve) => {
         server.close(resolve);
         server.closeAllConnections();

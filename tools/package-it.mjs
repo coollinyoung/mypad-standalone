@@ -6,11 +6,14 @@ import { createHash } from "node:crypto";
 import yazl from "yazl";
 
 const version = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+// 候選驗收可指定獨立輸出位置，不取代既有正式發布檔案。
+const output = path.resolve(process.argv[2] || "release");
+fs.mkdirSync(output, { recursive: true });
 const installer = `MyPad-Standalone-Setup-${version}-x64.exe`;
 const filename = `MyPad-NTPC-IT-Deployment-${version}.zip`;
 const prefix = `MyPad-NTPC-${version}/`;
 const files = [
-  [`release/${installer}`, installer],
+  [path.join(output, installer), installer],
   ["src/desktop/help.html", "先讀我.html"],
   ["README.md", "README.md"],
   ["tools/Deploy-MyPad.ps1", "tools/Deploy-MyPad.ps1"],
@@ -21,6 +24,8 @@ const files = [
     "VALIDATION",
     "NTPC-ONLY-VALIDATION",
     "POST-PREVIEWS-ZOOM-QR",
+    "TEACHER-GOOGLE-DRIVE",
+    "DRIVE-PUBLISHER",
     "ARCHITECTURE",
     "PRIVACY",
     "AI-HANDOFF",
@@ -35,7 +40,7 @@ const checksums =
     .join("\n") + "\n";
 const zip = new yazl.ZipFile();
 zip.on("error", (error) => zip.outputStream.destroy(error));
-const temporary = path.resolve(`release/${filename}.${Date.now()}.partial`);
+const temporary = path.join(output, `${filename}.${Date.now()}.partial`);
 const writing = pipeline(
   zip.outputStream,
   fs.createWriteStream(temporary, { flags: "wx" }),
@@ -44,11 +49,11 @@ for (const [file, relative] of files) zip.addFile(file, prefix + relative);
 zip.addBuffer(Buffer.from(checksums), prefix + "SHA256SUMS.txt");
 zip.end();
 await writing;
-fs.renameSync(temporary, path.resolve("release", filename));
+fs.renameSync(temporary, path.join(output, filename));
 console.log(
   JSON.stringify({
     file: filename,
     entries: files.length + 1,
-    sha256: hash(fs.readFileSync(path.join("release", filename))),
+    sha256: hash(fs.readFileSync(path.join(output, filename))),
   }),
 );

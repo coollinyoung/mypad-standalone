@@ -2,6 +2,8 @@
 
 Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑、完成新北官方驗證即可開始教學。學生從同一校園網路用電腦或手機瀏覽器登入自己的新北帳號。
 
+> **v1.0.11 正式發布準備中（2026-12-10）**：來源候選版 v1.0.11-beta.1 已加入教師 Drive 教材匯入、ZIP 備份與帳號辨識。有效授權保留，完整 ZIP 自動存到該教師 Drive 的 **MyPad** 資料夾；一般教師不填 Google Cloud 或 JSON。真人普通檔案匯入、32 頁 PDF 閱讀、ZIP 上傳下載及隔離還原已通過。正式發布仍待專用 Google 用戶端對外開放、非測試名單帳號及原生 Google 文件轉 PDF 驗收；下方下載暫維持 v1.0.10-beta.2。參閱[教師操作](docs/TEACHER-GOOGLE-DRIVE.md)、[發布者一次性設定](docs/DRIVE-PUBLISHER.md)及[正式版發布說明草稿](docs/releases/v1.0.11.md)。
+
 **[v1.0.10-beta.2｜新北教育帳號專用試用版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2)**。本次僅更新本機版，雲端版不變。舊版 Firebase／Google 安裝步驟不適用本版。
 
 ## 下載與教學
@@ -30,7 +32,7 @@ Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑
 
 原看板、貼文、留言、表情、附件、背景、名單及作者 ID 保留。我的看板、多課程、欄位、分組、相片集、PDF、YouTube、投票、抽籤、文字雲、白板、活動時間、同儕互評、課程分享及 ZIP 備份保留。協同教師改由已加入課程的「新北已驗證教師」名單選取。
 
-**Google/Firebase 登入、Drive 選檔與 Classroom 匯入已移除。** 已匯入本機的教材與名單仍可用；新北登入不會自動提供全班名單。未綁定新北的舊帳號，由本機「舊帳號轉換」核對並轉換，確認前自動備份，不依同名或 Email 自動合併。
+**Google/Firebase 登入及 Classroom 匯入不提供。** 目前公開 beta.2 沒有 Drive 選檔；正式版候選新增教師選用的 Drive 教材與備份，仍以新北帳號登入 MyPad。已匯入本機的教材與名單仍可用；新北登入不會自動提供全班名單。未綁定新北的舊帳號，由本機「舊帳號轉換」核對並轉換，確認前自動備份，不依同名或 Email 自動合併。
 
 資料路徑維持 `%APPDATA%\MyPad Standalone\data`，更新不清空資料。完整 ZIP 包含新北身分對應，不含登入狀態或舊服務密鑰。
 
@@ -48,6 +50,7 @@ Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑
 - [安裝說明](docs/INSTALL.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)及 [派送腳本](tools/Deploy-MyPad.ps1)
 - [新北登入說明](docs/NTPC-LOGIN.md)
+- [教師 Drive 教材與備份](docs/TEACHER-GOOGLE-DRIVE.md)、[維護者發布設定](docs/DRIVE-PUBLISHER.md)及[隱私權政策](https://coollinyoung.github.io/mypad-standalone/privacy.html)
 - [本次驗證](docs/NTPC-ONLY-VALIDATION.md)
 - [AI 交接](docs/AI-HANDOFF.md)及 [接手提示詞](docs/AI-HANDOFF-PROMPT.md)
 

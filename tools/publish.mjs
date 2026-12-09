@@ -11,6 +11,9 @@ const version = JSON.parse(
   readFileSync(path.join(root, "package.json"), "utf8"),
 ).version;
 const tag = "v" + version;
+// SemVer 的預發行標記決定 GitHub Release 類型，正式版不可沿用 beta 的 prerelease=true。
+const prerelease = version.includes("-");
+const draftOnly = process.argv.includes("--draft-only");
 const names = JSON.parse(
   readFileSync(path.join(root, "release/assets.json"), "utf8"),
 );
@@ -87,9 +90,9 @@ if (existing.ok) {
     body({
       tag_name: tag,
       target_commitish: commit,
-      name: "MyPad Standalone " + tag + "｜Windows 11 教師試用版",
+      name: "MyPad Standalone " + tag + (prerelease ? "｜Windows 11 教師試用版" : "｜Windows 11 正式版"),
       draft: true,
-      prerelease: true,
+      prerelease,
       body: readFileSync(
         path.join(root, "docs/releases/" + tag + ".md"),
         "utf8",
@@ -135,8 +138,16 @@ for (const name of names) {
   });
   console.log("Verified download SHA-256: " + name);
 }
+// 可先準備並核對草稿資產；Google 正式用戶端與真人驗收尚未完成時不得公開下載。
+if (draftOnly) {
+  writeFileSync(path.join(root, "artifacts/release-draft.json"), JSON.stringify({
+    commit, tag, draft: true, assets,
+  }, null, 2));
+  console.log(JSON.stringify({ tag, draft: true, verifiedAssets: assets.length }));
+  process.exit(0);
+}
 release = await json(base + "/releases/" + release.id, {
-  ...body({ draft: false, prerelease: true, make_latest: "false" }),
+  ...body({ draft: false, prerelease, make_latest: prerelease ? "false" : "true" }),
   method: "PATCH",
 });
 // 草稿中的 browser_download_url 使用 untagged 臨時路徑；發布後必須採用正式標籤網址。

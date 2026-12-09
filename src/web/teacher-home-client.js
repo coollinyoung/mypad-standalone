@@ -28,6 +28,7 @@ export function setupTeacherHome({
   onCreate,
   onJoined,
   onLogout,
+  onReady = () => {},
   handle,
 }) {
   const $ = (n) => document.getElementById(n),
@@ -248,13 +249,18 @@ export function setupTeacherHome({
       sourceBoardId = r.sourceBoardId ?? '';
       if (!canCreate && ['owned', 'shared', 'trash'].includes(filter)) filter = 'all';
       if (r.identity) onIdentity(r.identity);
-      $('homeGreeting').textContent = '您好，' + (context().identity?.name || '歡迎回來');
-      $('homeEmail').textContent = context().identity?.email || '';
+      const identity = context().identity, profile = identity?.loginProfile || identity;
+      $('homeGreeting').textContent = '您好，' + (profile?.name || '歡迎回來');
+      $('homeEmail').textContent = identity?.googleDriveAccount?.email
+        ? 'Google Drive：' + identity.googleDriveAccount.email + ' · 新北帳號登入'
+        : profile?.email || '新北教育帳號登入';
+      if ($('homeTeacherDrive')) $('homeTeacherDrive').hidden = !canCreate;
       $('homeCreate').disabled = false;
       $('homeCreate').hidden = !canCreate;
       $('homeJoin').disabled = false;
       $('homeStatus').textContent = '選擇一個看板進入；已加入的看板不需再次輸入班級代碼。';
       render();
+      void onReady(canCreate);
       return true;
     } catch (e) {
       if (!current(run, token)) return false;

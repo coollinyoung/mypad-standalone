@@ -25,7 +25,7 @@ async function reload() {
   state = await window.desktop.state();
   $("version").textContent = "v" + state.version + " · Windows 11";
   $("teacherLabel").textContent = state.owner
-    ? [state.owner.name, state.owner.email].filter(Boolean).join(" · ")
+    ? [state.owner.name, state.owner.email, state.owner.googleDriveAccount ? "Google Drive：" + state.owner.googleDriveAccount.email : "新北帳號登入"].filter(Boolean).join(" · ")
     : "首次使用，只需完成新北官方登入。";
   $("openBoard").textContent = state.ready
     ? "開啟我的看板 ↗"

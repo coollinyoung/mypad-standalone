@@ -246,7 +246,14 @@ export class Authentication {
     const session = this.store.record("session", hash(token));
     if (!session)
       fail("LOGIN_REQUIRED", "登入已過期，請重新登入；資料仍保存在老師電腦。");
-    return session;
+    // 顯示層可以反映新北最新資料與目前 Drive 帳號；不覆寫 sub/email 等課程授權欄位。
+    // 瀏覽器已登入 Google 並不是 MyPad 已取得其身分的證據，僅顯示實際 Drive API 確認的帳號。
+    const verified = this.store.setting("ntpcVerified:" + hash(session.identity.sub));
+    const drive = this.store.record("teacher-drive-account", hash(session.identity.sub));
+    const connected = drive && this.store.record("teacher-drive-grant", hash(session.identity.sub));
+    return { ...session, identity: { ...session.identity,
+      loginProfile: verified ? { name: verified.name, email: verified.email || "", school: verified.school || "" } : null,
+      googleDriveAccount: connected ? { name: drive.name, email: drive.email } : null } };
   }
   finish(boardId, code, verifier) {
     if (typeof code !== "string" || typeof verifier !== "string")
@@ -302,7 +309,7 @@ export class Authentication {
       { identity: r.identity },
       12 * 60 * 60 * 1000,
     );
-    return { token, identity: r.identity };
+    return { token, identity: this.session(token).identity };
   }
   logout(token) {
     this.session(token);

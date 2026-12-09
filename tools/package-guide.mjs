@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { zipSync } from "fflate";
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
-mkdirSync("release", { recursive: true });
+const output = path.resolve(process.argv[2] || "release");
+mkdirSync(output, { recursive: true });
 function collect(folder, prefix, files = {}) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     const filename = path.join(folder, entry.name),
@@ -38,11 +39,11 @@ files["MyPad-Standalone-Guide/tools/Deploy-MyPad.ps1"] = new Uint8Array(
 files["MyPad-Standalone-Guide/開始閱讀.txt"] = new TextEncoder().encode(
   "請先解壓縮整個資料夾。雙擊 index.html 開啟安裝網站；installation/index.html 可選擇兩套簡報。\r\n本包不含安裝程式，請使用網站中的 GitHub Release 下載連結。帳號登入與外部網站需要網路。\r\n",
 );
-const guide = `release/MyPad-Standalone-Guide-${version}.zip`;
+const guide = path.join(output, `MyPad-Standalone-Guide-${version}.zip`);
 writeFileSync(guide, zipSync(files, { level: 9 }));
 const assets = [
-  `release/MyPad-Standalone-Setup-${version}-x64.exe`,
-  `release/MyPad-NTPC-IT-Deployment-${version}.zip`,
+  path.join(output, `MyPad-Standalone-Setup-${version}-x64.exe`),
+  path.join(output, `MyPad-NTPC-IT-Deployment-${version}.zip`),
   guide,
 ];
 for (const [theme, label] of [
@@ -58,12 +59,12 @@ for (const [theme, label] of [
   deck[prefix + "開始閱讀.txt"] = new TextEncoder().encode(
     "請先解壓縮整個資料夾，再雙擊「開始簡報.html」。\r\n方向鍵換頁、F 全螢幕、Esc 返回；目錄可跳頁，圖片可點擊放大。\r\n兩種配色內容相同，工具列可切換。教學圖片隨包提供，無須安裝或架設伺服器。\r\n下載程式、帳號登入及外部連結仍需要網路。\r\n",
   );
-  const filename = `release/MyPad-Install-Slides-${label}-${version}.zip`;
+  const filename = path.join(output, `MyPad-Install-Slides-${label}-${version}.zip`);
   writeFileSync(filename, zipSync(deck, { level: 9 }));
   assets.push(filename);
 }
 writeFileSync(
-  "release/SHA256SUMS.txt",
+  path.join(output, "SHA256SUMS.txt"),
   assets
     .map(
       (p) =>
@@ -74,7 +75,7 @@ writeFileSync(
     .join("\n") + "\n",
 );
 writeFileSync(
-  "release/assets.json",
+  path.join(output, "assets.json"),
   JSON.stringify(
     assets.map((p) => path.basename(p)).concat("SHA256SUMS.txt"),
     null,

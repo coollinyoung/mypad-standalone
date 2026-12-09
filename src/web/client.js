@@ -5,6 +5,7 @@
  * 閱讀索引：README.md、docs/READING-GUIDE.md；v0.2.67 文字雲可靠保存變更見 docs/WORD-CLOUD-RELIABILITY.md。
  */
 import { setupTeacherHome } from "./teacher-home-client.js";
+import { setupTeacherDrive } from "./teacher-drive-client.js";
 import { classCodeText } from "./class-code.js";
 import sha256 from "node-forge/lib/sha256.js";
 import { wantsTeacherHome } from "./teacher-home.js";
@@ -646,6 +647,7 @@ function resetLogin() {
   $("logoutButton").hidden = true;
   loginUI.reset();
   accountLinksUI.reset();
+  teacherDriveUI.reset();
   [
     "board",
     "boardTools",
@@ -1024,6 +1026,7 @@ function renderDeletedBoard() {
  * render — 將目前可見看板快照重建成畫面，協調角色、卡片、欄位及功能模組。此函式不應自行改變服務端權限或把渲染當作已保存。
  */
 function render(force = false) {
+  teacherDriveUI.sync();
   if (homeUI.active) return;
   syncStudentView();
   const b = state.board;
@@ -2636,6 +2639,7 @@ const homeUI = setupTeacherHome({
   onCreate: () => blankBoardUI.open(),
   onJoined: (url) => enterCourse(url),
   onLogout: () => $("logoutButton").click(),
+  onReady: (teacher) => teacherDriveUI.syncHome(teacher),
   handle,
   onIdentity(identity) {
     state.identity = identity;
@@ -2767,6 +2771,24 @@ const menuUI = setupMenu({
   handle,
   addSection: openSectionDialog,
   newPost: () => openEditor(),
+});
+const teacherDriveUI = setupTeacherDrive({
+  api, id, context: () => state,
+  onIdentity(identity) {
+    state.identity = identity; remember(); syncAccount(); menuUI.sync();
+    if (homeUI.active) {
+      const profile = identity.loginProfile || identity;
+      $("homeGreeting").textContent = "您好，" + (profile.name || "歡迎回來");
+      $("homeEmail").textContent = identity.googleDriveAccount ? "Google Drive：" + identity.googleDriveAccount.email + " · 新北帳號登入" : profile.email || "新北教育帳號登入";
+    }
+  },
+  addAttachment(asset) {
+    if (state.attachments.some(a => a.id === asset.id)) return;
+    const issue = attachmentProblem([...state.attachments, { ...asset, kind: 'upload' }], state.photoLayout);
+    if (issue) throw Error(issue);
+    state.attachments.push({ ...asset, kind: 'upload', remote: asset });
+    renderAttachments(); saveDraft();
+  },
 });
 const postViewerUI = setupPostViewer({
   context: () => ({ token: state.token, board: state.board }),

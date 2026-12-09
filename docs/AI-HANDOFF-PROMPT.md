@@ -1,36 +1,37 @@
 # 本機版 AI 接手提示詞
 
-適用已發布 **[v1.0.10-beta.2 新北教育帳號專用試用版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2)**。複製以下整段至新對話，再填最後一行。
+更新：2026-12-10。目標 v1.0.11 正式版仍在發布準備；目前公開下載 v1.0.10-beta.2。可複製下列整段。
 
 ```text
-請接手 MyPad Windows 本機版。
+請接手 MyPad Windows 本機版，完成已獲授權的正式發布。
 GitHub：https://github.com/coollinyoung/mypad-standalone
-發布版本：v1.0.10-beta.2（Prerelease／試用版）
-Release：https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2
-本機工作目錄：C:/Users/user/Desktop/Mypad/mypad-standalone
-先核對 git status、分支、遠端 main 與 package.json；不要覆蓋尚未提交的異動。
-
-必讀文件：
+工作目錄：C:/Users/user/Desktop/Mypad/mypad-standalone
+公開發布：v1.0.10-beta.2（試用版）
+候選來源：v1.0.11-beta.1；目標正式版 v1.0.11，尚未公開 Release。
+先讀以下文件並核對 git status、分支、origin/main 與 package.json，不覆蓋未提交異動：
 https://github.com/coollinyoung/mypad-standalone/blob/main/README.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/DRIVE-PUBLISHER.md
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/SCHOOL-DEPLOYMENT.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/NTPC-LOGIN.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/NTPC-ONLY-VALIDATION.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/POST-PREVIEWS-ZOOM-QR.md
-雙配色教學：https://coollinyoung.github.io/mypad-standalone/installation/
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
+雙配色簡報：https://coollinyoung.github.io/mypad-standalone/installation/
 
-產品方向：本機只用新北教育帳號登入，不提供 Google/Firebase/Drive/Classroom 整合。教師免填 OAuth、Firebase 或 DNS；GitHub 只供下載及教學，不是登入中繼。雲端 mypad 和 github-workshop-publish 不得改動；ilovecoollin 雲端測試已停止。
+新北是 MyPad 唯一登入；教師先在親師生平台進入 Google，再在 MyPad 首次授權自己的 Drive。Google 只供教師教材匯入及完整 ZIP 備份，不提供 Google/Firebase 登入或 Classroom。一般教師不填 Google Cloud、OAuth JSON、Firebase、DNS 或 GitHub。
 
-beta.2 已完成網頁縮圖、PDF 首頁／文件類型封面、50%～150% 縮放、主功能表第一項班級 QR 碼。78/78 自動測試及打包啟動、ZIP 還原／重啟通過。先前真人新北教師用既有綁定登入，原 3 個看板、3 篇貼文、4 份附件／背景與權限保留；beta.2 新 UI 使用合成帳號測試，未重做真人登入。
+完整 ZIP 自動存至實際教師 Google Drive 的 MyPad 資料夾，重用本人擁有且可寫入的資料夾，每次保留新檔，核對 parents／大小／SHA-256。有效授權重整及重啟保留；選新教材依 Google 桌面 Picker 規定必須 prompt=consent + trigger_onepick=true，不能為減少畫面移除此必要參數。只有明確換帳號才 select_account。
 
-學生真人跨裝置測試依使用者要求略過；不能冒稱已通過，也不能套用舊 Firebase 手機結果。尚無全校派送、第二台實體 Windows 靜默安裝、原機覆蓋升級或 250 人負載驗收。
+候選目前借用舊「MyPad安裝」Testing 桌面用戶端，成功兩個測試帳號不代表全體教師可用。已新建 MyPad Standalone Drive 專案（magnetic-alloy-517217-k7），尚待本人完成品牌、Desktop 用戶端、Drive／Picker API、drive.file、Production 及適用驗證。官方登入與安全／授權設定由本人完成；不得改動雲端安裝工具的 OAuth 專案。新 Desktop JSON 放被忽略的 resources/drive-desktop.json，不輸出或提交憑證。
 
-保留穩定作者 ID、課程與附件；舊 Google sub 不重編。未綁定身分只能經原生短期連結、本人新北官方驗證、本機管理員核對確認，確認前自動備份；不憑同名或 Email 自動合併。保留預覽服務的 DNS/IP 釘選、網段排除、轉址／大小／逾時及貼文權限檢查。
+正式發布前用新用戶端完成非測試名單教師授權、Google 原生文件轉 PDF、一般教材匯入及 Drive ZIP 下載／獨立還原。原 PDF 匯入通過不能稱為 Docs 轉 PDF 通過。通過後將版本及文件、安裝／派送／離線包同步 1.0.11，再正式發布並下載核對 SHA-256，未完成不得宣稱已發布。
 
-不得公開 artifacts、資料庫、session、密鑰或個資。原安裝與原資料未被本次驗收覆蓋；不要任意停止既有實驗服務。官方登入與授權由本人操作，發布與替換安裝依本次使用者授權。更新時同步 Windows 安裝包、資訊組派送包、README、安裝文件、雙配色 HTML 簡報、離線包及 AI 文件，逐一驗證下載校驗碼。
+已有真人新北／Drive 授權、32 頁 PDF 匯入重整、8.83 MB 多段 ZIP 上傳下載與還原證據。兩份 ZIP 在本人同一 MyPad 資料夾；還原 6 看板、6 貼文、9 檔案一致，原資料未改。2026-12-10 修正 Picker consent 後完整105/105通過；雙配色29頁與教學首頁檢查通過。學生真人跨裝置依要求略過；合成學生及舊 Firebase 手機結果不能替代。全校派送、第二台 Windows、原機覆蓋升級及250人負載未驗收。
+
+保留穩定作者／owner／學生主體 ID，不憑姓名或 Email 合併，不猜 @apps.ntpc.edu.tw。備份排除 session 及 Google 權杖。原安裝與原資料未被覆蓋，隔離環境後續可能新增課程；不要回寫舊基準。artifacts、資料庫、教材與權杖不可公開，公開截圖只用合成資料。
+
+發布更新僅 mypad-standalone：Windows 安裝包、資訊組派送包、README、安裝文件、網站、雙配色 HTML、離線包、交付清單及 AI 文件。雲端 mypad／github-workshop-publish 不可改動，ilovecoollin 雲端測試已停止。tools/publish.mjs 的 --draft-only 只建草稿，stable正式發布應prerelease=false。
 
 這次要做的工作：〔請填入〕
 ```

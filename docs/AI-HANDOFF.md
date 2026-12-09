@@ -1,44 +1,70 @@
-# MyPad Windows 本機版｜AI 工作交接手冊
+# MyPad 本機版 AI 工作交接手冊
 
-更新日期：2026-12-09。發布版本 **[v1.0.10-beta.2](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2)**，GitHub main 為本版來源；這是新北教育帳號專用試用版，不是完成全校驗收的正式版。
+更新：2026-12-10。本文件只適用 Windows 本機版 mypad-standalone。
 
-## 專案與必讀文件
+## 發布狀態
 
-- 倉庫：[mypad-standalone](https://github.com/coollinyoung/mypad-standalone)；本機目錄 C:/Users/user/Desktop/Mypad/mypad-standalone。先核對 git status、目前分支、遠端 main 與 package.json。發布整理於 ntpc-only-school-deploy，推送至 main。
-- [架構](ARCHITECTURE.md)、[安裝](INSTALL.md)、[派送](SCHOOL-DEPLOYMENT.md)、[新北登入](NTPC-LOGIN.md)、[驗證總覽](VALIDATION.md)、[新增介面](POST-PREVIEWS-ZOOM-QR.md)。
-- [公開教學](https://coollinyoung.github.io/mypad-standalone/installation/)與[接手提示詞](AI-HANDOFF-PROMPT.md)。
-- **只改本機版。雲端 mypad 與兄弟目錄 github-workshop-publish 不在範圍內。ilovecoollin 雲端測試已停止，不要重啟。**
+- 公開下載：**v1.0.10-beta.2**。最新公開 Release 不能與 main 的新程式碼混為一談。
+- 目標：**v1.0.11 正式版**。使用者已授權正式發布、同步安裝程式、派送包、網站、簡報及 AI 文件。
+- 來源目前仍標記 **v1.0.11-beta.1**，防止把未完成對外授權的安裝包當成正式可用版本。Google 前置條件完成後才同步切換 package／lockfile／下載連結與正式 Release。
+- 尚未發布的原因：候選程式借用舊「MyPad安裝」Testing 桌面用戶端，只有兩名測試使用者；不可直接分送一般教師，也不可改動原雲端安裝工具 OAuth 專案。
+- 已新建獨立 Google 專案 **MyPad Standalone Drive**，ID magnetic-alloy-517217-k7，尚待本人完成 OAuth 品牌、Desktop 用戶端、drive.file 及 Production／適用驗證。參閱 [維護者設定](DRIVE-PUBLISHER.md)。
 
-## 最新產品決策
+## 下一步：完成正式發布
 
-新北教育帳號為唯一登入。移除 Google/Firebase、Drive 選檔及 Classroom API；本機教材、名單與歷史作者 ID 保留。登入不依賴作者 GitHub 中繼，不需要教師填 OAuth JSON、Firebase 或 DNS。GitHub Pages 只提供公開教學。
+1. 核對 git status、分支、origin/main 及套件版本。工作目錄 C:/Users/user/Desktop/Mypad/mypad-standalone；保留未提交的使用者改動。
+2. 官方認證、OAuth／存取權設定由本人操作。新專案只啟用 Drive API、Picker API；只使用 drive.file，不要增加完整 Drive、Classroom、Apps Script 或 Firebase。
+3. 下載新的 Desktop JSON，放到被忽略的 resources/drive-desktop.json；不輸出內容、不提交 Git。檢查必須是 installed 原生用戶端，不是 web。
+4. 使用新用戶端重建獨立 Windows 程式。需要本人重新授權；保留原隔離 SQLite、課程、附件及新北登入，不能重置資料來讓測試通過。
+5. 用不在測試名單的教師帳號驗證授權、教材匯入、Google 原生文件轉 PDF；再做 Drive／MyPad ZIP 備份、下載 SHA-256 及全新目錄還原。已有真人 PDF 原檔匯入，不等於原生文件轉 PDF 已驗收。
+6. 通過後版本改為 1.0.11，同步 README、INSTALL、PRIVACY、驗收、雙配色簡報、交付清單及本文件。歷史版本紀錄保留。
+7. 完成同版 NSIS、資訊組派送 ZIP、完整指南、Blue／Forest ZIP 和 SHA256SUMS。提交推送本機 repo main，發布工具上傳草稿並下載核對後公開，stable 標籤 prerelease=false、make_latest=true。再驗證 Pages 與公開下載。
 
-新安裝由桌面原生程式發起短期首次認領，再由本人完成新北官方教師驗證。不能讓區網訪客搶先取得擁有權。協同教師從已加入課程的新北已驗證教師主體中選取，不能用 Email 推斷權限。
+目前只完成準備，不能回覆「正式版已發布」。Google Production 不等於已通過品牌驗證；學校 Workspace 管理員的政策可能另外限制授權。
 
-舊 Google sub 是穩定作者主體，禁止重編。已有 NTPC 綁定直接沿用；未綁定身分經原生管理員選取、10 分鐘單次連結、本人官方驗證、原生確認，確認前自動 ZIP 備份。不重新驗證舊 Google 帳號，管理員需核實本人；不得同名／Email 自動合併。已有另一套課程身分不能直接合併，核准 IPC 不可暴露為 HTTP。
+## 產品與身分規則
 
-## beta.2 功能與程式位置
+新北教育帳號是唯一 MyPad 登入。教師先在親師生平台進入 Google 服務，再登入 MyPad，首次按「授權我的 Google Drive」。Google 只作教師選用的教材與備份；不恢復 Google/Firebase 登入或 Classroom。一般教師不填 Cloud、OAuth JSON、Firebase、DNS 或 GitHub 設定。
 
-- src/server/link-preview.mjs：公開網頁／封面擷取。保留 DNS 公開位址檢查、自己的網卡網段排除、IP 釘選、逐次轉址檢查、限量快取與總逾時。boards.mjs/server.mjs 先驗證成員及貼文，交易外讀網路，回覆前重驗。
-- src/web/link-preview*.js：內文與 links[] 預覽；每篇最多 8 張。PDF <=20 MB 在瀏覽器畫第一頁，其他文件為類型封面，不是 Office 實際頁面。不得送第三方轉檔。
-- src/web/board-zoom.js：50%～150%、5% 步進、分頁內各看板偏好；僅欄位縮放。
-- Index.html/styles.css/client.js/share-client.js：齒輪第一項班級 QR 碼；學生不取得教師代碼。
-- src/server/ntpc-migration.mjs 與 desktop 原生 IPC：認領／轉換與備份；保留其拒絕案例測試。
+頁首同時標示官方新北身分與實際授權 Google Drive Email。只使用官方回傳資料，不把帳號猜成 @apps.ntpc.edu.tw，不讀 Google cookie，不以同名或 Email 合併。穩定 owner、作者、學生與協同主體 ID 不重編。未綁定舊帳號只經原生管理流程、本人官方驗證及管理員確認，確認前備份。
 
-## 證據與未完成驗收
+首頁首次授權提示在連接後消失；重整、重啟、ZIP 備份沿用有效授權。Google 桌面選檔規定 trigger_onepick=true 必須搭配 prompt=consent，選新教材仍有檔案確認；只有明確換帳號才加 select_account。不要再次刪除 consent 參數來假裝免授權。
 
-78／78 自動測試通過。候選打包啟動、第二次開啟、離線說明、ZIP 匯出／取消／還原／重啟已通過。新功能以獨立 Chromium、SQLite 和合成師生驗證；公開 Padlet Arcade 連結另以真實網路取得封面。
+## 程式位置與資料保存
 
-beta.1 隔離環境的真人新北教師沿用既有綁定，重整、3 個原看板、3 篇貼文、4 個附件／背景及互動資料已核對；beta.2 未重新進行官方真人登入。**學生真人跨裝置依使用者要求略過**。首次認領、未綁定轉換為自動／打包模擬；沒有學校派送系統、第二台實體 Windows 靜默安裝、覆寫原安裝或 250 人負載驗收。不能引用舊 Firebase 手機測試作 NTPC 證據。
+Electron + Node.js/Express + SQLite；前端 HTML/CSS/JavaScript。
 
-私有紀錄：artifacts/ntpc-only-current.json 指向真人隔離目錄；artifacts/ntpc-preview-tests.log、preview-live-result.json 為 beta.2 證據。artifacts 可能包含帳號／教材，禁止整包發布。公開圖片僅使用合成身分、範例 IP／路徑的隔離畫面。
+| 位置 | 責任 |
+| --- | --- |
+| src/server/teacher-drive.mjs | PKCE、loopback、加密授權、選檔下載、Google PDF 匯出、MyPad 資料夾與 ZIP 續傳校驗 |
+| src/server/drive-client.mjs | 載入發布者提供的原生桌面設定；拒絕 Web 設定及使用者權杖 |
+| src/server/auth.mjs | 官方身分／Drive 帳號呈現，保留穩定主體 |
+| src/web/teacher-drive-client.js | 教師選檔與備份 UI；學生不能連接 Drive |
+| src/desktop/main.cjs | Windows safeStorage、既有資料／一鍵啟動 |
+| test/teacher-drive*.test.mjs | 隔離資料、假 Google 及真實獨立 Chromium 回歸 |
 
-## 打包、派送與維護
+資料預設 %APPDATA%/MyPad Standalone/data。本次隔離驗收未覆蓋原安裝與原資料。完整 ZIP 含全部看板、資料庫、附件／背景及身分對應，不含 session、Google 存取／更新權杖。只有教學空間擁有者可匯出全空間；協同教師不能因此取得其他課程。
 
-程式是 Electron + Node.js/Express + SQLite；前端 HTML/CSS/JavaScript。npm ci、npm run build、npm test；npm run dist 產生 x64 NSIS 安裝檔。原安裝與 %APPDATA%/MyPad Standalone/data 未被本次驗收覆蓋，日後先備份再升級。
+Drive 僅要求 drive.file。自動建立／重用實際授權教師擁有且可寫入、帶 MyPad 標記的資料夾；不誤用他人分享同名資料夾。每次新增 ZIP，不搬移或刪除舊根目錄備份。上傳完成核對 parents、大小及 SHA-256；Google 未提供 SHA-256 時讀回計算。分段 308 僅用於續傳 PUT，核對 Range，不追蹤轉址或轉送權杖。匯出過程切換帳號須中止。
 
-Windows 安裝檔、資訊組派送 ZIP、完整指南及兩套簡報 ZIP 在同版 Release。tools/package-it.mjs 產生派送包；tools/build-guides.mjs 更新簡報入口；tools/package-guide.mjs 打包文件與外層 SHA256SUMS；tools/publish.mjs 以 Git credential helper 記憶體憑證發布，要求遠端 main 與 HEAD 相同，逐一下載核對。不要印出憑證。
+## 驗收證據與限制
 
-派送參數 /S /allusers；tools/Deploy-MyPad.ps1 核對 SHA-256 並在使用中拒絕派送。安裝結束不自動啟動，避免 SYSTEM 建立資料；防火牆由資訊組限定授課網段。安裝檔未簽章。docs/installation/content.js 共用 27 頁雙配色內容；用 slides-smoke、docs-smoke、verify-offline-guides 檢查桌機、手機及離線。
+2026-12-10 補正 Picker 必要 consent 參數後，完整測試 **105／105 通過**，無失敗或跳過；雙配色 29 頁桌機／手機／離線檢查及教學首頁檢查通過。最新日誌 artifacts/drive-final-publication-tests.log。真人證據與自動測試分開記錄：
 
-舊實驗服務可能仍開啟；不可任意停止或清理未知資料。後續發布或替換原安裝須依當次使用者授權執行。官方登入及權限同意由本人完成，並分開記錄真人、自動、回報及未驗證結果。
+- 新北教師登入及 Google 官方授權、ZIP／一般 PDF 選檔匯入發布與重整通過。32 頁、8.38 MB PDF 可翻頁；Google 下載與本機教材 SHA-256 相同。
+- 真實 8.83 MB ZIP 多段上傳，兩次存到教師自己的同一 Drive／MyPad 資料夾；下載及全新隔離還原一致：6 看板、6 貼文、9 檔案。原 5 看板、4 貼文及7 附件／背景完整。後續使用者可能新增課程，驗收須重新取快照，不能套用舊數量。
+- 實際打包程式重啟後登入、Drive 授權及資料保留；Windows 打包啟動、ZIP 還原、safeStorage、29 頁雙配色簡報與離線包測試通過。
+- 還原副本合成學生可預覽／下載 PDF；**學生真人跨裝置依使用者要求略過**。不能引用 Firebase 手機測試當成新北學生證據。
+- 未完成：新正式用戶端與非測試名單驗收、Google 原生文件轉 PDF 真人測試、第二台實體 Windows／全校派送、原機覆蓋升級及 250 人負載。
+
+私有 artifacts/teacher-drive-current.json 記錄現行隔離目錄與入口；teacher-drive-live-result.json 和測試日誌保存驗收證據。候選檔在 artifacts/drive-release-1.0.11-beta.1/。這些可能含真實帳號／教材，不可整包公開，也不要任意停止未知實驗服務。現有隔離實測的新課程資料應保留。
+
+## 建置與文件
+
+npm ci → npm run build → npm test。npm run pack／dist 檢查桌面用戶端，建置時隨包提供發布者原生用戶端識別設定；不能包含使用者權杖、Web 私密用戶端或資料庫。Windows NSIS 未簽章，依校方信任政策使用。
+
+tools/build-guides.mjs 產生雙配色；tools/slides-smoke.mjs／docs-smoke.mjs 檢查；tools/package-it.mjs 和 package-guide.mjs 可指定獨立輸出目錄，verify-offline-guides.mjs 實際解壓離線驗證。tools/publish.mjs 要求遠端 main 與 HEAD 一致，逐檔 SHA-256；--draft-only 不公開。git credential 只能記憶體使用，禁止輸出。
+
+派送支援 /S /allusers；不以 SYSTEM 啟動教學程式。安裝結束不自動執行。資訊組限定授課網段及防火牆；不要把 HTTP 服務轉送公網。
+
+**雲端 mypad、github-workshop-publish 與雲端安裝工具不可改動；ilovecoollin 雲端測試已停止。** 本機 GitHub 僅為程式／教學／下載，不是登入中繼。

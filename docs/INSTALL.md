@@ -2,6 +2,10 @@
 
 適用 [v1.0.10-beta.2 試用版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2)。舊 Google/Firebase 指南保留於 history，不適用本版。
 
+正在準備 v1.0.11 正式版；候選來源 v1.0.11-beta.1 的[教師 Drive 教材與備份步驟](TEACHER-GOOGLE-DRIVE.md)已另列。真人一般檔案匯入、ZIP 上傳與下載還原已通過；Google 文件轉 PDF 與對外授權資格待驗收，尚未納入公開安裝包。[發布者一次性設定](DRIVE-PUBLISHER.md)不由每位教師操作。Google 只作選用教材服務，新北登入不變。
+
+候選教師流程：先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。有效授權沿用；完整 ZIP 匯出會自動存到該教師 Drive 的 **MyPad** 資料夾。一般教師不進 Google Cloud，也不填 JSON。統一用戶端的正式發布由維護者完成；目前隔離用戶端仍是 Testing，不能直接作全校分送。
+
 ## 全新安裝
 
 1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2) 下載 MyPad-Standalone-Setup-1.0.10-beta.2-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。

@@ -6,6 +6,7 @@ import { unzipSync } from "fflate";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const version = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+const output = path.resolve(process.argv[2] || "release");
 const home = fs.mkdtempSync(path.resolve("artifacts/offline-guide-"));
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const report = [];
@@ -29,7 +30,7 @@ try {
   ]) {
     const base = path.join(home, folder);
     fs.mkdirSync(base, { recursive: true });
-    const entries = unzipSync(fs.readFileSync(path.join("release", name)));
+    const entries = unzipSync(fs.readFileSync(path.join(output, name)));
     for (const [key, bytes] of Object.entries(entries)) {
       const dest = path.resolve(home, key);
       assert.ok(dest.startsWith(base + path.sep));
@@ -51,7 +52,7 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(base, start)).href);
     await page.locator("#slide-1").waitFor({ state: "visible" });
-    assert.equal(await page.locator(".slide").count(), 27);
+    assert.equal(await page.locator(".slide").count(), 29);
     await page
       .locator("img")
       .evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
