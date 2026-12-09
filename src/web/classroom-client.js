@@ -8,7 +8,7 @@
  * setupClassroom — 處理額外唯讀授權、分頁班級清單、學生預覽與匯入結果。
  * 相依介面由主控制器注入；註冊事件後回傳同步／重置方法，讓登入切換與資料刷新能統一管理這個功能。
  */
-export function setupClassroom({ api, context, id, digest, launch, handle }) {
+export function setupClassroom({ api, context, id, digest, launch, handle, firebase = null }) {
   const $ = (name) => document.getElementById(name),
     dialog = $('classroomDialog');
   let busy = false,
@@ -147,9 +147,10 @@ export function setupClassroom({ api, context, id, digest, launch, handle }) {
       roster = result.roster;
       connected = result.connected;
       paintRoster();
-      const authorization = await api('beginClassroomConnect', token, await digest(id()));
+      const verifier = id();
+      const authorization = await api('beginClassroomConnect', token, await digest(verifier));
       if (!current()) return;
-      connection = { url: authorization.url, expires: Date.now() + 540000 };
+      connection = { ...authorization, verifier, expires: Date.now() + 540000 };
       if (connected && !pending) {
         waiting = false;
         await loadPage(token, current, false);
@@ -168,6 +169,18 @@ export function setupClassroom({ api, context, id, digest, launch, handle }) {
       return;
     }
     try {
+      if (connection.firebase) {
+        const active = connection, result = firebase.start('classroom');
+        void work(async (token, current) => {
+          const credential = await result;
+          if (!current()) return;
+          await api('completeFirebaseLogin', active.requestId, credential.idToken, active.verifier, credential.accessToken);
+          if (!current()) return;
+          connected = true; waiting = false; connection = null;
+          await loadPage(token, current, false);
+        });
+        return;
+      }
       launch(connection.url);
       waiting = true;
       status('請在 Google 分頁完成 Classroom 授權，回到這裡後按「已完成授權，載入班級」。');

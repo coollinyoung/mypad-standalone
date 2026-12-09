@@ -8,7 +8,7 @@
 
 這是 [MyPad](https://github.com/coollinyoung/mypad) 的獨立 Windows 版本。看板資料改存 **SQLite**，附件與背景存放在教師電腦；不需要部署 Apps Script，也不會修改原本的 Google 線上看板。
 
-> **v1.0.8-beta.2 帳號綁定驗收版**：71 項自動測試通過。真人教師以 Google 與新北 OpenID 綁定、重新登入及重整，均看到相同 3 個看板；貼文、互動、附件、背景與教師權限保留。實測在獨立資料目錄完成，未更動原課程。新北學生官方登入、加入、投稿與重整仍待真人驗收，因此維持試用版。詳見[完整驗收紀錄](docs/VALIDATION.md#ntpc-binding-20261208)。
+> **v1.0.9-beta.1 Firebase Google 登入版**：師生使用教師自己的 Firebase 專案登入，不需作者 GitHub 回跳、自己的網域或另架網站。90 項自動測試通過；獨立環境的真實師生 Google 登入、電腦重整與使用者手機投稿重整已通過，原課程與附件保留。新北學生真人驗收及 250 人負載仍未完成，維持試用版。[發布與驗收紀錄](docs/releases/v1.0.9-beta.1.md)。
 
 ## 安裝教學簡報
 
@@ -16,24 +16,24 @@
 
 [公開教學首頁](https://coollinyoung.github.io/mypad-standalone/installation/) · [霧藍光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html)
 
-每套 27 頁，包含新北登入、帳號綁定、Google 選配設定、編號步驟、操作截圖、學生連線與完整 ZIP 換機還原。支援方向鍵、全螢幕、圖片放大、目錄及 QR 碼分享。
+每套 27 頁，包含新北登入、帳號綁定、Firebase Google 設定、編號步驟、操作截圖、學生連線與完整 ZIP 換機還原。支援方向鍵、全螢幕、圖片放大、目錄及 QR 碼分享。
 
-- [完整離線說明包（含兩套簡報）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Standalone-Guide-1.0.8-beta.2.zip)
-- [霧藍光白離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Install-Slides-Blue-1.0.8-beta.2.zip)
-- [墨綠米金離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/MyPad-Install-Slides-Forest-1.0.8-beta.2.zip)
+- [完整離線說明包（含兩套簡報）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/MyPad-Standalone-Guide-1.0.9-beta.1.zip)
+- [霧藍光白離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/MyPad-Install-Slides-Blue-1.0.9-beta.1.zip)
+- [墨綠米金離線簡報](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/MyPad-Install-Slides-Forest-1.0.9-beta.1.zip)
 
 解壓縮後開啟「開始簡報.html」；完整說明包先開啟 index.html。教學圖片都在包內，下載安裝程式與身分驗證仍需網路。
 
 ## 下載與開始
 
-**v1.0.8-beta.3 抽籤名單修正**：[修正說明](docs/releases/v1.0.8-beta.3.md) · [抽籤操作](docs/LOTTERY-ROSTER.md)。原 v1.0.8-beta.2 帳號綁定驗收與教學包仍適用。
+**本版下載**：Firebase 登入、保留原課程、舊登入回復與完整 ZIP 搬家。
 
-- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.3/MyPad-Standalone-Setup-1.0.8-beta.3-x64.exe)
+- [Windows 11 x64 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe)
 - [公開安裝教學](https://coollinyoung.github.io/mypad-standalone/)
-- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.3)
+- [完整安裝說明](docs/INSTALL.md) · [最新版與 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.9-beta.1)
 
 1. 下載並安裝 `.exe`，開啟 **MyPad Standalone**。不用自行安裝 Node.js 或資料庫。
-2. 新北教師可直接選「新北市教育帳號」→「使用新北帳號建立教學空間」，親自完成官方登入及授權。基本教學不需 Google Cloud；若選 Google 登入，請先依指南建立自己的 OAuth 設定並匯入。
+2. 新北教師可直接選「新北市教育帳號」→「使用新北帳號建立教學空間」，親自完成官方登入及授權。基本教學不需 Google Cloud；若選 Google 登入，請依指南啟用自己的 Firebase Authentication，貼上 Web 設定並填寫原教師 Email。
 3. 按「開啟教師看板」，在一般瀏覽器以自己的新北或 Google 帳號登入，建立或選擇課程。
 4. 選擇正確 Wi-Fi／乙太網路，分享看板中的網址、QR 碼與六位班級代碼。學生只需在首次加入課程時輸入代碼；老師與學生再次開啟主入口時，一律先顯示「我的看板」卡片清單，點選後才進入課程。
 5. 授課期間保持程式開啟、電腦喚醒，並讓學生連接同一網路。
@@ -71,7 +71,7 @@
 
 還原會取代目的電腦全部看板，並將原資料另存為 `data-before-restore-時間戳-識別碼`。沿用目的電腦的 Google 設定；師生須重新登入原帳號。只有新北登入的備份不需要 Google 設定；要使用 Google 的新電腦須先完成設定。綁定對應會隨備份保存。ZIP 不含密鑰、登入 session、網卡位址或未完成上傳，請用同一授課教師帳號搬移。換電腦後請重新分享新網址及 QR 碼。詳見[搬家步驟](docs/INSTALL.md#6-一鍵-zip-備份與換電腦還原)。
 
-Google OAuth 設定使用 Windows DPAPI 加密。這能保護不同 Windows 使用者間的資料，**不能防止同一 Windows 帳號下的惡意程式**。課堂資料及附件本身不是加密資料庫，請搭配校方電腦管理與磁碟保護。詳見[資料說明](docs/PRIVACY.md)。
+Firebase 設定、舊 Google OAuth 設定與服務授權使用 Windows DPAPI 加密。這能保護不同 Windows 使用者間的資料，**不能防止同一 Windows 帳號下的惡意程式**。課堂資料及附件本身不是加密資料庫，請搭配校方電腦管理與磁碟保護。詳見[資料說明](docs/PRIVACY.md)。
 
 ## 開發與維護
 
@@ -86,9 +86,9 @@ npm run dist
 node tools/desktop-smoke.mjs
 ```
 
-`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe`。一般教師直接下載安裝檔即可。
+`npm run dist` 會先建置、測試，再產生 `release/MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe`。一般教師直接下載安裝檔即可。
 
-[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.8-beta.2.md)
+[程式架構與中文導讀](docs/ARCHITECTURE.md) · [安裝說明](docs/INSTALL.md) · [測試與限制](docs/VALIDATION.md) · [版本紀錄](docs/releases/v1.0.9-beta.1.md)
 
 原作與維護：coollinyoung。程式由原 MyPad 前端及教學規則延伸，後端與儲存重新實作。本倉庫未另授予開源授權；第三方套件依各自授權使用，見 `licenses/` 及套件內 LICENSE。
 

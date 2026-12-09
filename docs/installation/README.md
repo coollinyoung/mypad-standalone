@@ -1,6 +1,6 @@
 # MyPad Windows 安裝說明簡報
 
-v1.0.8-beta.2 · 2026-12-08 · 27 頁 · 繁體中文。
+v1.0.9-beta.1 · 2026-12-08 · 27 頁 · 繁體中文。
 
 - `blue.html`：霧藍光白；`forest.html`：墨綠米金。兩套內容相同，可在工具列互相切換。
 - 開啟 `index.html` 選擇樣式；離線包解壓縮後也可直接開啟 `開始簡報.html`。
@@ -15,7 +15,7 @@ v1.0.8-beta.2 · 2026-12-08 · 27 頁 · 繁體中文。
 
 MyPad 桌面圖來自本專案隔離測試程式；IP、路徑改為教學範例，沒有匯入教師密鑰或學生資料。Google Cloud 圖沿用原 MyPad 研習的實際操作截圖，展示範例專案與欄位位置；不是新部署帳號的即時畫面，也不要複製圖中的示範專案／URI 值。
 
-Google 設定流程於 2026-12-08 參照 [OAuth 用戶端官方說明](https://developers.google.com/identity/protocols/oauth2/web-server) 與 [品牌、目標對象及範圍設定](https://developers.google.com/workspace/guides/configure-oauth-consent)。Google 介面或政策變動時，以教師實際帳號畫面為準。
+Google 設定流程於 2026-12-09 改為教師自己的 Firebase Authentication，參照 [Firebase Google 登入](https://firebase.google.com/docs/auth/web/google-signin) 與 [網頁應用程式設定](https://firebase.google.com/docs/web/setup)。新模式不需作者 GitHub 回跳、自有網域或 Hosting；Google 介面或政策變動時，以教師實際帳號畫面為準。
 
 ## 維護
 

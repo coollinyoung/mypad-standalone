@@ -1,10 +1,10 @@
 # MyPad Windows 11 安裝與授課指南
 
-以下適用 **v1.0.8-beta.2 新北登入試用版**。新北教師可直接從桌面建立教學空間，Google 為選配。既有 Google 課程請先用原帳號登入再綁定新北帳號。新北學生官方登入仍待真實帳號驗收，詳見[新北登入說明](NTPC-LOGIN.md)。
+以下適用 **v1.0.9-beta.1 Firebase Google 登入試用版**。新北教師可直接從桌面建立教學空間，Google 可使用自己的 Firebase Authentication。既有 Google 課程請先用原帳號登入再綁定新北帳號。新北學生官方登入仍待真實帳號驗收，詳見[新北登入說明](NTPC-LOGIN.md)。
 
 ## 1. 安裝程式
 
-到 [v1.0.8-beta.2 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.3) 下載 `MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
+到 [v1.0.9-beta.1 下載頁](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.9-beta.1) 下載 `MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe`，依畫面選擇安裝位置。安裝檔已包含桌面執行環境、SQLite 與 PDF 閱讀資源。
 
 可用 PowerShell `Get-FileHash '下載的安裝程式路徑' -Algorithm SHA256` 與 Release 的 `SHA256SUMS.txt` 比對。此版尚未簽章；若校方政策不允許未知發行者程式，請交由資訊人員評估，不要關閉防護。
 
@@ -21,7 +21,7 @@
 3. 從「MyPad 一鍵開啟看板」啟動，核對「我的看板」、既有貼文與附件。原登入若已到期，請重新登入。
 4. 需要兩種登入方式時，再依下節完成一次帳號綁定；升級程式不會替您自動綁定帳號。
 
-本版已在獨立目錄驗證教師帳號綁定及打包程式重新啟動；未對授課中的原電腦執行覆蓋安裝，亦未完成第二台實體電腦的整套搬移驗收。請保留備份再升級。
+本版已在獨立目錄驗證師生 Firebase 登入、資料保留及打包程式重新啟動；教師雙帳號綁定另有歷史驗收。未對授課中的原電腦執行覆蓋安裝，亦未完成第二台實體電腦的整套搬移驗收。請保留備份再升級。
 
 ## 2. 選擇登入方式
 
@@ -39,29 +39,26 @@
 
 ![桌面新北登入設定實際畫面](assets/desktop-ntpc-setup.png)
 
-### B. Google 登入（選用，首次設定一次）
+### B. Google 登入：Firebase Authentication
 
-只有選用 Google 登入或 Google 整合時，才需要教師自己的 Google OAuth 設定。Google 權限、政策與學校管理員限制必須由帳號擁有人處理。
+每位教師使用自己的 Firebase 專案。Google 官方提供登入頁與 Firebase 驗證服務，MyPad 課程、資料庫與附件仍在教師電腦。**不需要自己的網域、DNS、GitHub 帳號或另外上傳網站，也不需要作者的 GitHub 回跳頁。** Google 登入仍需連上網際網路。
 
-1. 在 [Google Cloud Console](https://console.cloud.google.com/) 建立供此 Windows 版使用的專案。建議與舊線上看板分開，避免誤改舊設定。
-2. 進入 **Google Auth Platform → 品牌資訊**，填寫應用程式名稱、支援與聯絡 Email。公開介紹與資料說明可參考本專案網站；教師仍需提供真實的服務負責人與校方適用政策。
-3. 設定「目標對象」。若學生含 Gmail 與不同學校網域，需選外部。測試模式先加入授課教師與測試學生 Email；正式授課前依 Google 審核要求發布。學校帳號也可能需要管理員允許服務。
-4. 在「資料存取權」設定基本身分範圍：`openid`、`userinfo.email`、`userinfo.profile`。不用 Drive／Classroom 的教師先不加額外範圍。
-5. 在「用戶端」建立 **網頁應用程式**。已授權的重新導向 URI 必須逐字加入：
+1. 在 [Firebase Console](https://console.firebase.google.com/) 建立供本機版使用的專案。選擇適合的免費方案即可進行本次基本登入設定，不需建立 Firestore 或 Storage，亦不需啟用 Analytics。若學校帳號受限，請由管理員確認服務政策。
+2. 開啟 **Authentication → 開始使用 → 登入方式 → Google**，啟用 Google，選擇自己的支援 Email 並儲存。此頁是 Google 登入安全設定，由教師親自操作。
+3. 到 **專案設定 → 一般設定 → 您的應用程式 → 網頁（</>）**，註冊自己的 MyPad 應用程式。**不用勾選 Firebase Hosting**。
+4. 複製畫面的 `firebaseConfig`。MyPad 只接受 `apiKey`、`authDomain`、`projectId`、`appId` 四項公開 Web 設定。不要產生或匯入 service-account 私鑰，也不需下載舊版 Web OAuth JSON。
+5. 回到 **MyPad 桌面管理 → Google 登入設定**，貼上 JSON 或完整 `firebaseConfig` 片段，填寫授課教師 Google Email。已有課程時必須填原教師帳號，不能藉更換登入設定移轉課程擁有者。
+6. 在 **Authentication → 設定 → 已授權網域**，逐項新增桌面設定頁列出的位址。通常包括 `localhost`、`127.0.0.1` 及教師電腦目前的校園 IP，例如 `192.168.10.20`。**只填主機名稱或 IP，不填 http、連接埠、路徑**。保留 Firebase 原有的預設網域。
+7. 按 MyPad 的 **儲存並使用 Firebase Google 登入**，回到教學空間，按 **開啟教師看板**。在一般 Chrome／Edge 按一次「使用 Google 登入」，由本人選帳號並完成驗證。登入成功後登入按鈕消失，回到自己的「我的看板」。
+8. 用另一台同網路手機登入學生帳號，選課或輸入班級代碼，投稿並重新整理。既有學生以同一 Google 帳號登入會沿用原加入資格，不必重新輸入代碼。
 
-   ```text
-   https://coollinyoung.github.io/mypad-standalone/oauth.html
-   ```
+![Firebase 本機設定實際畫面，位址已換成文件範例](assets/desktop-google-setup.png)
 
-6. 下載這個用戶端的 JSON。不要把 JSON 上傳 GitHub、放進課程包或貼到聊天；這份檔案包含密鑰。
-7. 回到 Windows 程式按「匯入 OAuth JSON」，選擇剛下載的檔案；填寫**授課教師的完整 Google Email**，按儲存。
-8. 回到「教學空間」按「開啟教師看板」，親自完成 Google 帳號選擇與授權。完成後會回到原瀏覽器的本機看板。
+IP 或 Wi-Fi 改變時，將新 IP 加入 Firebase 已授權網域，再分享新看板網址。未授權的位址會顯示明確提示，不會改用作者的 GitHub 頁面。
 
-若由既有 MyPad Google 專案沿用登入用戶端，只要額外新增上方 Windows 版回跳網址；請保留原本的 Apps Script／線上入口 URI。請勿將含密鑰的 JSON 放進 GitHub 或分享包。
+**舊版升級**：先匯出 ZIP，再設定 Firebase 與原教師 Email。程式保留舊 OAuth 設定、Google 原識別碼及新北綁定。需要回復時，可在同頁按「回復原 Google 登入」；只有此前已設定舊 OAuth 的電腦可用。舊模式仍依賴其 HTTPS 回跳頁，詳見[相容回復說明](LEGACY-GOOGLE.md)。
 
-完整值只由本機主程序處理，使用 Windows DPAPI 加密保存；桌面畫面只顯示 client ID。Google 設定完成後不可直接更換現有資料擁有者 Email；其他教師使用自己的安裝及課程匯入，或加入指定看板的協同教師。
-
-本版以公開 HTTPS 中繼頁將 Google 一次性授權碼送回區網伺服器。中繼頁不存看板、不持有密鑰或 MyPad session，但第一次 Google 登入依賴 GitHub Pages 可連線。Google 對發布、網域及驗證的要求以實際專案顯示為準，不能保證學校帳號免審核。
+官方參考：[Firebase Google 登入](https://firebase.google.com/docs/auth/web/google-signin)、[Firebase 網頁應用程式設定](https://firebase.google.com/docs/web/setup)。
 
 ## 3. 讓學生加入
 
@@ -83,9 +80,9 @@
 
 基本貼文、便利貼與上傳本機檔案不需要這些設定。
 
-**Drive**：Google 專案啟用 Google Drive API、Google Picker API，加入 `https://www.googleapis.com/auth/drive.file`。建立只允許 Picker 所需 API 的 API key，依學校實際網址配置網站來源限制；在桌面選配欄位填入 key 與 Cloud 專案編號。區網 IP 變動時需更新來源限制。使用者按 Drive 選檔才授權自己的檔案；選取後副本保存在教師電腦。Google 文件／試算表／簡報轉為 PDF。
+**Drive**：在與 Firebase 相同的 Google Cloud 專案啟用 Google Drive API、Google Picker API，設定 `https://www.googleapis.com/auth/drive.file`。Firebase 模式自動採用 Web 設定的 API key 與 `appId` 中的專案編號。若 API key 有限制，須允許所需的 Authentication API 及 Google Picker API；有網站限制時也須依 [Picker 官方說明](https://developers.google.com/workspace/drive/picker/guides/web-picker) 加入實際來源與 `https://docs.google.com/*`。不要混用舊 OAuth 專案的金鑰或編號。選檔時才額外授權，副本保存到教師電腦，Google 文件／試算表／簡報轉為 PDF。舊 OAuth 模式仍使用原選配欄位。
 
-**Classroom**：啟用 Google Classroom API，加入以下範圍並儲存：
+**Classroom**：在同一 Firebase 專案啟用 Google Classroom API，加入以下範圍並儲存：
 
 ```text
 https://www.googleapis.com/auth/classroom.courses.readonly
@@ -115,7 +112,7 @@ https://www.googleapis.com/auth/classroom.profile.emails
 
 ### 新電腦：選 ZIP 即可還原
 
-1. 安裝本版或相容的更新版 MyPad。只有新北登入的備份可直接匯入；使用 Google 時，目的電腦須匯入原教師的 OAuth JSON，既有設定可沿用。
+1. 安裝本版或相容的更新版 MyPad。只有新北登入的備份可直接匯入；使用 Google 時，目的電腦須設定自己的 Firebase Web 設定及原教師 Email，既有設定可沿用。
 2. **資料與備份 → 匯入備份 ZIP**，直接選擇該 ZIP，不必自己解壓縮。
 3. 等待 SQLite 與每份附件的 SHA-256 檢查。確認視窗會列出看板、貼文及附件數量。按「取消」不會更動目前資料；按 **還原並重新啟動** 才取代全部看板。這是整機還原，不是合併兩台電腦的課程。
 4. 完成後按 **重新啟動 MyPad**。程式沿用新電腦的 Google 設定，師生重新登入原帳號，即可在「我的看板」看到原課程。只有需要 Google 的資料才須補上 Google 設定；新北登入及帳號綁定對應隨 ZIP 保留。
@@ -125,7 +122,7 @@ https://www.googleapis.com/auth/classroom.profile.emails
 
 - 全部已保存的看板與 SQLite 資料：貼文、留言／回覆、反應、名單、分組、協同教師、活動設定、文字雲／投票結果等；也保留已移至垃圾桶的看板。
 - 所有已完成附件、相片與背景圖片實體檔案。未完成的上傳／課程匯入不包含。
-- **不包含** Google OAuth 密鑰、登入 session、額外 Google 授權 token、舊電腦網卡位址、TLS 私鑰或 Windows 安裝環境。登入憑證不應跨電腦傳遞。
+- **不包含** Firebase Web 設定、Google OAuth 密鑰、登入 session、額外 Google 授權 token、舊電腦網卡位址、TLS 私鑰或 Windows 安裝環境。還原保留目的電腦既有登入設定。
 
 ### 原資料與相容性
 
@@ -159,3 +156,15 @@ https://www.googleapis.com/auth/classroom.profile.emails
 同一瀏覽器設定檔、同一網站位址的新分頁會在原登入有效期間恢復身分。服務端以 HttpOnly、SameSite=Strict Cookie 驗證，原本 12 小時到期時間不會延長。登出或到期後須重新登入；不同 Chrome 設定檔、無痕視窗或換網路位址不共用登入。
 
 從 v1.0.4 升級時，請先在原本已登入的看板分頁重新整理一次，讓新版建立可供新分頁使用的登入 Cookie。若舊登入已過期，正常完成 Google 登入即可。若同一設定檔登入多個帳號，新分頁使用最近確認的帳號，已開啟的分頁仍保留各自身分。
+
+### Firebase 登入疑難排解
+
+| 畫面／情況 | 處理方式 |
+| --- | --- |
+| 此電腦網址尚未加入 Firebase 授權清單 | 核對目前網址的 IP，加入已授權網域，只填 IP，不含連接埠 |
+| Google 登入視窗沒有開啟 | 使用一般 Chrome／Edge／Safari，直接按登入；避免 LINE 內建瀏覽器。必要的彈出視窗許可由本人操作 |
+| Google 顯示帳號或組織封鎖 | 依 Google 提示與校方政策處理，MyPad 無法略過官方限制 |
+| 電腦成功、手機連不到看板 | 手機先連同一可互通 Wi-Fi，使用老師實際 IP；確認防火牆與 AP 隔離設定 |
+| Drive／Classroom 要求重新連接 | 額外授權有時效，且切換專案後不沿用舊專案授權；基本課程與附件仍保留 |
+
+本次 Firebase 真實師生登入、電腦重整與手機登入投稿重整已通過；手機系統與瀏覽器版本未回報，因此不代表所有手機組合均已驗收。完整紀錄見 [v1.0.9-beta.1](releases/v1.0.9-beta.1.md)。

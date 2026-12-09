@@ -26,6 +26,10 @@ async function reload() {
     : "尚未匯入";
   $("projectNumber").value = state.projectNumber;
   $("callback").textContent = state.callback;
+  $('firebaseTeacher').value = state.firebase?.teacherEmail || state.owner?.email || state.teacherEmail;
+  $('firebaseHosts').textContent = state.authHosts.join('、');
+  $('firebaseInfo').textContent = state.firebase ? '使用中：' + state.firebase.projectId + ' · ' + state.firebase.authDomain : '目前未使用 Firebase 登入。';
+  $('legacyGoogle').hidden = !state.clientId || !state.firebase;
   $("dataDirectory").textContent = state.dataDirectory;
   $("shareUrl").textContent = state.shareUrl;
   $("network").replaceChildren();
@@ -80,6 +84,14 @@ $("setupNtpc").onclick = () => run($("setupNtpc"), async () => {
 for (const id of ["help", "guide"])
   $(id).onclick = () => window.desktop.openHelp();
 $("cloud").onclick = () => window.desktop.openCloud();
+$('firebaseConsole').onclick = () => window.desktop.openFirebase();
+$('saveFirebase').onclick = () => run($('saveFirebase'), async () => {
+  await window.desktop.saveFirebase({ configText: $('firebaseConfig').value, teacherEmail: $('firebaseTeacher').value });
+  $('firebaseConfig').value = ''; await reload(); tell('Firebase 設定已保存；請重新開啟測試看板，原有課程與帳號權限會沿用。');
+});
+$('legacyGoogle').onclick = () => run($('legacyGoogle'), async () => {
+  await window.desktop.useLegacyGoogle(); await reload(); tell('已回復原 Google 登入，課程資料未變更。');
+});
 $("openData").onclick = () => window.desktop.openData();
 $("importGoogle").onclick = () =>
   run($("importGoogle"), async () => {

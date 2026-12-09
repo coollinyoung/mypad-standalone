@@ -1,6 +1,11 @@
 # MyPad Windows 桌面版｜AI 接手提示詞
 
-更新日期：2026-12-08。
+> 最新基準：**v1.0.9-beta.1**，Firebase Google 登入版，仍為 prerelease。必讀 [本版發布與驗收](releases/v1.0.9-beta.1.md) 及 [新版安裝說明](INSTALL.md)。下方 v1.0.8 紀錄屬歷史快照。
+
+Firebase 模式不依賴作者 GitHub 回跳；只儲存 Authentication 身分，教材仍在本機。原 Google subject、課程資格與新北綁定不得改成 Firebase UID。正式程式設定保留舊 OAuth 作回復用。90 項自動測試及隔離師生登入／電腦重整通過，手機成功由使用者回報且新貼文已核對，手機平台未回報。未重測新北學生真人或 250 人。禁止把 `artifacts/` 的 Firebase 設定、登入 session、資料庫、學生個資與截圖公開。雲端版未修改。
+
+
+更新日期：2026-12-09。
 
 開啟新的 AI 對話，複製下方整段文字，再將最後的「這次要做的工作」換成您的需求。GitHub 程式碼區塊右上角有複製按鈕。
 
@@ -28,12 +33,12 @@ https://github.com/coollinyoung/mypad-standalone
 - Node.js 服務與 SQLite 資料庫。
 - 附件與背景保存在教師電腦。
 - 師生以一般瀏覽器使用，學生主要從同一校園網路／Wi-Fi 連入。
-- 支援 Google 與新北 OpenID 登入，經本人驗證及確認後可綁定。
+- Google 預設可使用教師自己的 Firebase Authentication，不需 GitHub 中繼；舊 OAuth 保留回復。支援新北 OpenID 登入，經本人驗證及確認後可綁定。
 
 安裝與雙配色 HTML 教學：
 https://coollinyoung.github.io/mypad-standalone/
 
-交接基準為 v1.0.8-beta.2，仍是 prerelease；開始前請核對最新版本。
+交接基準為 v1.0.9-beta.1，仍是 prerelease；開始前請核對最新版本。
 
 【工作目錄】
 若在原維護電腦，正確目錄是：
@@ -54,7 +59,7 @@ C:\Users\user\Desktop\Mypad\mypad-standalone
 - 不可依同名、同 Email 自動合併帳號，也不可直接改資料庫跳過確認綁定。
 - Google／新北教師綁定已在隔離環境驗收；新北學生真人帳號、第二台 Windows 完整移機及桌面版 250 人負載仍有驗收缺口。
 - 不把雲端版的負載結果、模擬角色或教師學生檢視當成桌面版真人驗收。
-- GitHub Pages 同時提供教學與 Google 登入中繼頁；更新教材時保留 docs/oauth.html 和 docs/oauth.js。
+- Firebase Google 登入不依賴作者 GitHub；沿用原 Google subject，不能改成 Firebase UID 或用 Email 自動合併。GitHub Pages 只供新模式下載／教學，docs/oauth.html 和 docs/oauth.js 為舊 OAuth 相容保留。
 - 不索取密碼或驗證碼，不公開密鑰、token、session、資料庫或私有 artifacts。必要官方授權由本人完成。
 - 已授權且必要的工作直接完成，不必逐項重新詢問；需要本人操作時清楚說明原因。
 

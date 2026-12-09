@@ -21,10 +21,8 @@ try {
   mkdirSync("artifacts/ntpc", { recursive: true });
   await page.screenshot({ path: "artifacts/ntpc/desktop-setup.png" });
   await page.locator('[data-panel="google"]').click();
-  await page
-    .locator("#callback")
-    .filter({ hasText: "mypad-standalone" })
-    .waitFor();
+  await page.locator('#firebaseConfig').waitFor();
+  assert.equal(await page.locator('#callback').isVisible(), false);
   const state = await page.evaluate(() => window.desktop.state());
   assert.equal(state.configured, false);
   assert.equal(state.dataDirectory, path.join(directory, "data"));
@@ -53,6 +51,8 @@ try {
   assert.equal(security.nodeIntegration, false);
   assert.equal(security.encryptionRoundtrip, true);
   mkdirSync("artifacts", { recursive: true });
+  // 公開教學截圖僅把網路範例換成文件用 IP，不輸入任何真實 Firebase 設定。
+  await page.locator('#firebaseHosts').evaluate(el => { el.textContent = 'localhost\n127.0.0.1\n192.168.10.20（範例，請以本機實際 IP 為準）'; });
   await page.screenshot({ path: "artifacts/desktop-google-setup.png" });
   await page.locator('[data-panel="classroom"]').click();
   // 公開文件不暴露執行測試電腦的真實 IP；只替換畫面文字，後端測試結果仍取真實狀態。

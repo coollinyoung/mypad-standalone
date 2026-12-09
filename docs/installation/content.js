@@ -1,10 +1,10 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.8-beta.2";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.9-beta.1";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.8-beta.2/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.9-beta.1/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
-const CALLBACK = "https://coollinyoung.github.io/mypad-standalone/oauth.html";
+
 const REPO = "https://github.com/coollinyoung/mypad-standalone";
 const external = (href, text, cls = "") =>
   `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
@@ -23,24 +23,13 @@ const section = (chapter, title, lead, body, extra = {}) => ({
   ...extra,
 });
 const qr = `<div class="qr-block"><button class="qr-button" data-qr aria-label="放大安裝教學 QR 碼"><img src="assets/guide-qr.svg" alt="安裝簡報公開網址 QR 碼"></button><p>掃碼帶走這份教學<br>兩種配色・線上觀看・離線下載<br><b>點擊 QR 碼可放大投影</b></p></div>`;
-const consentSource = external(
-  "https://developers.google.com/workspace/guides/configure-oauth-consent",
-  "Google 官方：品牌、目標對象與範圍設定",
-);
-const oauthSource = external(
-  "https://developers.google.com/identity/protocols/oauth2/web-server",
-  "Google 官方：網頁應用程式 OAuth 設定",
-);
-const sourceCaption =
-  "Google Cloud 既有實拍；畫面為範例專案，請操作自己的專案。選項以目前 Google 畫面為準。";
-
 const SLIDES = [
   section(
     "開始",
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>給學校教師的一份逐步操作指南。</p>${qr}<span class="edition">v1.0.8-beta.2 教師試用版　／　2026.12.08</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>給學校教師的一份逐步操作指南。</p>${qr}<span class="edition">v1.0.9-beta.1 教師試用版　／　2026.12.09</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -66,11 +55,11 @@ const SLIDES = [
     "一般教師直接使用安裝檔，不必安裝 Node.js 或自行建立資料庫。",
     split(
       steps([
-        ["開啟正式 Release", "請從本專案 GitHub 下載，確認版本為 v1.0.8-beta.2。"],
-        ["選擇 x64 安裝檔", "檔名為 MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe。"],
+        ["開啟正式 Release", "請從本專案 GitHub 下載，確認版本為 v1.0.9-beta.1。"],
+        ["選擇 x64 安裝檔", "檔名為 MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe。"],
         ["保留校驗碼", "SHA256SUMS.txt 可讓資訊人員核對下載完整性。"],
       ]),
-      `<div class="diagram"><p class="label">WINDOWS INSTALLER</p><h2>MyPad<br>Standalone</h2><p class="lead">Windows 11 · x64 · v1.0.8-beta.2</p><div class="actions">${external(DOWNLOAD + "MyPad-Standalone-Setup-1.0.8-beta.2-x64.exe", "下載安裝程式 ↓", "button")}${external(RELEASE, "查看版本與校驗碼 ↗", "button secondary")}</div><p class="footnote">安裝檔目前未簽章。如遇校方阻擋，交由資訊人員核對，不需關閉 Windows 防護。</p></div>`,
+      `<div class="diagram"><p class="label">WINDOWS INSTALLER</p><h2>MyPad<br>Standalone</h2><p class="lead">Windows 11 · x64 · v1.0.9-beta.1</p><div class="actions">${external(DOWNLOAD + "MyPad-Standalone-Setup-1.0.9-beta.1-x64.exe", "下載安裝程式 ↓", "button")}${external(RELEASE, "查看版本與校驗碼 ↗", "button secondary")}</div><p class="footnote">安裝檔目前未簽章。如遇校方阻擋，交由資訊人員核對，不需關閉 Windows 防護。</p></div>`,
     ),
   ),
   section(
@@ -118,118 +107,40 @@ const SLIDES = [
       ["按「確認綁定」", "完成後兩種登入方式共用課程。按取消或 Esc 不會新增綁定。"],
     ]) + note("姓名或 Email 相同不會自動合併。另一帳號若已有課程或作品，系統會拒絕直接合併。新北使用者也可反向綁定 Google，再授權 Drive 或 Classroom。"),
   ),
-  section(
-    "02 / Google 設定",
-    "先建立自己的 Google 專案。",
-    "以下為 Google 選配路徑，僅用新北帳號可從目錄跳到「開始授課」",
-    split(
-      steps([
-        ["進入 Google Cloud", "使用未受校方限制、可建立專案的教師帳號。"],
-        ["建立專案並取名", "例如「MyPad 我的教室」，選擇學校允許的組織位置。"],
-        ["確認目前專案", "後續品牌、用戶端及範圍設定都必須在同一專案。"],
-      ]) +
-        `<div class="actions">${external("https://console.cloud.google.com/projectcreate", "開啟新增專案 ↗", "button secondary")}</div>`,
-      shot("google-new-project.png", sourceCaption, [
-        [58, 51, 1],
-        [8, 79, 2],
-      ]),
-    ),
-  ),
-  section(
-    "02 / Google 設定",
-    "完成品牌與目標對象。",
-    "在 Google Auth Platform 開始設定，填寫自己的應用程式資訊。",
-    `<div class="shelf"><article><span class="big-number">1</span><h3>品牌</h3><p>輸入 MyPad 應用程式名稱、支援 Email 與聯絡信箱。審閱 Google 政策後完成建立。</p></article><article><span class="big-number">2</span><h3>目標對象</h3><p>若要讓 Gmail 與學校帳號都能登入，選擇「外部」。內部模式只適用該組織。</p></article><article><span class="big-number">3</span><h3>先驗證，再授課</h3><p>若仍在「測試」模式，先把教師及學生測試 Email 加入測試使用者並儲存。</p></article></div>${note("正式開放全班前，依 Google 畫面完成發布或所需驗證；學校帳號也可能受到管理員政策限制。")}`,
-    { source: consentSource },
-  ),
-  section(
-    "02 / Google 設定",
-    "基本登入，只需要三個範圍。",
-    "資料存取權 → 新增或移除範圍 → 選取 → 更新 → 主頁儲存。",
-    split(
-      steps([
-        ["選 openid", "讓 MyPad 驗證 Google 身分。"],
-        [
-          "選 userinfo.email 與 userinfo.profile",
-          "供 MyPad 辨識 Email 與顯示姓名。",
-        ],
-        [
-          "先完成基本登入",
-          "Drive 選檔、Classroom 名單匯入為選配，可稍後再授權。",
-        ],
-      ]),
-      `<div><p class="label">基本登入範圍</p><div class="codebox large">openid\nhttps://www.googleapis.com/auth/userinfo.email\nhttps://www.googleapis.com/auth/userinfo.profile</div>${note("更新範圍側欄後，若主頁還有「儲存 / Save」，也要按下，避免只選取但未保存。")}</div>`,
-    ),
-    { source: consentSource },
-  ),
-  section(
-    "02 / Google 設定",
-    "建立「網頁應用程式」用戶端。",
-    "Google Auth Platform → 用戶端 → 建立用戶端。",
-    split(
-      steps([
-        ["開啟用戶端", "在同一專案內新增 OAuth 用戶端。"],
-        [
-          "選網頁應用程式",
-          "目前 MyPad 使用網頁回跳流程，請依本版指定類型設定。",
-        ],
-        [
-          "輸入易辨識名稱",
-          "例如「MyPad Windows Login」，接著設定下一頁的重新導向 URI。",
-        ],
-      ]),
-      shot("google-client-web.png", sourceCaption, [
-        [9, 50, 1],
-        [82, 49, 2],
-        [82, 57, 3],
-      ]),
-    ),
-    { source: oauthSource },
-  ),
-  section(
-    "02 / Google 設定",
-    "把回跳網址，填在正確的欄位。",
-    "要填「已授權的重新導向 URI」。下方字串請完整複製。",
-    split(
-      `<div class="codebox" id="callback-code">${CALLBACK}</div><button class="copy" data-copy="${CALLBACK}">複製重新導向 URI</button>${note("在下方「重新導向 URI」新增一列並貼上；保留原有網址，再按建立或儲存。圖中的 example.com 只是空白範例提示，請換成本頁提供的網址。")}`,
-      shot("google-client-redirect.png", sourceCaption, [
-        [82, 70, 1],
-        [33, 95, 2],
-      ]),
-    ),
-    { source: oauthSource },
-  ),
-  section(
-    "02 / Google 設定",
-    "立即下載 JSON，再匯入 MyPad。",
-    "Google 建立用戶端後，先保存設定檔，再關閉結果畫面。",
-    split(
-      steps([
-        [
-          "下載用戶端 JSON",
-          "包含 Client ID 與 Client Secret；檔案請存放在自己的受保護位置。",
-        ],
-        [
-          "回到 MyPad 桌面設定",
-          "選擇 OAuth JSON 檔案，填寫授課教師 Google Email。",
-        ],
-        [
-          "儲存 Google 登入設定",
-          "Email 請使用將管理本機看板的教師帳號；不要填入學生帳號。",
-        ],
-      ]),
-      shot(
-        "desktop-google-setup.png",
-        "桌面設定：匯入 JSON 與授課教師 Email",
-        [],
-        "crop",
-      ),
-    ),
-    {
-      source: oauthSource,
-      foot: "OAuth JSON 含密鑰，不放 GitHub、簡報、班級群組或完整備份 ZIP。",
-    },
-  ),
+  section("02 / Google 設定", "建立自己的 Firebase 專案", "Google 登入使用官方驗證服務，課程仍保存在教師電腦",
+    split(steps([
+      ["開啟 Firebase Console", "以能管理專案的教師帳號登入，新增 MyPad 專案。"],
+      ["先使用基本登入服務", "不需建立 Firestore、Storage，也不需啟用 Analytics。"],
+      ["保留自己的專案", "每位教師使用自己的設定，不使用作者的 GitHub 回跳。"],
+    ]) + `<div class="actions">${external("https://console.firebase.google.com/", "開啟 Firebase Console", "button secondary")}</div>`,
+    `<div class="diagram"><p class="label">一次完成設定</p><h3>不需自有網域</h3><p>Google 官方提供登入介面。學生從同網路的瀏覽器連入老師電腦。</p>${note("帳號登入需要網際網路。教學網站不必另外上傳到 Hosting。")}</div>`)),
+  section("02 / Google 設定", "啟用 Google 登入", "在 Firebase 專案內選擇 Authentication",
+    steps([["按「開始使用」", "開啟 Authentication，進入「登入方式」。"],
+      ["選 Google 並啟用", "填寫應用程式顯示名稱，選擇自己的支援 Email。"],
+      ["按儲存", "確認 Google 顯示已啟用。官方授權及學校限制由本人處理。"]]) + note("只需啟用本次需要的 Google 提供者，不需開啟匿名、密碼或電話登入。"),
+    { source: external("https://firebase.google.com/docs/auth/web/google-signin", "Firebase 官方 Google 登入說明") }),
+  section("02 / Google 設定", "註冊網頁應用程式", "專案設定的一般設定頁，找到「您的應用程式」",
+    steps([["選網頁圖示 &lt;/&gt;", "輸入容易辨識的名稱，例如 MyPad 教室。"],
+      ["註冊應用程式", "不用勾選 Firebase Hosting。"],
+      ["複製 firebaseConfig", "下一步貼到 MyPad。不要建立服務帳戶私鑰。"]]) +
+    `<div class="codebox">apiKey　authDomain　projectId　appId</div>` + note("這四項是 Firebase Web 公開設定。課程資料與附件不會放入 Firebase 資料庫。"),
+    { source: external("https://firebase.google.com/docs/web/setup", "Firebase 官方網頁應用程式設定") }),
+  section("02 / Google 設定", "把 Web 設定貼入 MyPad", "在桌面管理視窗選「Google 登入設定」",
+    split(steps([["貼上 firebaseConfig", "可貼 JSON 或 Console 提供的完整設定片段。"],
+      ["填授課教師 Email", "已有課程請用原教師帳號，保留原身分與權限。"],
+      ["核對需授權的位址", "記下畫面列出的 localhost、127.0.0.1 與實際校園 IP。"]]),
+      shot("desktop-google-setup.png", "本機程式實際畫面，IP 為文件範例"))),
+  section("02 / Google 設定", "加入電腦的已授權網域", "Authentication 的設定頁，開啟「已授權網域」",
+    split(steps([["逐項新增本機位址", "localhost 與 127.0.0.1 分別加入，保留 Firebase 預設網域。"],
+      ["加入老師電腦的校園 IP", "依 MyPad 畫面填寫實際位址，不含 http、連接埠或路徑。"],
+      ["回到 MyPad 儲存", "按「儲存並使用 Firebase Google 登入」。"]]),
+      `<div><p class="label">格式範例，請換成自己的 IP</p><div class="codebox large">localhost\n127.0.0.1\n192.168.10.20</div>${note("更換 Wi-Fi 或 IP 後，需更新授權清單並重新分享看板網址。")}</div>`)),
+  section("02 / Google 設定", "升級時保留原課程", "先備份，再切換登入設定",
+    split(steps([["匯出完整 ZIP", "保留全部看板、互動紀錄與附件的備份。"],
+      ["使用原教師 Google Email", "Firebase 登入沿用原 Google 身分，學生已加入資格也會保留。"],
+      ["需要時回復舊登入", "只有曾設定舊 OAuth 的電腦可按回復。舊設定不會自動刪除。"]]),
+      shot("desktop-backup.png", "完整 ZIP 備份管理畫面")),
+    { foot: "新北綁定繼續沿用。不要以相同姓名或 Email 自動合併另一個帳號。" }),
   section(
     "02 / Google 設定",
     "用教師帳號完成第一次登入。",
@@ -362,11 +273,11 @@ const SLIDES = [
   ),
   section(
     "驗證紀錄",
-    "本次還原驗證，已逐項比對。",
-    "2026.12.08 · v1.0.6 實際安裝版 · 真實教師與學生 Google 帳號",
+    "過往還原驗證，保留完整紀錄。",
+    "2026.12.07 · v1.0.6 實際安裝版 · 真實教師與學生 Google 帳號",
     `<div class="metric-row"><article><strong>3</strong><span>還原看板</span></article><article><strong>3</strong><span>保存貼文</span></article><article><strong>4</strong><span>附件／背景檔案雜湊相符</span></article></div><div class="shelf" style="margin-top:28px"><article><h3>身分與互動</h3><p>師生角色正確；留言、回覆、貼文暖心與留言加油反應完整。</p></article><article><h3>檔案與重整</h3><p>圖片可開啟、PDF 可翻頁、文字下載相符；雙方重整後仍保留。</p></article><article><h3>原課程保護</h3><p>原資料庫邏輯資料與檔案雜湊未變；還原測試使用獨立資料目錄。</p></article></div>`,
     {
-      foot: "範圍：同一台 Windows 的隔離目錄與服務埠，尚未在第二台實體電腦完成整套還原登入。本版收錄此歷史紀錄，另通過 71 項回歸測試。新北教師真人登入與重整通過，新北學生尚待真人驗收。",
+      foot: "此頁為歷史驗收：同一台 Windows 的隔離目錄，尚未在第二台實體電腦完成整套還原。本次 v1.0.9-beta.1 另通過 90 項自動測試及打包程式 ZIP 還原／重啟檢查。",
       source: external(
         REPO + "/blob/main/docs/VALIDATION.md",
         "完整驗證紀錄與限制",
@@ -377,16 +288,16 @@ const SLIDES = [
     "疑難排解",
     "遇到問題，從對應環節檢查。",
     "先確認是哪一段失敗，再處理該段設定。",
-    `<table><thead><tr><th>畫面或狀況</th><th>優先檢查</th></tr></thead><tbody><tr><td>redirect_uri_mismatch</td><td>是否填在「重新導向 URI」？完整網址與 oauth.html 是否一致並儲存？</td></tr><tr><td>Google 拒絕存取</td><td>測試使用者名單、應用程式發布／驗證狀態與學校管理員政策。</td></tr><tr><td>學生打不開網址</td><td>教師程式是否運作、網卡是否正確、同網段與 TCP 43110 規則。</td></tr><tr><td>班級代碼不正確</td><td>核對看板名稱與最新六位代碼，確認沒有開到另一門課。</td></tr><tr><td>換機後看不到課程</td><td>是否匯入完整 ZIP、重新啟動，並用原教師／已加入的學生帳號登入？</td></tr></tbody></table>`,
+    `<table><thead><tr><th>畫面或狀況</th><th>優先檢查</th></tr></thead><tbody><tr><td>登入位址尚未授權</td><td>在 Firebase 已授權網域加入目前的校園 IP，不含 http 或連接埠。</td></tr><tr><td>登入視窗未開啟／拒絕存取</td><td>由本人檢查彈出視窗設定、Google 提供者是否啟用及學校帳號政策。</td></tr><tr><td>學生打不開網址</td><td>教師程式是否運作、網卡是否正確、同網段與 TCP 43110 規則。</td></tr><tr><td>班級代碼不正確</td><td>核對看板名稱與最新六位代碼，確認沒有開到另一門課。</td></tr><tr><td>換機後看不到課程</td><td>是否匯入完整 ZIP、完成 Firebase 設定，並用原教師／學生帳號登入？</td></tr></tbody></table>`,
   ),
   section(
-    "教師帳號綁定實測",
-    "兩種登入，保留同一份課程。",
-    "2026.12.08 · 真人教師 Google 與新北 OpenID · 兩個一般 Chrome",
-    `<div class="metric-row"><article><strong>3</strong><span>相同看板</span></article><article><strong>3</strong><span>既有貼文保留</span></article><article><strong>4</strong><span>附件／背景逐檔相符</span></article></div><div class="shelf" style="margin-top:28px"><article><h3>登入與重整</h3><p>本人驗證並確認綁定。改用新北重新登入，仍為同一位教師，重整後課程不變。</p></article><article><h3>附件與互動</h3><p>PDF 翻頁、圖片開啟、文字下載均通過；留言、回覆及反應完整。</p></article><article><h3>教師權限</h3><p>管理入口與本人回覆編輯保留；學生分組成功載入既有名單。</p></article></div>`,
+    "Firebase 師生實測",
+    "換了登入方式，課程完整保留。",
+    "2026.12.09 · v1.0.9-beta.1 · 獨立測試資料，不影響原課程",
+    `<div class="metric-row"><article><strong>2</strong><span>教師可見看板</span></article><article><strong>4</strong><span>原貼文逐筆相符</span></article><article><strong>90</strong><span>自動測試通過</span></article></div><div class="shelf" style="margin-top:28px"><article><h3>電腦登入與重整</h3><p>真實師生登入，沿用原 Google 身分；學生只見已加入課程，教師權限正確。</p></article><article><h3>手機投稿與保存</h3><p>使用者回報手機登入、投稿及重整成功；服務端核對新貼文與原作者。</p></article><article><h3>原資料與附件</h3><p>原正式看板未變，老師可開啟原圖片。另一位學生的待審核附件仍受權限保護。</p></article></div>`,
     {
-      foot: "範圍：beta.1 打包程式的隔離環境；原正式資料未變更。beta.2 沿用相同登入程式並重新建置檢查。新北學生真人登入仍待驗收。",
-      source: external(REPO + "/blob/main/docs/VALIDATION.md#ntpc-binding-20261208", "逐項驗收結果與資料比對"),
+      foot: "手機平台未回報，不宣稱所有 Android／iOS 均已驗收。新北學生、250 人負載及 Firebase 選配服務的真人驗收仍待完成，維持教師試用版。",
+      source: external(REPO + "/blob/main/docs/releases/v1.0.9-beta.1.md", "本版驗收結果與適用範圍"),
     },
   ),
   section(
@@ -394,7 +305,7 @@ const SLIDES = [
     "把設定收好，讓下一堂課更從容。",
     "安裝教學可離線閱讀；下載程式、帳號登入與外部影片仍需網際網路。",
     split(
-      `<div class="resource-list">${external(RELEASE, "下載 v1.0.8-beta.2 安裝程式與校驗碼")}${external(DOWNLOAD + "MyPad-Standalone-Guide-1.0.8-beta.2.zip", "下載完整離線說明包（含兩套簡報）")}${external(REPO + "/blob/main/docs/INSTALL.md", "查看完整安裝與選配服務說明")}${external(REPO + "/blob/main/docs/VALIDATION.md", "查看實測紀錄與適用限制")}${external(REPO, "GitHub 原始碼與問題回報")}</div>`,
+      `<div class="resource-list">${external(RELEASE, "下載 v1.0.9-beta.1 安裝程式與校驗碼")}${external(DOWNLOAD + "MyPad-Standalone-Guide-1.0.9-beta.1.zip", "下載完整離線說明包（含兩套簡報）")}${external(REPO + "/blob/main/docs/INSTALL.md", "查看完整安裝與選配服務說明")}${external(REPO + "/blob/main/docs/VALIDATION.md", "查看實測紀錄與適用限制")}${external(REPO, "GitHub 原始碼與問題回報")}</div>`,
       `<div>${qr}${note("本版為教師試用版。未完成 250 人同時負載驗收，也不保證全班五秒同步；請先在您的校園環境完成師生操作驗收。")}</div>`,
     ),
   ),

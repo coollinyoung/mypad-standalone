@@ -2,12 +2,13 @@
 
 MyPad Standalone 將看板、貼文、留言、學生互動與附件保存在授課教師 Windows 電腦，由該教師／學校管理。此公開程式碼倉庫、安裝下載網站與登入中繼頁不代管課程資料。
 
+- Firebase 模式使用教師自己的專案，Firebase Authentication 保存登入使用者識別、姓名與 Email 等身分資料。課程與附件不傳到 Firestore 或 Storage。前端只在登入期間以記憶體使用 Firebase session，成功後使用本機 MyPad session。
 - 基本 Google 登入取得已驗證身分、姓名與 Email，用於教師、協同教師與學生權限。
 - 新北登入取得官方簽署的識別碼及姓名，可選工作信箱、學校、班級座號及單位角色；不要求生日、性別或身分證號。密碼只輸入新北官方網站，MyPad 不接收或保存。官方識別碼／綁定關係保存於老師電腦的 SQLite，並隨完整 ZIP 備份保存；綁定須先驗證另一個帳號並明確確認，不依姓名或 Email 自動合併。詳見[新北登入說明](NTPC-LOGIN.md)。
 - 只有使用者選擇 Drive 選檔時，才請求該功能額外授權。選定檔案副本保存到教師電腦；不刪除原始 Drive 檔案。
 - 只有教師連接 Classroom 時，才讀取可管理的班級、學生姓名與 Email。匯入名單由該看板教師管理，不修改 Classroom。
 - Google 憑證使用本機 Windows DPAPI 保存。額外服務 access token 暫存於本機加密紀錄，逾期需重新連接；不在公開網站保存。
-- 登入 HTTPS 中繼頁轉送一次性授權碼與 state，無分析程式、無 localStorage 保存、沒有伺服器資料庫；頁面載入仍受 GitHub Pages 基礎服務的記錄政策約束。
+- 只有舊 OAuth 回復模式的 HTTPS 中繼頁轉送一次性授權碼與 state，無分析程式、無 localStorage 保存、沒有伺服器資料庫；頁面載入仍受 GitHub Pages 基礎服務的記錄政策約束。
 - YouTube 播放、Google 授權與 Picker 由相應第三方服務提供。使用這些功能會連線至第三方。
 - 完整備份包含學生資料，請由校方妥善保管。課程分享包不包含留言、反應與學生作答資料，但教師仍應檢查貼文本身是否含個人資料。
 

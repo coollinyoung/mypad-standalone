@@ -3,6 +3,19 @@ import assert from "node:assert/strict";
 import { GoogleServices } from "../src/server/google.mjs";
 import { fixture, teacher, student, png, operation } from "./helpers.mjs";
 
+test('Firebase Picker uses the current Firebase project and never decrypts legacy OAuth settings', async t => {
+  const f = fixture(t), web = { apiKey: 'firebase-public-key', appId: '1:123456:web:abcdef' };
+  let firebase = { web };
+  const google = new GoogleServices(f.store, f.boards, {
+    grant: () => 'current-project-token', firebaseConfig: () => firebase,
+    config: () => ({ pickerApiKey: 'legacy-public-key', projectNumber: '654321' }),
+  });
+  const call = () => google.call('', 'getDrivePickerConfig', [], 'session', student, 'http://localhost:43110');
+  assert.deepEqual(await call(), { connected: true, accessToken: 'current-project-token', apiKey: web.apiKey, appId: '123456' });
+  firebase = null;
+  assert.equal((await call()).appId, '654321');
+});
+
 test("Classroom chooses/paginates courses, previews full roster and returns persisted import summary", async (t) => {
   const f = fixture(t),
     requests = [];

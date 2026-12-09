@@ -178,7 +178,7 @@ if (!app.requestSingleInstanceLock()) {
           "shareOrigin",
           networks[0]?.url || service.localUrl,
         );
-      let config = null,
+      let config = null, firebase = null,
         configError = "";
       try {
         config = service.auth.config();
@@ -186,17 +186,21 @@ if (!app.requestSingleInstanceLock()) {
         configError =
           "Google 設定無法解密，請在目前 Windows 帳號重新匯入 OAuth JSON。";
       }
+      try { firebase = service.auth.firebaseConfig(); }
+      catch { configError = 'Firebase 設定無法解密，請在目前 Windows 帳號重新匯入 Web 設定。'; }
       return {
         version: app.getVersion(),
         configured: !!config,
         ready: service.auth.ready(),
         owner: service.store.setting("owner"),
         configError,
-        teacherEmail: config?.teacherEmail || "",
+        teacherEmail: firebase?.teacherEmail || config?.teacherEmail || "",
         clientId: config?.clientId || "",
         pickerConfigured: !!config?.pickerApiKey,
         projectNumber: config?.projectNumber || "",
         callback: "https://coollinyoung.github.io/mypad-standalone/oauth.html",
+        firebase: firebase ? { projectId: firebase.web.projectId, teacherEmail: firebase.teacherEmail, authDomain: firebase.web.authDomain } : null,
+        authHosts: [...new Set(['localhost', '127.0.0.1', ...networks.map(n => new URL(n.url).hostname)])],
         localUrl: service.localUrl,
         lanUrls: service.lanUrls(),
         networks,
@@ -208,7 +212,7 @@ if (!app.requestSingleInstanceLock()) {
     }
     handler("state", state);
     handler("setup-ntpc", async () => {
-      if (service.store.setting("owner") || service.auth.config()) {
+      if (service.auth.ready()) {
         await shell.openExternal(boardUrl());
         return { existing: true };
       }
@@ -251,6 +255,22 @@ if (!app.requestSingleInstanceLock()) {
       pendingGoogle = null;
       return result;
     });
+    handler('save-firebase', (input) => {
+      if (typeof input?.configText !== 'string' || input.configText.length > 10000) throw Error('請填入 Firebase Web 設定。');
+      // 支援 Console 提供的 firebaseConfig 程式片段，但絕不執行使用者貼上的 JavaScript。
+      let config;
+      try { config = JSON.parse(input.configText); }
+      catch {
+        config = {};
+        for (const name of ['apiKey', 'authDomain', 'projectId', 'appId']) {
+          const match = input.configText.match(new RegExp('(?:^|[,{\\s])' + name + '\\s*:\\s*["\x27]([^"\x27\\r\\n]+)["\x27]'));
+          if (match) config[name] = match[1];
+        }
+      }
+      return service.auth.configureFirebase({ firebaseConfig: config.firebaseConfig || config, teacherEmail: input.teacherEmail });
+    });
+    handler('use-legacy-google', () => service.auth.useLegacyGoogle());
+    handler('open-firebase', () => shell.openExternal('https://console.firebase.google.com/'));
     handler("choose-network", (url) => {
       if (![service.localUrl, ...service.lanUrls()].includes(url))
         throw Error("請選擇此電腦的網路位址");
@@ -313,7 +333,7 @@ if (!app.requestSingleInstanceLock()) {
           source,
           parent: path.dirname(directory),
         });
-        const teacherEmail = service.auth.config()?.teacherEmail;
+        const teacherEmail = service.auth.firebaseConfig()?.teacherEmail || service.auth.config()?.teacherEmail;
         if (
           teacherEmail &&
           teacherEmail.toLowerCase() !== prepared.ownerEmail?.toLowerCase()
@@ -332,7 +352,7 @@ if (!app.requestSingleInstanceLock()) {
         });
         if (answer.response !== 1) return null;
         const localSettings = Object.fromEntries(
-          ["google", "vaultKey", "shareOrigin"].map((key) => [
+          ["google", "firebase", "googleLoginMode", "vaultKey", "shareOrigin"].map((key) => [
             key,
             service.store.setting(key),
           ]),

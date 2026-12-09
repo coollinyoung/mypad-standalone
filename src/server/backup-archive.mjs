@@ -214,7 +214,7 @@ export function preserveLocalConfiguration(
   const db = new DatabaseSync(path.join(stage, "mypad.sqlite"));
   try {
     db.exec("PRAGMA trusted_schema=OFF; BEGIN IMMEDIATE");
-    for (const key of ["google", "vaultKey", "shareOrigin"]) {
+    for (const key of ["google", "firebase", "googleLoginMode", "vaultKey", "shareOrigin"]) {
       if (localSettings[key] != null)
         db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
           key,

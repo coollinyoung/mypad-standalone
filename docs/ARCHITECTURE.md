@@ -1,5 +1,12 @@
 # 程式架構與中文導讀
 
+## Firebase Google 登入（v1.0.9）
+
+`src/web/firebase-client.js` 封裝 Firebase Auth popup，使用記憶體 persistence 並在完成後清除 Firebase session。`src/server/firebase-auth.mjs` 以 Google JWK 驗證 RS256、aud／iss／exp／auth_time 與 Google 提供者，取簽章內的 `firebase.identities["google.com"]` 作原 Google subject。`auth.mjs` 以一次性請求、origin、verifier、目前專案與原 session 綁定流程，不以 Email 自動合併。Firebase 不儲存課程。
+
+`googleLoginMode` 選擇 Firebase 或保留的舊 OAuth。選配 Google grant 綁定專案，不能跨模式混用；Picker appId 取 Firebase Web appId 的 project number。備份移除 Firebase 設定、模式與 session，還原保留目的電腦登入設定。build metafile 禁止將 Firestore／Storage／Analytics 意外納入登入 bundle。以下舊 OAuth 章節仍適用回復模式。
+
+
 ## 先看這個資料流
 
 ```text
@@ -8,7 +15,8 @@
        ├─ 教師／學生瀏覽器 → 同源 JSON RPC → 權限驗證 → 教學規則
        ├─ SQLite：看板、身分索引、工作階段、重試收據
        └─ files/*.bin：附件與背景實體
-Google OAuth → 公開 HTTPS 中繼頁 → 本機 /auth/callback → 驗證 → 單次登入交接
+Firebase Google → 本機 ID token 驗簽／原 Google subject → 單次登入交接
+舊 OAuth 相容模式 → 公開 HTTPS 中繼頁 → 本機 /auth/callback → 驗證 → 單次登入交接
 新北 OpenID 2.0 → 本機 /auth/ntpc/callback → 官方驗簽 → 單次登入交接
 ```
 
