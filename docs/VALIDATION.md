@@ -1,6 +1,22 @@
-# v1.0.10-beta.2 驗證範圍
+# v1.0.11 驗證範圍
 
-工作樹候選 v1.0.11-beta.1 的 105 項自動測試與真人 Drive 一般檔案／備份驗收，另見[教師 Google Drive 驗收紀錄](TEACHER-GOOGLE-DRIVE.md#驗收狀態)。新增首頁首次授權、授權沿用、備份資料夾自動建立／重用、目的地核對及中途切換帳號拒絕案例。候選版尚未發布；以下是現行下載版的既有證據。
+日期：2026-12-10；[正式版 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11)。只更新本機版，雲端版未改動。
+
+| 項目 | 結果 |
+| --- | --- |
+| 自動測試 | **106／106 通過**，0 失敗、0 跳過；含權限、教學、UI、Google 授權拒絕、帳號切換與完整性。 |
+| 正式授權 | 新北教師真人登入；專用 Production 桌面用戶端對不在測試名單的教育 Google 帳號授權成功。 |
+| 教材 | 官方 Picker：Google 原生文件轉 1 頁 PDF（27,558 bytes）；一般 32 頁 PDF（8,378,467 bytes）匯入、預覽及重整通過。 |
+| Drive 備份 | 兩份 16,957,885 bytes ZIP 存入同一教師 MyPad 資料夾，不覆寫舊檔；下載大小與 SHA-256 一致。 |
+| 獨立還原 | **8 看板、7 貼文、11 檔案**逐筆／SHA-256 相同，SQLite 重開通過，records 為空。 |
+| 原資料 | 原 8 看板、9 檔案保留；7 個非測試課程完全相同，測試看板僅增加驗收貼文／附件。原安裝資料未覆蓋。 |
+| 還原 UI | 合成師生可預覽、翻頁、下載與重整；學生不能使用教師 Drive 功能。不是真人學生驗收。 |
+| 打包與教學 | Windows 獨立啟動、safeStorage、ZIP 還原／重啟；雙配色 29 頁、桌機／手機尺寸、三份離線 ZIP 檢查。 |
+| 未驗收 | **學生真人跨裝置依要求略過**；全校派送、第二台實體 Windows 靜默安裝、原機覆蓋升級、250 人負載。 |
+
+[完整 Drive 驗收](TEACHER-GOOGLE-DRIVE.md#驗收狀態)。正式版不表示所有校園環境已通過；Google 品牌尚未驗證，Production 與品牌驗證應分開記錄。套件未簽章，校方先小規模試點。
+
+## 歷史：v1.0.10-beta.2
 
 日期：2026-12-09；[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2)。這是新北教育帳號專用試用版。
 

@@ -104,6 +104,9 @@ export class TeacherDrive {
       fetcher,
       exporter,
     });
+    // 身分顯示與 Drive 面板共用目前用戶端的判斷；升級換用戶端後，
+    // 舊授權記錄仍保留，但重新授權前不能把舊 Google 帳號顯示為已連接。
+    this.auth.driveAccount = (sub) => this.account(sub);
     this.pending = new Map();
     this.jobs = new Map();
     this.refreshing = new Map();

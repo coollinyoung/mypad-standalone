@@ -1,14 +1,14 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
-適用 [v1.0.10-beta.2 試用版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2)。舊 Google/Firebase 指南保留於 history，不適用本版。
+適用 [v1.0.11 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
-正在準備 v1.0.11 正式版；候選來源 v1.0.11-beta.1 的[教師 Drive 教材與備份步驟](TEACHER-GOOGLE-DRIVE.md)已另列。真人一般檔案匯入、ZIP 上傳與下載還原已通過；Google 文件轉 PDF 與對外授權資格待驗收，尚未納入公開安裝包。[發布者一次性設定](DRIVE-PUBLISHER.md)不由每位教師操作。Google 只作選用教材服務，新北登入不變。
+安裝包已內建發布者統一的正式 Drive 桌面設定，一般教師不進 Google Cloud、不填 JSON、不需加入測試名單。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
-候選教師流程：先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。有效授權沿用；完整 ZIP 匯出會自動存到該教師 Drive 的 **MyPad** 資料夾。一般教師不進 Google Cloud，也不填 JSON。統一用戶端的正式發布由維護者完成；目前隔離用戶端仍是 Testing，不能直接作全校分送。
+有效授權在原 Windows 使用者下重整及重啟保留。選取新教材仍有 Google 官方檔案確認；完整 ZIP 匯出會自動建立／重用該教師 Drive 的 **MyPad** 資料夾。學校存取政策仍須由管理員處理，不轉嫁為每位教師建立 OAuth 專案。發布者維護參閱[一次性設定](DRIVE-PUBLISHER.md)。
 
 ## 全新安裝
 
-1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.10-beta.2) 下載 MyPad-Standalone-Setup-1.0.10-beta.2-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.11) 下載 MyPad-Standalone-Setup-1.0.11-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面「MyPad 一鍵開啟看板」→「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
@@ -38,7 +38,7 @@
 
 教師先以新北帳號登入及用代碼加入課程，原教師再從齒輪「協同教師」選取已驗證教師。官方教師職稱不會自動取得其他看板管理權。
 
-Google/Firebase 登入、Drive 選檔及 Classroom 匯入已移除；已匯入本機的附件、背景與名單保留。未完成的 Drive 草稿附件需下載後再上傳。
+Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件、背景與名單保留。教師可連接新版 Drive 教材與備份；未保存的舊草稿附件請重新選取匯入。
 
 「資料與備份」可匯出／匯入完整 ZIP，含所有課程、貼文、留言、表情、活動、附件、背景及新北身分對應。還原前核對並確認，目的端原資料另存，取消不覆寫。登入狀態與舊密鑰不移植。
 
@@ -59,6 +59,6 @@ Google/Firebase 登入、Drive 選檔及 Classroom 匯入已移除；已匯入�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-Standalone-Guide-1.0.10-beta.2.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.11/MyPad-Standalone-Guide-1.0.11.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。

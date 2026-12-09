@@ -1,10 +1,8 @@
 # 本機版資料與隱私說明
 
-適用 v1.0.10-beta.2 新北教育帳號專用版。
+適用 v1.0.11 新北教育帳號專用版。完整[公開隱私權政策](https://coollinyoung.github.io/mypad-standalone/privacy.html)說明教師 Drive 的用途、權杖保存、撤銷與聯絡方式。
 
-準備正式發布 v1.0.11 的完整[公開隱私權政策](https://coollinyoung.github.io/mypad-standalone/privacy.html)已提供，包含教師選用 Drive 的資料用途、權杖保存、撤銷與聯絡方式。公開下載版本仍以 Release 為準。
-
-候選 v1.0.11-beta.1（尚未發布）增加教師主動授權的 Drive 選檔與 ZIP 上傳。只在點擊匯入時下載所選教材、點擊完整備份時上傳全部課程 ZIP；不是登入後自動上傳。Google 帳號經 Drive API 確認後才顯示，權杖用 Windows safeStorage 保存且排除於備份。詳見[新增服務的資料流與限制](TEACHER-GOOGLE-DRIVE.md)。下文「Drive 已移除」指已發布 beta.2。
+Google Drive 是教師主動授權的選用服務。只在點擊匯入時下載所選教材、點擊完整備份時上傳全部課程 ZIP 至該教師的 Drive／MyPad；登入後不自動上傳。帳號經 Google API 確認才顯示，權杖用 Windows safeStorage 保存並排除於 ZIP。詳見[資料流與限制](TEACHER-GOOGLE-DRIVE.md)。
 
 ## 資料保存
 
@@ -12,7 +10,7 @@
 
 ## 登入與權限
 
-密碼只在新北官方 HTTPS 登入頁輸入；MyPad 接收驗證結果、主體識別及授權提供的姓名／職稱等資料，用於辨識帳號和判定教師資格。學生以班級代碼加入，官方教師身分不等於所有課程的管理權。Google／Firebase 登入、Drive 選檔與 Classroom API 已移除。
+密碼只在新北官方 HTTPS 登入頁輸入；MyPad 接收驗證結果、主體識別及授權提供的姓名／職稱等資料，用於辨識帳號和判定教師資格。學生以班級代碼加入，官方教師身分不等於所有課程的管理權。不提供 Google／Firebase 登入及 Classroom API；教師 Drive 只作教材與備份，不能變更課程權限。
 
 舊作者 ID、已匯入資料及既有身分映射保留；未綁定帳號須由本機管理員核對並確認轉換。不可只憑同名或 Email 合併身分。
 
