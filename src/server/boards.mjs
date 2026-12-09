@@ -5,6 +5,7 @@
  */
 import * as C from "../web/bundle.js";
 import { randomId, hash, md5 } from "./database.mjs";
+import { postPreviewLinks } from "../web/link-preview.js";
 import { randomInt } from "node:crypto";
 import { validClassCode } from "../web/class-code.js";
 
@@ -99,21 +100,45 @@ export class BoardService {
     };
   }
   roster(row, identity) {
-    return C.teacherRoster(row.data, identity, this.store.profiles());
+    const roster = C.teacherRoster(row.data, identity, this.store.profiles());
+    roster.candidates = (row.data.members || [])
+      .filter((m) => m.status === "active" && !C.isTeacher(row.data, m))
+      .map((m) => this.store.setting("ntpcVerified:" + hash(m.sub)))
+      .filter((m) => m?.affiliations?.some((a) => a.role === "教師"))
+      .map((m) => ({
+        sub: m.sub,
+        name: m.name,
+        email: m.email || "",
+        school: m.school || "",
+      }));
+    return roster;
   }
   /** 首頁只傳摘要。學生的貼文數也遵循可見性，不能洩漏別人的待審內容。 */
   card(row, identity, origin) {
-    const b = row.data, canManage = C.isTeacher(b, identity);
+    const b = row.data,
+      canManage = C.isTeacher(b, identity);
     return {
-      id: row.id, title: b.title, description: b.description || "",
-      isOwner: C.isOwner(b, identity), canManage,
+      id: row.id,
+      title: b.title,
+      description: b.description || "",
+      isOwner: C.isOwner(b, identity),
+      canManage,
       role: canManage ? "teacher" : "student",
-      createdAt: b.createdAt, sectionCount: b.sections.length,
-      postCount: b.posts.filter(p => !p.deletedAt &&
-        (canManage || p.status === "published" || p.authorSub === identity.sub)).length,
-      appearance: C.publicAppearance(b), url: this.url(origin, row.id),
-      revision: row.meta.revision || 1, deleted: row.meta.status === "deleted",
-      storageReady: true, folderUrl: null,
+      createdAt: b.createdAt,
+      sectionCount: b.sections.length,
+      postCount: b.posts.filter(
+        (p) =>
+          !p.deletedAt &&
+          (canManage ||
+            p.status === "published" ||
+            p.authorSub === identity.sub),
+      ).length,
+      appearance: C.publicAppearance(b),
+      url: this.url(origin, row.id),
+      revision: row.meta.revision || 1,
+      deleted: row.meta.status === "deleted",
+      storageReady: true,
+      folderUrl: null,
     };
   }
   /** API 白名單由明確分派構成，不允許用請求字串任意執行共用模組函式。 */
@@ -139,20 +164,27 @@ export class BoardService {
     return true;
   }
   dispatch(id, name, args, identity, origin) {
-    if (!identity) fail("LOGIN_REQUIRED", "請先使用 Google 登入。");
+    if (!identity) fail("LOGIN_REQUIRED", "請先使用新北市教育帳號登入。");
     // 師生共用首頁：每個看板分別驗證角色，不因某處是教師而公開其他課程。
     // 查詢不依附預設看板，因此預設看板刪除後仍能列出其他參加的看板。
     if (name === "listMyBoards") {
-      const entries = this.store.boards().filter(r =>
-        r.meta.status !== "preparing" && (C.isTeacher(r.data, identity) ||
-          (r.meta.status === "ready" && C.memberOf(r.data, identity)?.status === "active")));
-      const items = entries.map(r => this.card(r, identity, origin));
+      const entries = this.store
+        .boards()
+        .filter(
+          (r) =>
+            r.meta.status !== "preparing" &&
+            (C.isTeacher(r.data, identity) ||
+              (r.meta.status === "ready" &&
+                C.memberOf(r.data, identity)?.status === "active")),
+        );
+      const items = entries.map((r) => this.card(r, identity, origin));
       return {
-        identity, homeUrl: this.url(origin, "", "home"),
-        canCreate: items.some(b => b.canManage),
-        sourceBoardId: items.find(b => b.canManage)?.id ?? "",
-        boards: items.filter(b => !b.deleted),
-        deletedBoards: items.filter(b => b.deleted && b.canManage),
+        identity,
+        homeUrl: this.url(origin, "", "home"),
+        canCreate: items.some((b) => b.canManage),
+        sourceBoardId: items.find((b) => b.canManage)?.id ?? "",
+        boards: items.filter((b) => !b.deleted),
+        deletedBoards: items.filter((b) => b.deleted && b.canManage),
       };
     }
     // 卡片背景依目標看板的成員資格讀取，不公開本機實體路徑。
@@ -167,9 +199,18 @@ export class BoardService {
     // 只回傳此帳號仍可進入的課程摘要，刪除／準備中看板與已移除學生一律排除。
     if (name === "listJoinedBoards") {
       return {
-        boards: this.store.boards()
-          .filter((r) => r.meta.status === "ready" && C.memberOf(r.data, identity)?.status === "active")
-          .map((r) => ({ id: r.id, title: r.data.title, url: this.url(origin, r.id) })),
+        boards: this.store
+          .boards()
+          .filter(
+            (r) =>
+              r.meta.status === "ready" &&
+              C.memberOf(r.data, identity)?.status === "active",
+          )
+          .map((r) => ({
+            id: r.id,
+            title: r.data.title,
+            url: this.url(origin, r.id),
+          })),
       };
     }
     // 一般主入口尚未選定課程：只用正確代碼尋找可加入的看板，不能公開課程清單。
@@ -177,12 +218,20 @@ export class BoardService {
     if (name === "joinByCode") {
       if (id) fail("INVALID_INPUT", "請由 MyPad 主入口使用代碼選擇課程。");
       const code = validClassCode(args[0]),
-        target = code && this.store.boards().find(
-          (r) => r.meta.status === "ready" && r.meta.joinCode === code,
-        );
-      if (!this.verifyJoinCode(target, args[0], identity)) return { joinError: true };
-      if (C.joinBoard(target.data, identity, now())) this.store.saveBoard(target);
-      return { saved: true, boardId: target.id, url: this.url(origin, target.id) };
+        target =
+          code &&
+          this.store
+            .boards()
+            .find((r) => r.meta.status === "ready" && r.meta.joinCode === code);
+      if (!this.verifyJoinCode(target, args[0], identity))
+        return { joinError: true };
+      if (C.joinBoard(target.data, identity, now()))
+        this.store.saveBoard(target);
+      return {
+        saved: true,
+        boardId: target.id,
+        url: this.url(origin, target.id),
+      };
     }
     const row = this.entry(
         id,
@@ -207,6 +256,19 @@ export class BoardService {
       };
     const save = () => this.store.saveBoard(row),
       view = () => this.view(row, identity);
+    // 先檢查成員資格與貼文可見性，再允許 HTTP 層讀取公開預覽。
+    // URL 必須存在於這篇已保存貼文；不能把此 API 當任意代理。
+    if (name === "getLinkPreview") {
+      C.requireMember(b, identity);
+      const post = b.posts.find((p) => p.id === args[0]);
+      if (
+        !post ||
+        !C.canReadPost(b, identity, post) ||
+        !postPreviewLinks(post).includes(args[1])
+      )
+        fail("FORBIDDEN", "目前無法預覽這個貼文連結。");
+      return args[1];
+    }
     if (name === "listBoards") {
       const entries = this.store
         .boards()
@@ -214,7 +276,7 @@ export class BoardService {
           (r) => r.meta.status !== "preparing" && C.isTeacher(r.data, identity),
         );
       if (!entries.length) fail("FORBIDDEN", "只有教師可以查看我的看板。");
-      const items = entries.map(r => this.card(r, identity, origin));
+      const items = entries.map((r) => this.card(r, identity, origin));
       return {
         identity,
         homeUrl: this.url(origin, "", "home"),
@@ -242,7 +304,10 @@ export class BoardService {
       return this.view(row, identity, name === "getStudentBoard");
     }
     if (name === "joinClass") {
-      if (!C.isTeacher(b, identity) && !this.verifyJoinCode(row, input, identity))
+      if (
+        !C.isTeacher(b, identity) &&
+        !this.verifyJoinCode(row, input, identity)
+      )
         return { joinError: true };
       if (C.joinBoard(b, identity, now())) save();
       return true;
@@ -520,7 +585,24 @@ export class BoardService {
       };
     }
     if (name === "setCoTeacher") {
-      const r = C.changeCoTeacher(b, identity, input, now());
+      C.requireTeacher(b, identity);
+      let verifiedInput = input;
+      if (input?.action === "add") {
+        const profile =
+          typeof input.sub === "string" &&
+          this.store.setting("ntpcVerified:" + hash(input.sub));
+        if (
+          !profile?.affiliations?.some((a) => a.role === "教師") ||
+          !b.members.some((m) => m.sub === input.sub && m.status === "active")
+        )
+          fail("INVALID_INPUT", "請選擇已以新北教育帳號加入課程的教師。");
+        verifiedInput = {
+          ...input,
+          name: profile.name,
+          email: profile.email || "",
+        };
+      }
+      const r = C.changeCoTeacher(b, identity, verifiedInput, now());
       if (r.changed) save();
       return { saved: true, roster: this.roster(row, identity), board: view() };
     }

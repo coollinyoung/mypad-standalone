@@ -41,9 +41,13 @@ const client = await build({
   minify: true,
   metafile: true,
 });
-// Firebase 僅打包 App／Authentication，避免把不使用的 Firestore 等服務帶入安裝版。
-if (Object.keys(client.metafile.inputs).some(file => /@firebase\/(firestore|database|storage|analytics)/.test(file)))
-  throw Error('Unexpected Firebase service included in browser bundle');
+// 新北專用版不應將移除的 Firebase／Classroom 客戶端打包進程式。
+if (
+  Object.keys(client.metafile.inputs).some((file) =>
+    /@firebase\/|firebase-client|classroom-client/.test(file),
+  )
+)
+  throw Error("Unexpected Firebase service included in browser bundle");
 const css = (
   await Promise.all(
     ["styles.css", "post-viewer.css", "reactions.css", "teacher-home.css"].map(

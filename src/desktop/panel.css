@@ -324,3 +324,32 @@ button:disabled {
     left: 230px;
   }
 }
+
+.brand {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 36px;
+}
+.brand span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #b9cae4;
+  margin-top: 6px;
+}
+.aside-bottom {
+  margin-top: auto;
+  font-size: 12px;
+  color: #b9cae4;
+}
+#migrationPending article {
+  border-top: 1px solid #dce4ef;
+  padding: 14px 0;
+}
+#migrationPending button {
+  margin-right: 8px;
+  padding: 10px 18px;
+  border-radius: 9px;
+}

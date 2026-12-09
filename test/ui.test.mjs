@@ -25,13 +25,7 @@ async function browserFixture(t) {
     vault,
   });
   t.after(() => service.close());
-  service.auth.configure({
-    web: {
-      client_id: "123456-testclient.apps.googleusercontent.com",
-      client_secret: "test-only-secret",
-    },
-    teacherEmail: teacher.email,
-  });
+
   service.boards.initialize(teacher);
   const call = (name, args = [], identity = teacher) =>
     service.boards.call("", name, args, identity, service.localUrl);
@@ -67,7 +61,9 @@ test("browser: teacher home, selected board, post composer, saved text and refre
     errors.push(e.message);
     t.diagnostic(e.message);
   });
-  call("createBlankBoard", [{ operationId: operation(), title: "第二門教師課程" }]);
+  call("createBlankBoard", [
+    { operationId: operation(), title: "第二門教師課程" },
+  ]);
   await page.goto(service.localUrl);
   await page.locator("#homeGrid .home-card").first().waitFor();
   assert.equal(await page.locator("#homeTotal").innerText(), "2");
@@ -93,41 +89,18 @@ test("browser: teacher home, selected board, post composer, saved text and refre
   mkdirSync("artifacts", { recursive: true });
   await page.screenshot({ path: "artifacts/board-browser.png" });
 });
-test("browser: unauthenticated has one login action and navigates directly to Google", async (t) => {
-  const { service, browser } = await browserFixture(t),
-    page = await browser.newPage();
-  page.setDefaultTimeout(10000);
-  page.on("pageerror", (e) => t.diagnostic(e.message));
-  await page.goto(service.localUrl);
-  await page.locator("#loginButton:not([disabled])").waitFor();
-  let target = "";
-  await page.route("https://accounts.google.com/**", (route) => {
-    target = route.request().url();
-    return route.fulfill({
-      contentType: "text/html; charset=utf-8",
-      body: "<h1>Google 測試目的地</h1>",
-    });
-  });
-  await page.locator("#loginButton").click();
-  try {
-    await page.getByText("Google 測試目的地").waitFor();
-  } catch (error) {
-    t.diagnostic("Login state: " + (await page.locator("body").innerText()));
-    throw error;
-  }
-  assert.match(target, /accounts.google.com\/o\/oauth2\/v2\/auth/);
-  const url = new URL(target);
-  assert.equal(
-    url.searchParams.get("redirect_uri"),
-    "https://coollinyoung.github.io/mypad-standalone/oauth.html",
-  );
-  assert.equal(url.searchParams.get("prompt"), "select_account");
-});
+
 test("browser: main entrance code opens selected course and keeps login, post and course after reload", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
-    course = call("createBlankBoard", [{ operationId: operation(), title: "代碼選課測試" }]),
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "代碼選課測試" },
+    ]),
     row = service.store.board(course.boardId),
-    page = await pageFor({ sub: "new-student", email: "new@example.test", name: "新同學" });
+    page = await pageFor({
+      sub: "new-student",
+      email: "new@example.test",
+      name: "新同學",
+    });
   row.meta.joinCode = "012345";
   service.store.saveBoard(row);
   // 新學生還沒有課程，只有第一次加入才需要代碼。
@@ -139,23 +112,31 @@ test("browser: main entrance code opens selected course and keeps login, post an
   await page.locator("#homeJoinCode").fill(" ０１２３４５ ");
   assert.equal(await page.locator("#homeJoinCode").inputValue(), "012345");
   await page.locator("#homeJoinSubmit").click();
-  await page.waitForURL(url => url.searchParams.get("board") === course.boardId);
+  await page.waitForURL(
+    (url) => url.searchParams.get("board") === course.boardId,
+  );
   await page.locator("#board:not([hidden])").waitFor();
   assert.equal(await page.locator("#loginButton").isVisible(), false);
   await page.locator("#newPostButton").click();
   await page.locator("#postTitle").fill("依代碼選課後投稿");
   await page.locator("#postBody").fill("刷新後保留同一門課的內容。");
-  await page.locator("#postForm").evaluate(form => form.requestSubmit());
-  await page.getByRole("heading", { name: "依代碼選課後投稿", exact: true }).waitFor();
+  await page.locator("#postForm").evaluate((form) => form.requestSubmit());
+  await page
+    .getByRole("heading", { name: "依代碼選課後投稿", exact: true })
+    .waitFor();
   await page.reload();
-  await page.getByRole("heading", { name: "依代碼選課後投稿", exact: true }).waitFor();
+  await page
+    .getByRole("heading", { name: "依代碼選課後投稿", exact: true })
+    .waitFor();
   assert.equal(new URL(page.url()).searchParams.get("board"), course.boardId);
   assert.equal(service.store.board("").data.posts.length, 0);
   assert.equal(service.store.board(course.boardId).data.posts.length, 1);
 });
 test("browser: one joined board stays on the dashboard across visits, new sessions and changed code", async (t) => {
   const { service, pageFor } = await browserFixture(t);
-  const row = service.store.board(""); row.meta.joinCode = "876543"; service.store.saveBoard(row);
+  const row = service.store.board("");
+  row.meta.joinCode = "876543";
+  service.store.saveBoard(row);
   for (let login = 0; login < 2; login++) {
     const page = await pageFor(student);
     for (let visit = 0; visit < 2; visit++) {
@@ -166,7 +147,10 @@ test("browser: one joined board stays on the dashboard across visits, new sessio
       assert.equal(await page.locator("#board").isVisible(), false);
       assert.equal(await page.locator("#joinPanel").isVisible(), false);
       assert.equal(await page.locator("#homeCreate").isVisible(), false);
-      assert.equal(await page.locator("#homeGrid .board-delete-button").count(), 0);
+      assert.equal(
+        await page.locator("#homeGrid .board-delete-button").count(),
+        0,
+      );
     }
     await page.reload();
     await page.locator("#homeGrid .home-card-open").waitFor();
@@ -184,30 +168,56 @@ test("browser: one joined board stays on the dashboard across visits, new sessio
 });
 test("browser: multiple joined boards show searchable cards and another board can still be joined", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
-    course = call("createBlankBoard", [{ operationId: operation(), title: "自然課程" }]),
-    otherCourse = call("createBlankBoard", [{ operationId: operation(), title: "下一門課程" }]);
-  service.boards.call(course.boardId, "joinClass", [course.joinCode], student, service.localUrl);
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "自然課程" },
+    ]),
+    otherCourse = call("createBlankBoard", [
+      { operationId: operation(), title: "下一門課程" },
+    ]);
+  service.boards.call(
+    course.boardId,
+    "joinClass",
+    [course.joinCode],
+    student,
+    service.localUrl,
+  );
   const page = await pageFor(student);
   await page.goto(service.localUrl);
   await page.locator("#homeGrid .home-card").nth(1).waitFor();
   assert.equal(await page.locator("#homeTotal").innerText(), "2");
-  assert.equal(await page.getByRole("link", { name: "開啟看板：下一門課程", exact: true }).count(), 0);
+  assert.equal(
+    await page
+      .getByRole("link", { name: "開啟看板：下一門課程", exact: true })
+      .count(),
+    0,
+  );
   await page.locator("#homeSearch").fill("自然");
   assert.equal(await page.locator("#homeGrid .home-card").count(), 1);
-  await page.getByRole("link", { name: "開啟看板：自然課程", exact: true }).click();
-  await page.waitForURL(url => url.searchParams.get("board") === course.boardId);
+  await page
+    .getByRole("link", { name: "開啟看板：自然課程", exact: true })
+    .click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("board") === course.boardId,
+  );
   await page.locator("#board:not([hidden])").waitFor();
   await page.locator("#teacherHomeButton").click();
   await page.locator("#homeJoin:not([disabled])").waitFor();
   await page.locator("#homeJoin").click();
   await page.locator("#homeJoinCode").fill(otherCourse.joinCode);
   await page.locator("#homeJoinSubmit").click();
-  await page.waitForURL(url => url.searchParams.get("board") === otherCourse.boardId);
+  await page.waitForURL(
+    (url) => url.searchParams.get("board") === otherCourse.boardId,
+  );
   await page.locator("#board:not([hidden])").waitFor();
 });
 test("browser: dashboard network failure offers retry without forcing another class code", async (t) => {
-  const { service, pageFor } = await browserFixture(t), page = await pageFor(student);
-  await page.route("**/api/rpc", route => route.request().postDataJSON().name === "listMyBoards" ? route.abort() : route.continue());
+  const { service, pageFor } = await browserFixture(t),
+    page = await pageFor(student);
+  await page.route("**/api/rpc", (route) =>
+    route.request().postDataJSON().name === "listMyBoards"
+      ? route.abort()
+      : route.continue(),
+  );
   await page.goto(service.localUrl);
   await page.locator("#homeRetry:not([hidden])").waitFor();
   assert.equal(await page.locator("#joinPanel").isVisible(), false);
@@ -219,9 +229,41 @@ test("browser: dashboard network failure offers retry without forcing another cl
 });
 test("browser: mixed teacher and student roles share one dashboard with per-board management and mobile layout", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
-    course = call("createBlankBoard", [{ operationId: operation(), title: "協同教學課程" }]);
-  service.boards.call(course.boardId, "setCoTeacher", [{ operationId: operation(), action: "add", email: student.email, baseRevision: 1 }], teacher, service.localUrl);
-  service.boards.call(course.boardId, "createBlankBoard", [{ operationId: operation(), title: "協同建立課程" }], student, service.localUrl);
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "協同教學課程" },
+    ]);
+  service.boards.call(
+    course.boardId,
+    "joinClass",
+    [course.joinCode],
+    student,
+    service.localUrl,
+  );
+  service.store.setSetting("ntpcVerified:" + hash(student.sub), {
+    ...student,
+    affiliations: [{ role: "教師" }],
+  });
+  service.boards.call(
+    course.boardId,
+    "setCoTeacher",
+    [
+      {
+        operationId: operation(),
+        action: "add",
+        sub: student.sub,
+        baseRevision: 1,
+      },
+    ],
+    teacher,
+    service.localUrl,
+  );
+  service.boards.call(
+    course.boardId,
+    "createBlankBoard",
+    [{ operationId: operation(), title: "協同建立課程" }],
+    student,
+    service.localUrl,
+  );
   const page = await pageFor(student);
   await page.goto(service.localUrl);
   await page.locator("#homeGrid .home-card").nth(2).waitFor();
@@ -234,10 +276,21 @@ test("browser: mixed teacher and student roles share one dashboard with per-boar
   await page.locator('[data-home-filter="shared"]').click();
   assert.equal(await page.locator("#homeGrid .home-card").count(), 2);
   await page.locator('[data-home-filter="all"]').click();
-  await page.screenshot({ path: "artifacts/my-boards-desktop.png", fullPage: true });
+  await page.screenshot({
+    path: "artifacts/my-boards-desktop.png",
+    fullPage: true,
+  });
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  await page.screenshot({ path: "artifacts/my-boards-mobile.png", fullPage: true });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+  );
+  await page.screenshot({
+    path: "artifacts/my-boards-mobile.png",
+    fullPage: true,
+  });
 });
 test("browser: private PDF opens, changes pages, zooms and Escape returns to board", async (t) => {
   const { service, call, pageFor } = await browserFixture(t),
@@ -393,10 +446,11 @@ test("browser: teacher changes word cloud and student receives automatic title/c
     .waitFor();
 });
 
-
 test("browser: teacher and student shortcut tabs restore identity and always show the board chooser", async (t) => {
   const { service, browser, call } = await browserFixture(t);
-  call("createBlankBoard", [{ operationId: operation(), title: "捷徑第二門課" }]);
+  call("createBlankBoard", [
+    { operationId: operation(), title: "捷徑第二門課" },
+  ]);
   for (const identity of [teacher, student]) {
     const context = await browser.newContext();
     context.setDefaultTimeout(10000);
@@ -405,24 +459,53 @@ test("browser: teacher and student shortcut tabs restore identity and always sho
     const original = await context.newPage();
     await original.goto(service.localUrl + "?view=board");
     await original.evaluate(async (token) => {
-      const r = await fetch('/api/rpc', { method: 'POST', headers: {'Content-Type':'application/json','X-MyPad-Request':'1'}, body: JSON.stringify({name:'resumeLogin',args:[token]}) });
-      if (!r.ok) throw Error('could not establish test session');
+      const r = await fetch("/api/rpc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-MyPad-Request": "1" },
+        body: JSON.stringify({ name: "resumeLogin", args: [token] }),
+      });
+      if (!r.ok) throw Error("could not establish test session");
     }, token);
     // 與桌面捷徑一樣，新分頁沒有 sessionStorage，只帶同站 Cookie。
     const page = await context.newPage();
     await page.goto(service.localUrl + "?view=home");
     await page.locator("#homeGrid .home-card").first().waitFor();
-    assert.equal(await page.locator("#homeTotal").innerText(), identity === teacher ? "2" : "1");
+    assert.equal(
+      await page.locator("#homeTotal").innerText(),
+      identity === teacher ? "2" : "1",
+    );
     assert.equal(await page.locator("#loginButton").isVisible(), false);
-    assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('mypad:session')).identity.sub), identity.sub);
-    assert.equal(await page.evaluate(() => document.cookie.includes('mypad_session')), false);
+    assert.equal(
+      await page.evaluate(
+        () => JSON.parse(sessionStorage.getItem("mypad:session")).identity.sub,
+      ),
+      identity.sub,
+    );
+    assert.equal(
+      await page.evaluate(() => document.cookie.includes("mypad_session")),
+      false,
+    );
     await page.reload();
     await page.locator("#homeGrid .home-card").first().waitFor();
-    await page.evaluate(async (token) => fetch('/api/rpc', {method:'POST',headers:{'Content-Type':'application/json','X-MyPad-Request':'1'},body:JSON.stringify({name:'logout',args:[token]})}), token);
+    await page.evaluate(
+      async (token) =>
+        fetch("/api/rpc", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-MyPad-Request": "1",
+          },
+          body: JSON.stringify({ name: "logout", args: [token] }),
+        }),
+      token,
+    );
     const loggedOut = await context.newPage();
     await loggedOut.goto(service.localUrl + "?view=home");
     await loggedOut.locator("#loginPanel:not([hidden])").waitFor();
-    assert.equal(await loggedOut.locator("#boardTitle").innerText(), "我的看板");
+    assert.equal(
+      await loggedOut.locator("#boardTitle").innerText(),
+      "我的看板",
+    );
     assert.equal(await loggedOut.locator("#teacherHome").isVisible(), false);
     await context.close();
   }

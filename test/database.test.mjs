@@ -79,114 +79,275 @@ test("wrong join attempts are counted; no enrollment or content leak", (t) => {
 test("home code selects only its course; normalizes fullwidth digits without losing a leading zero", (t) => {
   const { call, store } = fixture(t),
     outsider = { sub: "new-student", email: "new@example.test" },
-    course = call("createBlankBoard", [{ operationId: operation(), title: "另一門課程" }]),
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "另一門課程" },
+    ]),
     row = store.board(course.boardId);
   row.meta.joinCode = "012345";
   store.saveBoard(row);
-  assert.deepEqual(call("joinByCode", ["no-code"], outsider), { joinError: true });
-  assert.deepEqual(call("joinClass", ["012345"], outsider), { joinError: true });
+  assert.deepEqual(call("joinByCode", ["no-code"], outsider), {
+    joinError: true,
+  });
+  assert.deepEqual(call("joinClass", ["012345"], outsider), {
+    joinError: true,
+  });
   const result = call("joinByCode", [" ０１２３４５ \n"], outsider);
   assert.equal(result.boardId, course.boardId);
   assert.equal(new URL(result.url).searchParams.get("board"), course.boardId);
   assert.equal(store.board(course.boardId).data.members.length, 1);
-  assert.equal(store.board("").data.members.some(m => m.sub === outsider.sub), false);
+  assert.equal(
+    store.board("").data.members.some((m) => m.sub === outsider.sub),
+    false,
+  );
   assert.equal(call("getBoard", [], outsider, course.boardId).role, "student");
-  assert.throws(() => call("getBoard", [], outsider), e => e.code === "JOIN_REQUIRED");
+  assert.throws(
+    () => call("getBoard", [], outsider),
+    (e) => e.code === "JOIN_REQUIRED",
+  );
   call("joinByCode", ["012345"], outsider); // 回應遺失後重試不重複加入。
   assert.equal(store.board(course.boardId).data.members.length, 1);
-  assert.throws(() => call("joinByCode", ["012345"], outsider, course.boardId), e => e.code === "INVALID_INPUT");
-  assert.throws(() => call("joinByCode", ["012345"], null), e => e.code === "LOGIN_REQUIRED");
+  assert.throws(
+    () => call("joinByCode", ["012345"], outsider, course.boardId),
+    (e) => e.code === "INVALID_INPUT",
+  );
+  assert.throws(
+    () => call("joinByCode", ["012345"], null),
+    (e) => e.code === "LOGIN_REQUIRED",
+  );
 });
 test("home join does not expose deleted/preparing courses and shares attempt limits with direct links", (t) => {
   const { call, store } = fixture(t),
     outsider = { sub: "not-enrolled", email: "outsider@example.test" },
-    course = call("createBlankBoard", [{ operationId: operation(), title: "私有課程" }]);
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "私有課程" },
+    ]);
   for (const status of ["deleted", "preparing"]) {
     const row = store.board(course.boardId);
     row.meta.status = status;
     store.saveBoard(row);
-    assert.deepEqual(call("joinByCode", [course.joinCode], outsider), { joinError: true });
+    assert.deepEqual(call("joinByCode", [course.joinCode], outsider), {
+      joinError: true,
+    });
   }
-  for (const input of [null, {}, 12345, "12345", "012-345", "012 345", "0123457", "x".repeat(40)])
-    assert.deepEqual(call("joinByCode", [input], outsider), { joinError: true });
-  assert.throws(() => call("joinClass", [store.board("").meta.joinCode], outsider), e => e.code === "RATE_LIMIT");
+  for (const input of [
+    null,
+    {},
+    12345,
+    "12345",
+    "012-345",
+    "012 345",
+    "0123457",
+    "x".repeat(40),
+  ])
+    assert.deepEqual(call("joinByCode", [input], outsider), {
+      joinError: true,
+    });
+  assert.throws(
+    () => call("joinClass", [store.board("").meta.joinCode], outsider),
+    (e) => e.code === "RATE_LIMIT",
+  );
   assert.equal(store.board(course.boardId).data.members.length, 0);
-  assert.equal(store.board("").data.members.some(m => m.sub === outsider.sub), false);
+  assert.equal(
+    store.board("").data.members.some((m) => m.sub === outsider.sub),
+    false,
+  );
 });
 test("home join keeps removed-member restrictions and root-course routing", (t) => {
   const { call, store } = fixture(t);
   const result = call("joinByCode", [store.board("").meta.joinCode], student);
   assert.equal(new URL(result.url).searchParams.get("view"), "board");
   const root = store.board("");
-  root.data.members.find(m => m.sub === student.sub).status = "removed";
+  root.data.members.find((m) => m.sub === student.sub).status = "removed";
   store.saveBoard(root);
-  assert.throws(() => call("joinByCode", [root.meta.joinCode], student), e => e.code === "MEMBER_REMOVED");
+  assert.throws(
+    () => call("joinByCode", [root.meta.joinCode], student),
+    (e) => e.code === "MEMBER_REMOVED",
+  );
 });
 test("joined courses survive database reopen and code changes; exclude other users, removed and deleted courses", (t) => {
   const { call, store, directory } = fixture(t),
-    course = call("createBlankBoard", [{ operationId: operation(), title: "已加入的課程" }]),
-    privateCourse = call("createBlankBoard", [{ operationId: operation(), title: "未加入的課程" }]);
+    course = call("createBlankBoard", [
+      { operationId: operation(), title: "已加入的課程" },
+    ]),
+    privateCourse = call("createBlankBoard", [
+      { operationId: operation(), title: "未加入的課程" },
+    ]);
   call("joinClass", [course.joinCode], student, course.boardId);
   const row = store.board(course.boardId);
   row.meta.joinCode = "999999";
   store.saveBoard(row);
-  const reopened = new Store(directory), service = new BoardService(reopened);
+  const reopened = new Store(directory),
+    service = new BoardService(reopened);
   t.after(() => reopened.close());
-  const list = identity => service.call("", "listJoinedBoards", [], identity, "http://127.0.0.1:43110");
-  assert.deepEqual(list(student).boards.map(b => b.id).sort(), ["", course.boardId].sort());
-  assert.equal(list(student).boards.some(b => b.id === privateCourse.boardId), false);
+  const list = (identity) =>
+    service.call(
+      "",
+      "listJoinedBoards",
+      [],
+      identity,
+      "http://127.0.0.1:43110",
+    );
+  assert.deepEqual(
+    list(student)
+      .boards.map((b) => b.id)
+      .sort(),
+    ["", course.boardId].sort(),
+  );
+  assert.equal(
+    list(student).boards.some((b) => b.id === privateCourse.boardId),
+    false,
+  );
   assert.equal(JSON.stringify(list(student)).includes("999999"), false);
-  assert.deepEqual(list({ sub: "different-google-id", email: student.email }).boards, []);
-  assert.throws(() => list(null), e => e.code === "LOGIN_REQUIRED");
+  assert.deepEqual(
+    list({ sub: "different-google-id", email: student.email }).boards,
+    [],
+  );
+  assert.throws(
+    () => list(null),
+    (e) => e.code === "LOGIN_REQUIRED",
+  );
   for (const status of ["deleted", "preparing"]) {
-    row.meta.status = status; store.saveBoard(row);
-    assert.deepEqual(list(student).boards.map(b => b.id), [""]);
+    row.meta.status = status;
+    store.saveBoard(row);
+    assert.deepEqual(
+      list(student).boards.map((b) => b.id),
+      [""],
+    );
   }
   row.meta.status = "ready";
-  row.data.members.find(m => m.sub === student.sub).status = "removed";
+  row.data.members.find((m) => m.sub === student.sub).status = "removed";
   store.saveBoard(row);
-  assert.deepEqual(list(student).boards.map(b => b.id), [""]);
+  assert.deepEqual(
+    list(student).boards.map((b) => b.id),
+    [""],
+  );
   // 預設看板刪除不影響查詢仍有效的其他課程。
-  row.data.members.find(m => m.sub === student.sub).status = "active";store.saveBoard(row);
-  const root=store.board("");root.meta.status="deleted";store.saveBoard(root);
-  assert.deepEqual(list(student).boards.map(b => b.id), [course.boardId]);
+  row.data.members.find((m) => m.sub === student.sub).status = "active";
+  store.saveBoard(row);
+  const root = store.board("");
+  root.meta.status = "deleted";
+  store.saveBoard(root);
+  assert.deepEqual(
+    list(student).boards.map((b) => b.id),
+    [course.boardId],
+  );
 });
 test("shared dashboard filters membership per board, hides private data and protects student management", (t) => {
   const { call, store } = fixture(t),
-    co = call("createBlankBoard", [{ operationId: operation(), title: "協同課程" }]),
-    hidden = call("createBlankBoard", [{ operationId: operation(), title: "未加入課程" }]);
-  call("setCoTeacher", [{ operationId: operation(), action: "add", email: student.email, baseRevision: 1 }], teacher, co.boardId);
-  const owned = call("createBlankBoard", [{ operationId: operation(), title: "協同建立課程" }], student, co.boardId);
-  post(call, teacher); post(call, student); post(call, other);
+    co = call("createBlankBoard", [
+      { operationId: operation(), title: "協同課程" },
+    ]),
+    hidden = call("createBlankBoard", [
+      { operationId: operation(), title: "未加入課程" },
+    ]);
+  call("joinClass", [co.joinCode], student, co.boardId);
+  store.setSetting("ntpcVerified:" + hash(student.sub), {
+    ...student,
+    affiliations: [{ role: "教師" }],
+  });
+  call(
+    "setCoTeacher",
+    [
+      {
+        operationId: operation(),
+        action: "add",
+        sub: student.sub,
+        baseRevision: 1,
+      },
+    ],
+    teacher,
+    co.boardId,
+  );
+  const owned = call(
+    "createBlankBoard",
+    [{ operationId: operation(), title: "協同建立課程" }],
+    student,
+    co.boardId,
+  );
+  post(call, teacher);
+  post(call, student);
+  post(call, other);
   const result = call("listMyBoards", [], student);
   assert.equal(result.boards.length, 3);
   assert.equal(result.canCreate, true);
-  assert.equal(result.boards.find(b => b.id === "").role, "student");
-  assert.equal(result.boards.find(b => b.id === "").postCount, 2);
-  assert.equal(result.boards.find(b => b.id === owned.boardId).canManage, true);
-  assert.equal(result.boards.find(b => b.id === co.boardId).canManage, true);
-  assert.equal(result.boards.some(b => b.id === hidden.boardId), false);
+  assert.equal(result.boards.find((b) => b.id === "").role, "student");
+  assert.equal(result.boards.find((b) => b.id === "").postCount, 2);
+  assert.equal(
+    result.boards.find((b) => b.id === owned.boardId).canManage,
+    true,
+  );
+  assert.equal(result.boards.find((b) => b.id === co.boardId).canManage, true);
+  assert.equal(
+    result.boards.some((b) => b.id === hidden.boardId),
+    false,
+  );
   for (const b of result.boards) {
-    assert.equal(b.joinCode, undefined); assert.equal(b.members, undefined);
+    assert.equal(b.joinCode, undefined);
+    assert.equal(b.members, undefined);
     assert.equal(b.posts, undefined);
   }
   const outsider = { sub: "outsider", email: "outsider@example.test" };
   assert.deepEqual(call("listMyBoards", [], outsider).boards, []);
-  const bg = call("uploadBoardBackground", [{ id: operation(), name: "封面.png", mime: "image/png", base64: png.toString("base64") }]);
-  call("setBoardAppearance", [{ operationId: operation(), baseRevision: 1, title: "封面課程", description: "", backgroundId: bg.id, backgroundTheme: { type: "upload" } }]);
-  assert.equal(call("getBoardCardBackground", ["", bg.id], student).base64, png.toString("base64"));
-  assert.throws(() => call("getBoardCardBackground", ["", bg.id], outsider), e => e.code === "JOIN_REQUIRED");
+  const bg = call("uploadBoardBackground", [
+    {
+      id: operation(),
+      name: "封面.png",
+      mime: "image/png",
+      base64: png.toString("base64"),
+    },
+  ]);
+  call("setBoardAppearance", [
+    {
+      operationId: operation(),
+      baseRevision: 1,
+      title: "封面課程",
+      description: "",
+      backgroundId: bg.id,
+      backgroundTheme: { type: "upload" },
+    },
+  ]);
+  assert.equal(
+    call("getBoardCardBackground", ["", bg.id], student).base64,
+    png.toString("base64"),
+  );
+  assert.throws(
+    () => call("getBoardCardBackground", ["", bg.id], outsider),
+    (e) => e.code === "JOIN_REQUIRED",
+  );
   assert.equal(call("listMyBoards", [], other).canCreate, false);
-  assert.throws(() => call("deleteBoard", [{ boardId: "", operationId: operation() }], student), e => e.code === "FORBIDDEN");
-  const root = store.board(""); root.meta.status = "deleted"; store.saveBoard(root);
+  assert.throws(
+    () =>
+      call("deleteBoard", [{ boardId: "", operationId: operation() }], student),
+    (e) => e.code === "FORBIDDEN",
+  );
+  const root = store.board("");
+  root.meta.status = "deleted";
+  store.saveBoard(root);
   assert.equal(call("listMyBoards", [], student).boards.length, 2);
   assert.equal(call("listMyBoards", [], student).deletedBoards.length, 0);
   assert.equal(call("listMyBoards").deletedBoards.length, 1);
-  const revoked = store.board(co.boardId); revoked.data.coTeachers = []; store.saveBoard(revoked);
-  assert.equal(call("listMyBoards", [], student).boards.some(b => b.id === co.boardId), false);
-  const removed = store.board(owned.boardId); removed.meta.status = "preparing"; store.saveBoard(removed);
+  const revoked = store.board(co.boardId);
+  revoked.data.coTeachers = [];
+  store.saveBoard(revoked);
+  assert.equal(
+    call("listMyBoards", [], student).boards.find((b) => b.id === co.boardId)
+      .canManage,
+    false,
+  );
+  revoked.data.members.find((m) => m.sub === student.sub).status = "removed";
+  store.saveBoard(revoked);
+  assert.equal(
+    call("listMyBoards", [], student).boards.some((b) => b.id === co.boardId),
+    false,
+  );
+  const removed = store.board(owned.boardId);
+  removed.meta.status = "preparing";
+  store.saveBoard(removed);
   assert.deepEqual(call("listMyBoards", [], student).boards, []);
-  assert.throws(() => call("listMyBoards", [], null), e => e.code === "LOGIN_REQUIRED");
+  assert.throws(
+    () => call("listMyBoards", [], null),
+    (e) => e.code === "LOGIN_REQUIRED",
+  );
 });
 test("100 MiB resumable attachment survives lost acknowledgment and reopen, exact SHA256", (t) => {
   const { call, store, directory } = fixture(t),

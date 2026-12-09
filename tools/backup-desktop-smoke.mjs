@@ -14,7 +14,7 @@ const root = fs.mkdtempSync(path.join(tmpdir(), "MyPad-zip-desktop-"));
 const dataHome = path.join(root, "teacher"),
   data = path.join(dataHome, "data");
 const identity = {
-  sub: "backup-teacher",
+  sub: "ntpc:backup-teacher",
   email: "backup-teacher@example.test",
   name: "備份測試老師",
 };
@@ -65,21 +65,13 @@ const launch = () =>
 let app = await launch();
 try {
   let page = await app.firstWindow();
-  await page.locator("#dataDirectory").filter({ hasText: data }).waitFor({ state: "attached" });
+  await page
+    .locator("#dataDirectory")
+    .filter({ hasText: data })
+    .waitFor({ state: "attached" });
   await page.locator('[data-panel="storage"]').click();
   await app.evaluate(
     ({ app, dialog, safeStorage }, input) => {
-      const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
-      const db = new DatabaseSync(input.database);
-      db.prepare("INSERT OR REPLACE INTO settings VALUES (?,?)").run(
-        "google",
-        JSON.stringify(
-          safeStorage
-            .encryptString(JSON.stringify({ teacherEmail: input.email }))
-            .toString("base64"),
-        ),
-      );
-      db.close();
       globalThis.backupDialogs = [];
       globalThis.confirmRestore = false;
       dialog.showSaveDialog = async () => ({
@@ -136,7 +128,7 @@ try {
       "備份完成：1 個看板、1 篇貼文、1 份附件／背景。";
   });
   await page.screenshot({
-    path: "docs/assets/desktop-backup.png",
+    path: "artifacts/ntpc-only-desktop-backup.png",
     fullPage: true,
   });
   await app.evaluate(() => {
@@ -147,10 +139,13 @@ try {
   await exited;
   app = await launch();
   page = await app.firstWindow();
-  await page.locator("#dataDirectory").filter({ hasText: data }).waitFor({ state: "attached" });
+  await page
+    .locator("#dataDirectory")
+    .filter({ hasText: data })
+    .waitFor({ state: "attached" });
   const state = await page.evaluate(() => window.desktop.state());
-  assert.equal(state.configured, true);
-  assert.equal(state.teacherEmail, identity.email);
+  assert.equal(state.ready, true);
+  assert.equal(state.owner.sub, identity.sub);
   const restored = new Store(data);
   assert.equal(JSON.stringify(restored.boards()), original);
   const asset = restored.board("").data.assets[0];
@@ -169,12 +164,12 @@ try {
     cancelPreservedData: true,
     confirmedRestore: true,
     restarted: true,
-    destinationGooglePreserved: true,
+    restoredNtpcOwnerPreserved: true,
     originalDataRetained: true,
     attachmentSha256: hash(Buffer.from("完整搬移內容")),
   };
   fs.writeFileSync(
-    "artifacts/backup-desktop-result.json",
+    "artifacts/ntpc-only-backup-desktop-result.json",
     JSON.stringify(result, null, 2),
   );
   console.log(JSON.stringify(result));

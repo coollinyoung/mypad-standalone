@@ -6,13 +6,15 @@ import { networkInterfaces } from "node:os";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { Store, hash } from "./database.mjs";
+import { LinkPreviews } from "./link-preview.mjs";
 import { BoardService } from "./boards.mjs";
 import { Authentication } from "./auth.mjs";
-import { GoogleServices } from "./google.mjs";
 import { fail } from "../web/core.js";
 
 // 桌面標示與 HTTP 健康檢查共用套件版本，避免候選版被誤認為舊正式版。
-const VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+const VERSION = JSON.parse(
+  readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+).version;
 
 export function lanNetworks(interfaces = networkInterfaces()) {
   // 優先顯示實體 Wi-Fi／乙太網路，避免把 Hyper-V／WSL 虛擬介面發給學生。
@@ -66,8 +68,8 @@ export async function startServer({
 }) {
   const store = new Store(directory),
     boards = new BoardService(store),
-    auth = new Authentication(store, boards, vault, authOptions),
-    google = new GoogleServices(store, boards, auth);
+    auth = new Authentication(store, boards, vault, authOptions);
+  const previews = new LinkPreviews();
   const app = express();
   app.disable("x-powered-by");
   const server = tls ? https.createServer(tls, app) : http.createServer(app);
@@ -78,19 +80,27 @@ export async function startServer({
   // 新分頁以 HttpOnly Cookie 恢復既有登入；所有教學 API 仍要求明確 token。
   // Cookie 不延長資料庫中的 12 小時期限，也不在不同主機或 Chrome 設定檔間搬移身分。
   const sessionCookie = (req) => {
-    const value = (req.headers.cookie || "").split(";")
-      .map((part) => part.trim()).find((part) => part.startsWith("mypad_session="))
+    const value = (req.headers.cookie || "")
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith("mypad_session="))
       ?.slice("mypad_session=".length);
     return /^[a-f0-9]{64}$/.test(value || "") ? value : null;
   };
-  const rememberSession = (res, token) => res.setHeader("Set-Cookie",
-    "mypad_session=" + (token || "") + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" +
-    (token ? 43200 : 0) + (tls ? "; Secure" : ""));
+  const rememberSession = (res, token) =>
+    res.setHeader(
+      "Set-Cookie",
+      "mypad_session=" +
+        (token || "") +
+        "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" +
+        (token ? 43200 : 0) +
+        (tls ? "; Secure" : ""),
+    );
   const originFor = (req) => {
     const url = new URL(scheme + "://" + req.headers.host);
     if (
       !["127.0.0.1", "localhost", ...lanAddresses()].includes(url.hostname) ||
-      Number(url.port || 80) !== listenPort ||
+      Number(url.port || (tls ? 443 : 80)) !== listenPort ||
       url.username ||
       url.password
     )
@@ -126,7 +136,16 @@ export async function startServer({
         fail("INVALID_INPUT", "操作格式不正確");
       const key =
           req.socket.remoteAddress +
-          (["beginLogin", "completeFirebaseLogin", "beginNtpcLogin", "beginAccountLink", "finishLogin", "confirmAccountLink"].includes(name) ? ":auth" : ":rpc"),
+          ([
+            "beginLogin",
+            "completeFirebaseLogin",
+            "beginNtpcLogin",
+            "beginAccountLink",
+            "finishLogin",
+            "confirmAccountLink",
+          ].includes(name)
+            ? ":auth"
+            : ":rpc"),
         bucket = rate.get(key) || { count: 0, until: Date.now() + 60000 };
       if (bucket.until < Date.now()) {
         bucket.count = 0;
@@ -144,31 +163,33 @@ export async function startServer({
           pollSeconds: 3,
           standalone: true,
         };
-      else if (name === "beginLogin")
-        value = auth.begin(
+      else if (name === "beginNtpcLogin")
+        value = auth.beginNtpc(
           boardId,
           args[0],
           req.mypadOrigin,
-          args[1] === "home" ? "home" : "board",
+          args[1] === "board" ? "board" : "home",
+          null,
+          "login",
+          args[2],
         );
-      else if (name === "beginNtpcLogin")
-        value = auth.beginNtpc(boardId, args[0], req.mypadOrigin,
-          args[1] === "board" ? "board" : "home", null, "login", args[2]);
       else if (name === "beginAccountLink") {
         const [token, provider, verifierHash, view] = args;
-        if (provider === "ntpc") value = auth.beginNtpc(boardId, verifierHash, req.mypadOrigin,
-          view === "board" ? "board" : "home", token, "link");
-        else if (provider === "google") value = auth.begin(boardId, verifierHash, req.mypadOrigin,
-          view === "board" ? "board" : "home", token, "link");
+        if (provider === "ntpc")
+          value = auth.beginNtpc(
+            boardId,
+            verifierHash,
+            req.mypadOrigin,
+            view === "board" ? "board" : "home",
+            token,
+            "link",
+          );
         else fail("INVALID_INPUT", "不支援的登入方式。");
-      }
-      else if (name === "completeFirebaseLogin") {
-        value = await auth.completeFirebase(boardId, args[0], args[1], args[2], req.mypadOrigin, args[3]);
-        if (value.token) rememberSession(res, value.token);
-      }
-      else if (name === "getLoginAccounts") value = auth.account(args[0]);
-      else if (name === "confirmAccountLink") value = auth.confirmLink(args[0], args[1]);
-      else if (name === "cancelAccountLink") value = auth.cancelLink(args[0], args[1]);
+      } else if (name === "getLoginAccounts") value = auth.account(args[0]);
+      else if (name === "confirmAccountLink")
+        value = auth.confirmLink(args[0], args[1]);
+      else if (name === "cancelAccountLink")
+        value = auth.cancelLink(args[0], args[1]);
       else if (name === "finishLogin") {
         value = auth.finish(boardId, ...args);
         if (value.token) rememberSession(res, value.token);
@@ -182,53 +203,34 @@ export async function startServer({
             rememberSession(res, token);
           } catch (error) {
             if (error.code !== "LOGIN_REQUIRED") throw error;
-            if (!args[0] || sessionCookie(req) === token) rememberSession(res, null);
+            if (!args[0] || sessionCookie(req) === token)
+              rememberSession(res, null);
           }
         }
       } else if (name === "logout") {
         value = auth.logout(args[0]);
         if (sessionCookie(req) === args[0]) rememberSession(res, null);
-      }
-      else if (name === "beginDriveConnect" || name === "beginClassroomConnect")
-        value = auth.begin(
-          boardId,
-          args[1],
-          req.mypadOrigin,
-          "board",
-          args[0],
-          name === "beginDriveConnect" ? "drive" : "classroom",
-        );
-      else {
+      } else {
         const token = args[0],
           identity = auth.session(token).identity;
-        if (
-          [
-            "getClassroomRoster",
-            "getDrivePickerConfig",
-            "listClassroomCourses",
-            "previewClassroomRoster",
-            "importClassroomRoster",
-            "beginDriveImport",
-            "importDriveAttachment",
-            "importDriveAttachmentChunk",
-          ].includes(name)
-        )
-          value = await google.call(
+        value = boards.call(
+          boardId,
+          name,
+          args.slice(1),
+          identity,
+          req.mypadOrigin,
+        );
+        // 網路讀取在 SQLite 交易外等待；回覆前再次驗證登入與權限。
+        if (name === "getLinkPreview") {
+          value = await previews.get(value);
+          boards.call(
             boardId,
             name,
             args.slice(1),
-            token,
-            identity,
+            auth.session(token).identity,
             req.mypadOrigin,
           );
-        else
-          value = boards.call(
-            boardId,
-            name,
-            args.slice(1),
-            identity,
-            req.mypadOrigin,
-          );
+        }
         if (value?.joinError)
           fail("JOIN_CODE", "班級代碼不正確，請向老師確認。");
       }
@@ -237,45 +239,52 @@ export async function startServer({
       errorReply(res, error);
     }
   });
-  app.get("/auth/callback", async (req, res) => {
-    try {
-      const result = await auth.callback(req.query, req.mypadOrigin);
-      if (["login", "link"].includes(result.kind)) return res.redirect(303, result.url);
-      const url = new URL(result.url);
-      url.hash = "";
-      res
-        .type("html")
-        .send(
-          `<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Google 已連接</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>Google ${result.kind === "drive" ? "Drive" : "Classroom"} 已連接</h1><p>請回到原本的 MyPad 分頁，繼續選檔或載入班級。本分頁可以關閉。</p><a href="${escape(url.href)}">開啟 MyPad</a></main>`,
-        );
-    } catch (error) {
-      res
-        .status(400)
-        .type("html")
-        .send(
-          `<!doctype html><meta charset="utf-8"><title>登入未完成</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>登入未完成</h1><p>${escape(error.code ? error.message : "Google 身分驗證暫時無法完成，請重新登入。")}</p><a href="/">回到 MyPad</a></main>`,
-        );
-    }
-  });
+  app.get("/auth/callback", (_req, res) =>
+    res
+      .status(410)
+      .type("html")
+      .send(
+        '<meta charset="utf-8"><p>本機版已改用新北市教育帳號。請回到 MyPad 重新登入。</p><a href="/?view=home">回到 MyPad</a>',
+      ),
+  );
   // OpenID 回傳可用 GET 或 form POST；兩者都重新組成字串欄位，拒絕重複參數，
   // 不讓 Express 巢狀物件或陣列混入簽章驗證。callback 不接受跨站登入 cookie 作為授權。
-  app.all("/auth/ntpc/callback", express.text({ type: "application/x-www-form-urlencoded", limit: "64kb" }), async (req, res) => {
-    try {
-      if (!["GET", "POST"].includes(req.method)) fail("OPENID", "不支援的登入回傳方式。");
-      const params = Object.create(null), search = new URL(req.originalUrl, req.mypadOrigin).searchParams;
-      const entries = [...search, ...(req.method === "POST" ? new URLSearchParams(typeof req.body === "string" ? req.body : "") : [])];
-      if (entries.length > 100) fail("OPENID", "登入回傳資料過多。");
-      for (const [key, value] of entries) {
-        if (!(key === "state" || /^openid\.[A-Za-z0-9_.-]+$/.test(key)) || Object.hasOwn(params, key))
-          fail("OPENID", "登入回傳欄位重複或不正確。");
-        params[key] = value;
+  app.all(
+    "/auth/ntpc/callback",
+    express.text({ type: "application/x-www-form-urlencoded", limit: "64kb" }),
+    async (req, res) => {
+      try {
+        if (!["GET", "POST"].includes(req.method))
+          fail("OPENID", "不支援的登入回傳方式。");
+        const params = Object.create(null),
+          search = new URL(req.originalUrl, req.mypadOrigin).searchParams;
+        const entries = [
+          ...search,
+          ...(req.method === "POST"
+            ? new URLSearchParams(typeof req.body === "string" ? req.body : "")
+            : []),
+        ];
+        if (entries.length > 100) fail("OPENID", "登入回傳資料過多。");
+        for (const [key, value] of entries) {
+          if (
+            !(key === "state" || /^openid\.[A-Za-z0-9_.-]+$/.test(key)) ||
+            Object.hasOwn(params, key)
+          )
+            fail("OPENID", "登入回傳欄位重複或不正確。");
+          params[key] = value;
+        }
+        const result = await auth.ntpcCallback(params, req.mypadOrigin);
+        res.redirect(303, result.url);
+      } catch (error) {
+        res
+          .status(400)
+          .type("html")
+          .send(
+            `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>新北登入未完成</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>新北登入未完成</h1><p>${escape(error.code ? error.message : "新北身分驗證暫時無法完成，請重新登入。")}</p><a href="/?view=home">回到 MyPad</a></main></html>`,
+          );
       }
-      const result = await auth.ntpcCallback(params, req.mypadOrigin);
-      res.redirect(303, result.url);
-    } catch (error) {
-      res.status(400).type("html").send(`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>新北登入未完成</title><main style="font:20px/1.7 system-ui;margin:12vh auto;max-width:600px"><h1>新北登入未完成</h1><p>${escape(error.code ? error.message : "新北身分驗證暫時無法完成，請重新登入。")}</p><a href="/?view=home">回到 MyPad</a></main></html>`);
-    }
-  });
+    },
+  );
   const html = readFileSync(path.join(dist, "index.html"), "utf8");
   app.get("/", (req, res) => {
     const allowed = {
@@ -289,10 +298,9 @@ export async function startServer({
     for (const [key, pattern] of Object.entries(allowed))
       if (typeof req.query[key] === "string" && pattern.test(req.query[key]))
         attrs += ` data-${key}="${escape(req.query[key])}"`;
-    const firebaseOrigin = auth.firebaseConfig() ? "https://" + auth.firebaseConfig().web.authDomain : "";
     res.setHeader(
       "Content-Security-Policy",
-      `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://www.gstatic.com https://docs.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src ${firebaseOrigin} https://www.youtube-nocookie.com https://www.youtube.com https://docs.google.com https://accounts.google.com; connect-src 'self' blob: ${firebaseOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content.googleapis.com; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'`,
+      `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'self'`,
     );
     res.type("html").send(html.replace("<body>", "<body" + attrs + ">"));
   });

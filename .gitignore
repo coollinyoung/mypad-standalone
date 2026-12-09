@@ -9,3 +9,5 @@ data/
 .env*
 oauth-client*.json
 client_secret*.json
+
+release-ntpc-only/

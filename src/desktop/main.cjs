@@ -1,4 +1,4 @@
-/** Electron 僅提供本機管理介面；教學畫面與 Google／新北登入開在一般瀏覽器。 */
+/** Electron 僅提供本機管理介面；教學畫面與 新北登入開在一般瀏覽器。 */
 const {
   app,
   BrowserWindow,
@@ -15,7 +15,6 @@ const { Worker } = require("node:worker_threads");
 const { teachingHomeUrl } = require("./launch-url.cjs");
 let window,
   service,
-  pendingGoogle,
   pendingLaunch = false;
 const managementOnly = process.argv.includes("--manage");
 let backupBusy = false;
@@ -51,7 +50,9 @@ async function openTeachingSite() {
     return;
   }
   try {
-    if (!service.auth.ready()) {
+    // 升級後未綁定的原教師先回管理程式核對，避免直接進網站卻看不到原課程。
+    const ownerNeedsMigration = service.auth.migrations.candidates().some((x) => x.owner);
+    if (!service.auth.ready() || ownerNeedsMigration) {
       if (window) {
         if (window.isMinimized()) window.restore();
         window.show();
@@ -178,29 +179,12 @@ if (!app.requestSingleInstanceLock()) {
           "shareOrigin",
           networks[0]?.url || service.localUrl,
         );
-      let config = null, firebase = null,
-        configError = "";
-      try {
-        config = service.auth.config();
-      } catch {
-        configError =
-          "Google 設定無法解密，請在目前 Windows 帳號重新匯入 OAuth JSON。";
-      }
-      try { firebase = service.auth.firebaseConfig(); }
-      catch { configError = 'Firebase 設定無法解密，請在目前 Windows 帳號重新匯入 Web 設定。'; }
       return {
         version: app.getVersion(),
-        configured: !!config,
         ready: service.auth.ready(),
         owner: service.store.setting("owner"),
-        configError,
-        teacherEmail: firebase?.teacherEmail || config?.teacherEmail || "",
-        clientId: config?.clientId || "",
-        pickerConfigured: !!config?.pickerApiKey,
-        projectNumber: config?.projectNumber || "",
-        callback: "https://coollinyoung.github.io/mypad-standalone/oauth.html",
-        firebase: firebase ? { projectId: firebase.web.projectId, teacherEmail: firebase.teacherEmail, authDomain: firebase.web.authDomain } : null,
-        authHosts: [...new Set(['localhost', '127.0.0.1', ...networks.map(n => new URL(n.url).hostname)])],
+        migrationCandidates: service.auth.migrations.candidates(),
+        migrationPending: service.auth.migrations.pending(),
         localUrl: service.localUrl,
         lanUrls: service.lanUrls(),
         networks,
@@ -221,56 +205,55 @@ if (!app.requestSingleInstanceLock()) {
       await shell.openExternal(url);
       return { existing: false };
     });
-    handler("import-google", async () => {
-      const result = await dialog.showOpenDialog(window, {
-        title: "選擇 Google OAuth 網頁應用程式 JSON",
-        properties: ["openFile"],
-        filters: [{ name: "Google OAuth JSON", extensions: ["json"] }],
-      });
-      if (result.canceled) return null;
-      const file = result.filePaths[0];
-      if (fs.statSync(file).size > 100000) throw Error("JSON 檔案過大");
-      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-      if (!parsed.web?.client_id || !parsed.web?.client_secret)
-        throw Error("請選擇網頁應用程式類型的 OAuth JSON");
-      pendingGoogle = parsed;
-      return { clientId: parsed.web.client_id };
-    });
-    handler("save-google", (input) => {
-      if (!input || typeof input.teacherEmail !== "string")
-        throw Error("請輸入教師 Email");
-      const existing = service.auth.config();
-      const raw = pendingGoogle || {
-        web: {
-          client_id: existing?.clientId,
-          client_secret: existing?.clientSecret,
-        },
+    handler("prepare-migration", (sub) => {
+      // 只回傳本機伺服器產生的短期連結，不接受任意外部 URL。
+      return {
+        url: service.auth.migrations.prepare(sub, new URL(boardUrl()).origin),
       };
-      const result = service.auth.configure({
-        ...raw,
-        teacherEmail: input.teacherEmail,
-        pickerApiKey: input.pickerApiKey || existing?.pickerApiKey || "",
-        projectNumber: input.projectNumber || existing?.projectNumber || "",
+    });
+    handler("open-migration", async (sub) => {
+      await shell.openExternal(
+        service.auth.migrations.prepare(sub, new URL(boardUrl()).origin),
+      );
+    });
+    handler("confirm-migration", async (id) => {
+      const pending = service.auth.migrations
+        .pending()
+        .find((x) => x.id === id);
+      if (!pending?.previous) throw Error("轉換確認已過期，請重新整理。");
+      const describe = (x) =>
+        [x.name, x.email, x.school].filter(Boolean).join(" · ");
+      const answer = await dialog.showMessageBox(window, {
+        type: "warning",
+        buttons: ["取消", "確認是本人並轉換"],
+        defaultId: 0,
+        cancelId: 0,
+        title: "核對舊帳號與新北身分",
+        message: "只有確定這兩個身分屬於同一人，才可轉換。",
+        detail:
+          "舊帳號：" +
+          describe(pending.previous) +
+          "\n新北已驗證：" +
+          describe(pending.verified) +
+          "\n此操作會讓新北帳號取得該舊帳號的課程與權限。確認前會自動備份；原貼文與附件保持不變。",
       });
-      pendingGoogle = null;
-      return result;
-    });
-    handler('save-firebase', (input) => {
-      if (typeof input?.configText !== 'string' || input.configText.length > 10000) throw Error('請填入 Firebase Web 設定。');
-      // 支援 Console 提供的 firebaseConfig 程式片段，但絕不執行使用者貼上的 JavaScript。
-      let config;
-      try { config = JSON.parse(input.configText); }
-      catch {
-        config = {};
-        for (const name of ['apiKey', 'authDomain', 'projectId', 'appId']) {
-          const match = input.configText.match(new RegExp('(?:^|[,{\\s])' + name + '\\s*:\\s*["\x27]([^"\x27\\r\\n]+)["\x27]'));
-          if (match) config[name] = match[1];
-        }
+      if (answer.response !== 1) return null;
+      backupBusy = true;
+      try {
+        const folder = path.join(app.getPath("userData"), "migration-backups");
+        fs.mkdirSync(folder, { recursive: true });
+        const destination = path.join(
+          folder,
+          "before-ntpc-" + Date.now() + ".zip",
+        );
+        await backupJob({ action: "export", directory, destination });
+        service.auth.migrations.confirm(id);
+        return { backup: destination };
+      } finally {
+        backupBusy = false;
       }
-      return service.auth.configureFirebase({ firebaseConfig: config.firebaseConfig || config, teacherEmail: input.teacherEmail });
     });
-    handler('use-legacy-google', () => service.auth.useLegacyGoogle());
-    handler('open-firebase', () => shell.openExternal('https://console.firebase.google.com/'));
+    handler("cancel-migration", (id) => service.auth.migrations.cancel(id));
     handler("choose-network", (url) => {
       if (![service.localUrl, ...service.lanUrls()].includes(url))
         throw Error("請選擇此電腦的網路位址");
@@ -278,11 +261,19 @@ if (!app.requestSingleInstanceLock()) {
       return state();
     });
     handler("open-board", openTeachingSite);
+    // 系統瀏覽器無法讀取 app.asar 內部檔案；安裝版使用隨程式解封裝的離線說明。
     handler("open-help", () =>
-      shell.openExternal("https://coollinyoung.github.io/mypad-standalone/"),
-    );
-    handler("open-cloud", () =>
-      shell.openExternal("https://console.cloud.google.com/auth/clients"),
+      shell.openPath(
+        app.isPackaged
+          ? path.join(
+              process.resourcesPath,
+              "app.asar.unpacked",
+              "src",
+              "desktop",
+              "help.html",
+            )
+          : path.join(__dirname, "help.html"),
+      ),
     );
     handler("open-data", () => shell.openPath(directory));
     handler("copy", (value) => {
@@ -333,14 +324,6 @@ if (!app.requestSingleInstanceLock()) {
           source,
           parent: path.dirname(directory),
         });
-        const teacherEmail = service.auth.firebaseConfig()?.teacherEmail || service.auth.config()?.teacherEmail;
-        if (
-          teacherEmail &&
-          teacherEmail.toLowerCase() !== prepared.ownerEmail?.toLowerCase()
-        )
-          throw Error(
-            "此備份屬於另一位教師。請在原授課教師帳號設定的電腦還原；分享教材請用課程分享包。",
-          );
         const answer = await dialog.showMessageBox(window, {
           type: "warning",
           buttons: ["取消", "還原並重新啟動"],
@@ -348,19 +331,16 @@ if (!app.requestSingleInstanceLock()) {
           cancelId: 0,
           title: "還原 MyPad 備份",
           message: "要以備份取代目前所有看板嗎？",
-          detail: `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n帳號綁定會隨備份還原；登入狀態不會移植。Google 使用者須保留或重新設定 Google 登入，新北帳號可直接重新登入。\n請先請學生停止操作。`,
+          detail: `備份包含 ${prepared.boards} 個看板、${prepared.posts} 篇貼文、${prepared.files} 份附件／背景。\n目前資料會另存保留，取消不會改動任何資料。\n帳號綁定會隨備份還原；登入狀態不會移植。新北帳號可直接重新登入；尚未轉換的舊帳號請由本機「舊帳號轉換」核對身分。\n請先請學生停止操作。`,
         });
         if (answer.response !== 1) return null;
         const localSettings = Object.fromEntries(
-          ["google", "firebase", "googleLoginMode", "vaultKey", "shareOrigin"].map((key) => [
-            key,
-            service.store.setting(key),
-          ]),
+          ["shareOrigin"].map((key) => [key, service.store.setting(key)]),
         );
         preserveLocalConfiguration(
           prepared.stage,
           localSettings,
-          teacherEmail,
+          null,
           prepared.ownerEmail,
         );
         await service.close();

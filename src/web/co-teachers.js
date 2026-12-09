@@ -4,7 +4,7 @@
  * 名單有獨立版號與重送憑據。移除管理權後更新文字雲版號，讓開啟中的活動也重新取得角色。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { requireTeacher, isOwner, teacherEmail, fail } from './core.js';
+import { requireTeacher, isOwner, teacherEmail, fail } from "./core.js";
 /**
  * teacherRevision：讀取教師名單版本，舊看板未設定時使用初始版本。
  */
@@ -19,15 +19,18 @@ export function teacherRoster(b, identity, profiles = {}) {
   requireTeacher(b, identity);
   const selfEmail = teacherEmail(identity),
     nameFor = (t) =>
-      t.email === selfEmail && identity.name
-        ? identity.name
-        : profiles[t.email] ||
-          t.name ||
-          (b.members || []).find((m) => teacherEmail(m) === t.email)?.name ||
-          null;
+      t.sub
+        ? (b.members || []).find((m) => m.sub === t.sub)?.name || t.name
+        : t.email === selfEmail && identity.name
+          ? identity.name
+          : profiles[t.email] ||
+            t.name ||
+            (b.members || []).find((m) => teacherEmail(m) === t.email)?.name ||
+            null;
   return {
     revision: teacherRevision(b),
-    ownerEmail: b.ownerEmail || (isOwner(b, identity) ? selfEmail : null) || null,
+    ownerEmail:
+      b.ownerEmail || (isOwner(b, identity) ? selfEmail : null) || null,
     ownerName:
       (isOwner(b, identity) ? identity.name : null) ||
       profiles[b.ownerEmail] ||
@@ -36,10 +39,13 @@ export function teacherRoster(b, identity, profiles = {}) {
       null,
     isOwner: isOwner(b, identity),
     teachers: (b.coTeachers || []).map((t) => ({
+      sub: t.sub,
       email: t.email,
       name: nameFor(t),
       addedAt: t.addedAt,
-      isMe: t.email === selfEmail,
+      isMe: t.sub
+        ? t.sub === identity.sub
+        : !!selfEmail && t.email === selfEmail,
     })),
   };
 }
@@ -48,34 +54,56 @@ export function teacherRoster(b, identity, profiles = {}) {
  */
 export function changeCoTeacher(b, identity, input, now) {
   requireTeacher(b, identity);
-  const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : '';
+  const sub = typeof input?.sub === "string" ? input.sub : "";
+  const email =
+    typeof input?.email === "string" ? input.email.trim().toLowerCase() : "";
   if (
-    !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
+    (!sub && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) ||
+    (sub && !/^(?:ntpc:)?[A-Za-z0-9_-]{1,128}$/.test(sub)) ||
     email.length > 254 ||
-    !['add', 'remove'].includes(input?.action) ||
-    !/^[a-f0-9]{64}$/.test(input?.operationId || '') ||
+    !["add", "remove"].includes(input?.action) ||
+    !/^[a-f0-9]{64}$/.test(input?.operationId || "") ||
     !Number.isSafeInteger(input.baseRevision) ||
     input.baseRevision < 1
   )
-    fail('INVALID_INPUT', '請輸入正確的 Google 帳號信箱。');
-  const signature = JSON.stringify([identity.sub, email, input.action, input.baseRevision]),
-    receipt = (b.teacherOperations || []).find((r) => r.id === input.operationId);
+    fail("INVALID_INPUT", "請選擇已加入的新北教師。");
+  const signature = JSON.stringify([
+      identity.sub,
+      sub || email,
+      input.action,
+      input.baseRevision,
+    ]),
+    receipt = (b.teacherOperations || []).find(
+      (r) => r.id === input.operationId,
+    );
   if (receipt) {
-    if (receipt.signature !== signature) fail('OPERATION_CONFLICT', '重試的協同教師設定不同。');
+    if (receipt.signature !== signature)
+      fail("OPERATION_CONFLICT", "重試的協同教師設定不同。");
     return { changed: false };
   }
   if (input.baseRevision !== teacherRevision(b))
-    fail('TEACHER_CONFLICT', '教師名單已更新，請重新查看名單再操作。');
-  if (email === teacherEmail(identity) || email === b.ownerEmail)
-    fail('TEACHER_SELF', '不能移除或重複加入自己與原授課教師。');
+    fail("TEACHER_CONFLICT", "教師名單已更新，請重新查看名單再操作。");
+  if (
+    (sub && (sub === identity.sub || sub === b.ownerSub)) ||
+    (!sub && (email === teacherEmail(identity) || email === b.ownerEmail))
+  )
+    fail("TEACHER_SELF", "不能移除或重複加入自己與原授課教師。");
   const teachers = [...(b.coTeachers || [])],
-    index = teachers.findIndex((t) => t.email === email);
-  if (input.action === 'add' && index < 0) {
-    if (teachers.length >= 20) fail('TEACHER_LIMIT', '每個看板最多 20 位協同教師。');
-    teachers.push({ email, addedAt: now, addedBy: identity.sub });
+    index = teachers.findIndex((t) =>
+      sub ? t.sub === sub : t.email === email,
+    );
+  if (input.action === "add" && index < 0) {
+    if (teachers.length >= 20)
+      fail("TEACHER_LIMIT", "每個看板最多 20 位協同教師。");
+    teachers.push({
+      ...(sub ? { sub, name: input.name || "", email } : { email }),
+      addedAt: now,
+      addedBy: identity.sub,
+    });
   }
-  if (input.action === 'remove' && index >= 0) teachers.splice(index, 1);
-  if (isOwner(b, identity) && teacherEmail(identity)) b.ownerEmail = teacherEmail(identity);
+  if (input.action === "remove" && index >= 0) teachers.splice(index, 1);
+  if (isOwner(b, identity) && teacherEmail(identity))
+    b.ownerEmail = teacherEmail(identity);
   b.coTeachers = teachers;
   b.teacherRevision = teacherRevision(b) + 1;
   b.version++;
