@@ -6,6 +6,8 @@ Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑
 
 ## 下載與教學
 
+[**v1.0.10-beta.2 最終交付清單**](docs/FINAL-DELIVERY-v1.0.10-beta.2.md)：集中整理安裝程式、資訊組派送包、安裝說明、雙配色簡報、離線包與，方便保存及分享。
+
 | 項目                    | 連結                                                                                                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Windows 11 x64 安裝程式 | [下載 EXE](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.10-beta.2/MyPad-Standalone-Setup-1.0.10-beta.2-x64.exe)                                                           |
@@ -47,7 +49,7 @@ Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)及 [派送腳本](tools/Deploy-MyPad.ps1)
 - [新北登入說明](docs/NTPC-LOGIN.md)
 - [本次驗證](docs/NTPC-ONLY-VALIDATION.md)
-- 及 
+- [教學說明](docs/VALIDATION.md)及 [](docs/TEST-STUDENTS.md)
 
 Windows 11 x64，預設 TCP 43110。Wi-Fi 須允許互連，防火牆由資訊組限制於授課網段。HTTP 不加密課堂內容，不要轉送至公網。安裝檔尚未簽章，請依校方軟體信任政策部署。
 
