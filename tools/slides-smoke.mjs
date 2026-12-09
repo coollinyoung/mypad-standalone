@@ -20,7 +20,7 @@ try {
     await page.route(/^https?:/, (route) => route.abort()); // 驗證教學本身離線仍可讀。
     await page.goto(pathToFileURL(path.join(directory, theme + ".html")).href);
     const count = await page.locator(".slide").count();
-    assert.equal(count, 29);
+    assert.equal(count, 28);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       for (let n = 1; n <= count; n++) {
@@ -60,7 +60,7 @@ try {
             path: path.join(out, `${theme}-${String(n).padStart(2, "0")}.png`),
             animations: "disabled",
           });
-        if (width === 390 && [1, 6, 7, 10, 21, 26, 27, 28, 29].includes(n))
+        if (width === 390 && [1, 6, 7, 10, 21, 26, 27, 28].includes(n))
           await page.screenshot({
             path: path.join(out, `${theme}-mobile-${n}.png`),
             fullPage: true,
