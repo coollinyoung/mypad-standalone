@@ -5671,3 +5671,19 @@ body.sticky-viewing {
     width: 62px;
   }
 }
+/* 教師 Drive 面板沿用主題色；固定操作區不縮放，長檔名可折行。 */
+.teacher-drive-dialog{width:min(760px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:28px;border:0;border-radius:24px}
+.teacher-drive-dialog header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.teacher-drive-dialog section{padding:18px 0;border-bottom:1px solid #ccd5d3}
+.teacher-drive-dialog h2,.teacher-drive-dialog h3{margin:0 0 12px}
+.teacher-drive-actions{display:flex;gap:12px;flex-wrap:wrap}
+.home-drive-setup{display:flex;align-items:center;gap:24px;justify-content:space-between;margin:0 0 24px;padding:24px;border-radius:20px;background:#eef6f5;border:1px solid #c8ddda;color:#173f3b}
+.home-drive-setup[hidden]{display:none}
+.home-drive-setup h2{font-size:1.15rem;margin:0 0 8px}
+.home-drive-setup p{margin:0;line-height:1.7;max-width:65ch}
+.home-drive-setup button{flex-shrink:0}
+@media(max-width:700px){.home-drive-setup{align-items:stretch;flex-direction:column;padding:18px}}
+.teacher-drive-file{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;overflow-wrap:anywhere}
+.teacher-drive-file button{flex-shrink:0}
+#accountEmail{max-width:420px;overflow-wrap:anywhere}
+@media(max-width:600px){.teacher-drive-file{align-items:stretch;flex-direction:column}.teacher-drive-dialog{padding:18px}}

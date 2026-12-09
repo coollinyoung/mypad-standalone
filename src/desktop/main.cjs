@@ -95,6 +95,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     const directory = path.join(app.getPath("userData"), "data");
     const { startServer } = await import("../server/server.mjs");
+    const { loadDriveClient } = await import("../server/drive-client.mjs");
     const vault = {
       encrypt: (value) => {
         if (!safeStorage.isEncryptionAvailable())
@@ -114,9 +115,10 @@ if (!app.requestSingleInstanceLock()) {
         directory,
         // 隔離資料目錄可搭配隨機連接埠，打包測試不會占用教師正式的 43110。
         port:
-          customData && process.argv.includes("--test-random-port") ? 0 : 43110,
+          customData && app.commandLine.getSwitchValue("test-fixed-port") ? Number(app.commandLine.getSwitchValue("test-fixed-port")) : customData && process.argv.includes("--test-random-port") ? 0 : 43110,
         dist: path.join(app.getAppPath(), "dist"),
         vault,
+        driveOptions: loadDriveClient(app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "resources")),
         tls,
       });
     } catch (error) {
@@ -166,6 +168,8 @@ if (!app.requestSingleInstanceLock()) {
           throw Error("無法執行這個本機操作");
         if (backupBusy && !["state", "copy", "open-help"].includes(name))
           throw Error("備份或還原正在進行，請等待完成。");
+        if ((service?.drive.jobs.size || service?.drive.starting.size || service?.drive.imports.size) && ["restore", "restore-folder", "confirm-migration"].includes(name))
+          throw Error("Drive 備份或教材匯入正在進行，請完成後再還原或轉換帳號。");
         return work(...args);
       });
     function state() {
@@ -182,7 +186,13 @@ if (!app.requestSingleInstanceLock()) {
       return {
         version: app.getVersion(),
         ready: service.auth.ready(),
-        owner: service.store.setting("owner"),
+        owner: (() => {
+          const owner = service.store.setting("owner");
+          if (!owner) return null;
+          const crypto = require("node:crypto"), key = crypto.createHash("sha256").update(owner.sub).digest("hex");
+          const profile = service.store.setting("ntpcVerified:" + key);
+          return { ...owner, ...(profile ? { name: profile.name, email: profile.email } : {}), googleDriveAccount: service.drive.account(owner.sub) };
+        })(),
         migrationCandidates: service.auth.migrations.candidates(),
         migrationPending: service.auth.migrations.pending(),
         localUrl: service.localUrl,

@@ -11,9 +11,11 @@ export function setupAccountLinks({ document, api, context, handle }) {
       if (epoch !== generation || token !== context().token) return;
       $("functionDrawer").close();
       $("accountLinksIdentity").textContent = [
-        result.identity.name,
-        result.identity.email,
-        result.identity.school,
+        'MyPad 登入方式：新北教育帳號',
+        (result.identity.loginProfile || result.identity).name,
+        (result.identity.loginProfile || result.identity).email,
+        (result.identity.loginProfile || result.identity).school,
+        result.identity.googleDriveAccount ? '已連接 Google Drive：' + result.identity.googleDriveAccount.email : '尚未連接 Google Drive（瀏覽器登入 Google 不會自動授權 MyPad）',
       ]
         .filter(Boolean)
         .join(" · ");

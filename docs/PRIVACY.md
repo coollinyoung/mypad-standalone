@@ -2,6 +2,10 @@
 
 適用 v1.0.10-beta.2 新北教育帳號專用版。
 
+準備正式發布 v1.0.11 的完整[公開隱私權政策](https://coollinyoung.github.io/mypad-standalone/privacy.html)已提供，包含教師選用 Drive 的資料用途、權杖保存、撤銷與聯絡方式。公開下載版本仍以 Release 為準。
+
+候選 v1.0.11-beta.1（尚未發布）增加教師主動授權的 Drive 選檔與 ZIP 上傳。只在點擊匯入時下載所選教材、點擊完整備份時上傳全部課程 ZIP；不是登入後自動上傳。Google 帳號經 Drive API 確認後才顯示，權杖用 Windows safeStorage 保存且排除於備份。詳見[新增服務的資料流與限制](TEACHER-GOOGLE-DRIVE.md)。下文「Drive 已移除」指已發布 beta.2。
+
 ## 資料保存
 
 課程、貼文、留言、反應、名單、分組、活動與身分對應保存於教師電腦 SQLite；附件及背景保存為本機檔案。預設位置為 %APPDATA%\MyPad Standalone\data。資料不會自動上傳 GitHub 或作者的伺服器。登入需新北官方網際網路服務，本機課堂網站預設為 HTTP 區網服務。

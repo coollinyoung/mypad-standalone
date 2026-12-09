@@ -9,5 +9,6 @@ data/
 .env*
 oauth-client*.json
 client_secret*.json
+resources/drive-desktop.json
 
 release-ntpc-only/
