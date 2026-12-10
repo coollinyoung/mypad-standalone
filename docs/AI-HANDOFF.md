@@ -6,9 +6,13 @@
 
 ## 發布狀態
 
-**目前正在追查家中真人首次登入失敗。** v1.0.13 使用者重試約 10 秒即失敗，桌面仍顯示「使用新北帳號建立教學空間」。確切原因未知；不再標成僅等待首次回報。v1.0.14-rc.2 為[診斷測試版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.2)，增加 H01～H04／C01 與本機「複製登入診斷」，不是已確認修復版；正式下載、派送包及簡報仍為 v1.0.13。
+**目前為 [v1.0.14-rc.3 登入修正候選版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.3)，家中真人重試待回報。** rc.2 實際診斷已收到：官方驗證成功、交接存在、看板一致、codeShape 正確，約 272 毫秒後因 proofMatch=false 被 NTPC-H03 拒絕；ownerReady=false。使用者確認沒有重複點擊、返回或重整，不能再歸因於連按或逾時。尚未證明原前端雜湊／保存哪個環節異常；rc.3 改用服務端 Cookie 綁定而非放寬驗證。正式下載、派送包及簡報仍為 v1.0.13。
 
-接手優先讀 [LOGIN-DIAGNOSTICS.md](LOGIN-DIAGNOSTICS.md) 與 [VALIDATION.md](VALIDATION.md)，取得家中實際診斷後再決定修法。109 項非瀏覽器測試通過；私網 HTTP 合成瀏覽器測試通過不等於家中真人通過。不要放寬簽章／state／nonce／verifier，不要為了重試反覆清除唯一課程資料。診斷使用 records，最近 24 小時最多 48 筆，明確白名單，不記錄登入秘密或身分，不進 ZIP，不設網路 API。程式入口 src/server/login-diagnostics.mjs、auth.mjs 與受限桌面 IPC。
+接手優先讀 [LOGIN-DIAGNOSTICS.md](LOGIN-DIAGNOSTICS.md) 與 [VALIDATION.md](VALIDATION.md)。116 項非瀏覽器測試與實際私網 Chromium 合成登入／投稿／重整通過，不等於家中真人通過。不要放寬簽章、state、nonce、return_to、Cookie／舊 verifier、看板或一次性驗證，不要為了重試反覆清除唯一課程資料。診斷使用 records，最近 24 小時最多 48 筆，明確白名單，不記錄登入秘密或身分，不進 ZIP，不設網路 API。程式入口 src/server/login-diagnostics.mjs、login-browser.mjs、auth.mjs、server.mjs 與受限桌面 IPC。
+
+新版 getPublicInfo 先設基礎 HttpOnly Cookie；beginNtpcBrowserLogin 必須收到該 Cookie，消耗原生能力碼後固定本次請求專用 Cookie。回跳簽章驗證不靠 Cookie；finishNtpcBrowserLogin 依服務端交接紀錄選專用 Cookie 再比對，JSON 本文不能提供證明。每個請求的 Cookie 不互相覆寫，成功後清除，最多 20 分鐘；請求與交接各最多 10 分鐘。缺 Cookie 回 NTPC-B01。舊 finishLogin 明確只傳兩個參數，不能從 args 注入驗證方法或降級新交接。分頁儲存只留活動目的地；不需要前端雜湊。新增回歸在 test/login-browser.test.mjs。
+
+使用者另詢問 HTTPS。現有 main.cjs 支援載入 tls-cert.pem／tls-key.pem；本次沒有啟用、部署根憑證或修改系統信任。私人 IP 的本機 CA 需各連入裝置信任；不能承諾無網域、私人手機免設定且完全無警告。不要把改成 HTTPS 當成本次 H03 已證實修復。
 
 **v1.0.13 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 28 頁、三份離線包與交接文件。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13) · [交付清單](FINAL-DELIVERY-v1.0.13.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
 
@@ -22,7 +26,7 @@ Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop
 
 ## rc.2 安裝阻擋與診斷按鈕位置
 
-使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。先核對左下角 v1.0.14-rc.2，再做真人重試。實機 NSIS 互動與家中登入未確認。
+使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示，rc.3 沿用；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。現在先核對左下角 v1.0.14-rc.3，再做真人重試。rc.2 已收到家中診斷，不應再說尚無資料；rc.3 家中驗收未確認。
 
 ## 簡報刪除清單（不得自行恢復）
 
@@ -59,7 +63,7 @@ v1.0.11 的簡報刪除要求維持；v1.0.12 另外更新安裝／移除資料�
 
 102 項非瀏覽器自動測試通過（新增 5 項登入回歸）。獨立 Chromium 實測兩個分頁開始建立、第一分頁合成驗證返回、教師首頁、投稿及重新整理保存。官方提供者使用測試替身；後續家中第二台 Windows 真人重試已回報失敗，詳見最新診斷紀錄。
 
-必讀 [新北登入與重試步驟](NTPC-LOGIN.md)、[本次驗證](VALIDATION.md)。關鍵檔：src/web/login-storage.js、login-client.js、client.js、test/login-handoff.test.mjs。待登入 verifier 必須隔離到 sessionStorage，不讀舊 localStorage；不可放寬伺服器簽章或一次性驗證。
+必讀 [新北登入與重試步驟](NTPC-LOGIN.md)、[本次驗證](VALIDATION.md)。歷史 v1.0.13 的 verifier 按 sessionStorage 隔離，不讀舊 localStorage；rc.3 新入口改為上述服務端 Cookie 綁定。不可撤銷 Cookie／舊 verifier、伺服器簽章或一次性驗證。
 
 家中電腦從桌面「使用新北帳號建立教學空間」開始，私網 HTTP 回跳。只重現並修正了一個多分頁問題；家中 v1.0.13 真人重試已失敗，不能宣稱該機已通過。測試替身僅在 ignored artifacts，不可打包或公開。
 

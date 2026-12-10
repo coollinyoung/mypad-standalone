@@ -2,7 +2,7 @@
 
 Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑、完成新北官方驗證即可開始教學。學生從同一校園網路用電腦或手機瀏覽器登入自己的新北帳號。
 
-**已知問題（2026-12-10）：v1.0.13 在使用者家中第二台 Windows 仍有首次新北登入失敗回報，尚未找到確切原因。** [v1.0.14-rc.2 診斷測試版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.2)新增錯誤代碼與桌面「複製登入診斷」，不是已確認解決問題的正式版。請先讀[診斷操作與資料範圍](docs/LOGIN-DIAGNOSTICS.md)；一般下載／教學包仍為下方 v1.0.13。
+**登入修正候選版（2026-12-10）：[v1.0.14-rc.3](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.3)。** 家中 rc.2 的診斷已確認官方驗證成功、交接存在且課程一致，但瀏覽器持有證明不符（NTPC-H03）；使用者未重複點擊或重新整理。新版改由服務端 HttpOnly Cookie 綁定每次登入，保留官方簽章與一次性交接檢查。116 項非瀏覽器測試及私網瀏覽器合成登入／投稿／重整通過；**家中真人重試仍待回報，不是已確認解決的正式版**。請先讀[診斷操作與資料範圍](docs/LOGIN-DIAGNOSTICS.md)；一般下載／教學包仍為下方 v1.0.13。
 
 **[v1.0.13｜Windows 11 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13)**（2026-12-10）。修正多分頁首次登入互相覆寫驗證資料；登入資料改按分頁隔離，儲存失敗會在跳轉前提示，逾時／遺失提供桌面重試步驟。
 
@@ -53,7 +53,7 @@ Google 原生文件轉 PDF、一般 PDF 匯入與 Drive ZIP 備份沿用 v1.0.11
 
 ## 文件
 
-**AI 接手請先讀：[完整接手提示詞](docs/AI-HANDOFF-PROMPT.md) → [工作交接手冊](docs/AI-HANDOFF.md)。** 2026-12-10 已同步家中 v1.0.13 仍失敗的回報、v1.0.14-rc.2 診斷版、安裝移除規則、驗收限制與 11 項簡報刪除要求。兩色線上／離線簡報維持 28 頁及 v1.0.13，已刪除內容及派送包下載入口不要再加回；學生真人跨裝置測試已略過，雲端版不可改動，ilovecoollin 雲端測試維持停止。技術驗收紀錄與既有資訊組派送包仍保留。
+**AI 接手請先讀：[完整接手提示詞](docs/AI-HANDOFF-PROMPT.md) → [工作交接手冊](docs/AI-HANDOFF.md)。** 2026-12-10 已同步 rc.2 的 H03 實際診斷、v1.0.14-rc.3 Cookie 修正候選版、安裝移除規則、驗收限制與 11 項簡報刪除要求。兩色線上／離線簡報維持 28 頁及 v1.0.13，已刪除內容及派送包下載入口不要再加回；學生真人跨裝置測試已略過，雲端版不可改動，ilovecoollin 雲端測試維持停止。技術驗收紀錄與既有資訊組派送包仍保留。
 
 - [安裝說明](docs/INSTALL.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)及 [派送腳本](tools/Deploy-MyPad.ps1)

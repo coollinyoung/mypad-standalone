@@ -10,6 +10,7 @@ import { LinkPreviews } from "./link-preview.mjs";
 import { BoardService } from "./boards.mjs";
 import { Authentication } from "./auth.mjs";
 import { TeacherDrive } from "./teacher-drive.mjs";
+import { loginBrowserCookie } from "./login-browser.mjs";
 import { fail } from "../web/core.js";
 
 // 桌面標示與 HTTP 健康檢查共用套件版本，避免候選版被誤認為舊正式版。
@@ -143,8 +144,10 @@ export async function startServer({
             "beginLogin",
             "completeFirebaseLogin",
             "beginNtpcLogin",
+            "beginNtpcBrowserLogin",
             "beginAccountLink",
             "finishLogin",
+            "finishNtpcBrowserLogin",
             "confirmAccountLink",
           ].includes(name)
             ? ":auth"
@@ -160,15 +163,26 @@ export async function startServer({
       let value;
       // 只由實際 TCP 來源判斷是否在安裝電腦，不能相信前端傳入 local 或 X-Forwarded-For。
       const localDrive = ["127.0.0.1", "::1", ...lanAddresses()].includes(String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""));
-      if (name === "getPublicInfo")
+      if (name === "getPublicInfo") {
+        const binding = loginBrowserCookie(listenPort, !!tls);
+        // 在同源 RPC 回覆建立 Cookie；下一個開始登入請求須實際帶回，才會導向官方。
+        res.append("Set-Cookie", binding.header(binding.prepare(req.headers.cookie)));
         value = {
           version: VERSION,
           ready: auth.ready(),
           loginProviders: auth.providers(),
           pollSeconds: 3,
           standalone: true,
+          ntpcBrowserLogin: true,
         };
-      else if (name === "beginNtpcLogin")
+      } else if (name === "beginNtpcBrowserLogin") {
+        const binding = loginBrowserCookie(listenPort, !!tls), proof = binding.read(req.headers.cookie);
+        const started = auth.beginNtpcBrowser(boardId, proof, req.mypadOrigin, args[0] === "board" ? "board" : "home", args[1]);
+        // 每次請求另存專用 Cookie。即使兩個新分頁同時建立基礎 Cookie，也不會
+        // 覆寫已出發登入的持有證明；識別碼只用來選 Cookie，沒有授權效力。
+        res.append("Set-Cookie", binding.header(proof, started.browserCookieId));
+        value = { url: started.url };
+      } else if (name === "beginNtpcLogin")
         value = auth.beginNtpc(
           boardId,
           args[0],
@@ -202,8 +216,15 @@ export async function startServer({
       else if (name === "cancelAccountLink")
         value = auth.cancelLink(args[0], args[1]);
       else if (name === "finishLogin") {
-        value = auth.finish(boardId, ...args);
+        // 不展開任意 args，避免請求本文注入服務端專用的驗證方法參數。
+        value = auth.finish(boardId, args[0], args[1]);
         if (value.token) rememberSession(res, value.token);
+      } else if (name === "finishNtpcBrowserLogin") {
+        const binding = loginBrowserCookie(listenPort, !!tls), attempt = auth.browserCookieId(args[0]);
+        const proof = binding.read(req.headers.cookie, attempt);
+        value = auth.finishNtpcBrowser(boardId, args[0], proof);
+        if (value.token) rememberSession(res, value.token);
+        if (proof && attempt) res.append("Set-Cookie", binding.header(proof, attempt, true));
       } else if (name === "resumeLogin") {
         // 原分頁的明確身分優先，避免同一瀏覽器其他分頁換帳號時替換既有課程身分。
         const token = args[0] || sessionCookie(req);
