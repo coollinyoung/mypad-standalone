@@ -8,6 +8,7 @@ import { randomId, hash, md5 } from "./database.mjs";
 import { postPreviewLinks } from "../web/link-preview.js";
 import { randomInt } from "node:crypto";
 import { validClassCode } from "../web/class-code.js";
+import { TeacherCourses, TRANSFER_CALLS } from "./teacher-course.mjs";
 
 export const CHUNK = 4 * 1024 * 1024;
 const now = () => new Date().toISOString();
@@ -33,6 +34,18 @@ function bytes64(value, limit = 5 * 1024 * 1024) {
 export class BoardService {
   constructor(store) {
     this.store = store;
+    this.teacherCourses = new TeacherCourses(this);
+  }
+  /** 教師建立資格採伺服器保存的新北驗證結果；既有舊教師資料保留相容性。 */
+  canCreate(identity) {
+    if (this.store.setting("owner")?.sub === identity.sub ||
+        this.store.boards().some(r => C.isTeacher(r.data, identity))) return true;
+    const verified = this.store.setting("ntpcVerified:" + hash(identity.sub));
+    return verified?.affiliations?.some(a => a.role === "教師") === true;
+  }
+  requireCreator(identity) {
+    if (!this.canCreate(identity))
+      C.fail("FORBIDDEN", "只有經驗證的教師可以建立或匯入課程。");
   }
   joinCode() {
     const used = new Set(this.store.boards().map((b) => b.meta.joinCode));
@@ -101,6 +114,13 @@ export class BoardService {
   }
   roster(row, identity) {
     const roster = C.teacherRoster(row.data, identity, this.store.profiles());
+    // 新北公務信箱可供名單顯示，但不可當成 Google 已驗證 Email 來承接舊邀請。
+    // 只補回官方驗證所得的擁有者資料；管理權仍由原有 sub／授權規則判定。
+    const ownerProfile = this.store.setting("ntpcVerified:" + hash(row.data.ownerSub));
+    if (ownerProfile?.sub === row.data.ownerSub) {
+      roster.ownerEmail ||= ownerProfile.email || null;
+      roster.ownerName ||= ownerProfile.name || null;
+    }
     roster.candidates = (row.data.members || [])
       .filter((m) => m.status === "active" && !C.isTeacher(row.data, m))
       .map((m) => this.store.setting("ntpcVerified:" + hash(m.sub)))
@@ -165,6 +185,12 @@ export class BoardService {
   }
   dispatch(id, name, args, identity, origin) {
     if (!identity) fail("LOGIN_REQUIRED", "請先使用新北市教育帳號登入。");
+    if (TRANSFER_CALLS.has(name))
+      return this.teacherCourses.call(id, name, args, identity, origin);
+    if (name === "createBlankBoard") {
+      this.requireCreator(identity);
+      return this.createBoard(null, identity, args[0], origin, false);
+    }
     // 師生共用首頁：每個看板分別驗證角色，不因某處是教師而公開其他課程。
     // 查詢不依附預設看板，因此預設看板刪除後仍能列出其他參加的看板。
     if (name === "listMyBoards") {
@@ -181,7 +207,7 @@ export class BoardService {
       return {
         identity,
         homeUrl: this.url(origin, "", "home"),
-        canCreate: items.some((b) => b.canManage),
+        canCreate: this.canCreate(identity),
         sourceBoardId: items.find((b) => b.canManage)?.id ?? "",
         boards: items.filter((b) => !b.deleted),
         deletedBoards: items.filter((b) => b.deleted && b.canManage),
@@ -637,9 +663,10 @@ export class BoardService {
     fail("INVALID_INPUT", "不支援這個操作。");
   }
   createBoard(source, identity, raw, origin, copy) {
-    if (raw?.sourceBoardId !== undefined)
+    if (copy && raw?.sourceBoardId !== undefined)
       source = this.entry(raw.sourceBoardId, true);
-    C.requireTeacher(source.data, identity);
+    if (copy) C.requireTeacher(source.data, identity);
+    else source = { id: "", data: C.createBoard(identity, now()) };
     const input = C.boardCopyInput(copy ? raw : { ...raw, baseVersion: 1 });
     const sig = hash(JSON.stringify([copy, source.id, identity.sub, input])),
       prior = this.store.record("create-board", input.operationId);
@@ -655,6 +682,8 @@ export class BoardService {
     const data = copy
       ? C.cloneTeachingBoard(source.data, identity, input, now())
       : C.createBlankTeachingBoard(source.data, identity, input, now());
+    // 新建或複製的課程屬於實際建立者，不能沿用另一位授課教師的所有權。
+    Object.assign(data, { ownerSub: identity.sub, ownerEmail: C.teacherEmail(identity), ownerName: identity.name || "", coTeachers: [] });
     for (const asset of data.assets || [])
       asset.fileId = this.store.copyFile(asset.fileId);
     const row = {
@@ -874,6 +903,7 @@ export class BoardService {
       op.title,
       now(),
     );
+    Object.assign(data, { ownerSub: identity.sub, ownerEmail: C.teacherEmail(identity), ownerName: identity.name || "", coTeachers: [] });
     for (const asset of data.assets) asset.fileId = randomId();
     const row = {
       id: op.operationId,

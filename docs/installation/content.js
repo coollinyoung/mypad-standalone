@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.15";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.16";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.15/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.16/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.15 正式版　／　2026.12.10</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.16 正式版　／　2026.12.10</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.15 正式版；每次安裝會重設本機資料",
+    "v1.0.16 正式版；每次安裝會重設本機資料",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.15；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.16；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "每次安裝會清除本機資料；需要舊課程，先另存 ZIP 再安裝。"],
       ]),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；平常重開程式會沿用，重新安裝需再確認",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.15，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.16，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -343,9 +343,9 @@ const SLIDES = [
   ),
   section(
     "備份",
-    "分享教材與搬移整台資料，是兩件事",
-    "依目的選擇，避免把學生互動一起送出",
-    '<table class="comparison"><thead><tr><th>用途</th><th>課程分享包</th><th>完整備份 ZIP</th></tr></thead><tbody><tr><td>給另一位教師備課</td><td>適合；匯入為獨立新看板</td><td>不建議公開分享</td></tr><tr><td>課程、貼文與附件</td><td>包含所選課程教材</td><td>包含所有看板與資料庫</td></tr><tr><td>留言、表情、身分對應</td><td>不包含留言與按讚</td><td>完整保留，須妥善保管</td></tr><tr><td>換一台電腦</td><td>只搬教材</td><td>適合完整還原</td></tr></tbody></table>',
+    "教材、完整課程與整機備份",
+    "依目的選擇格式，三種 ZIP 各有用途",
+    '<table class="comparison"><thead><tr><th>格式</th><th>保存內容</th><th>適用情境</th></tr></thead><tbody><tr><td>課程分享包</td><td>所選教學素材，不含學生互動</td><td>提供另一位教師備課</td></tr><tr><td>教師完整課程 ZIP</td><td>單一看板、教材與學生學習歷程</td><td>授課教師換機或課程交接；匯入為新看板</td></tr><tr><td>整機備份 ZIP</td><td>全部看板、資料庫及附件</td><td>教學空間擁有者搬移整套環境</td></tr></tbody></table>' + note("包含學生作品與名單的 ZIP 請妥善保管；匯入時選對功能，格式不可混用。"),
   ),
   section(
     "備份",
@@ -424,7 +424,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.15 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.16 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -458,18 +458,55 @@ const SLIDES = [
     ),
   ),
   section(
+    "多教師",
+    "同一個入口，每位老師各自教學",
+    "使用自己的新北教師帳號，建立自己的課程",
+    split(
+      steps([
+        ["開啟同一個 MyPad 主入口", "教學空間建立後，其他教師不必再次認領桌面程式。"],
+        ["以自己的新北帳號登入", "共用電腦請先登出，或使用獨立瀏覽器設定檔／無痕視窗。"],
+        ["按「空白看板」", "新課程歸自己擁有；從「我的看板」選擇授課課程。"],
+      ]),
+      '<div class="diagram"><p class="label">MY WORKSPACE</p><h3>自己的課程，自己管理</h3><p>首頁列出我擁有、協同教學及我參加的看板。</p><p>教師身分不會自動開放其他老師的課程。</p></div>',
+    ),
+  ),
+  section(
+    "多教師",
+    "一起教學，先加入、再授權",
+    "協同權限只適用指定看板",
+    steps([
+      ["邀請另一位教師", "將課程網址及六位班級代碼交給對方。"],
+      ["對方登入並加入", "先取得參與資格；尚未成為協同教師。"],
+      ["主功能表 → 班級與資料 → 協同教師", "核對名單中的教師姓名與帳號，授予協同權限。"],
+      ["重新整理，開始共同教學", "授權後可管理及投稿；撤回協同權限後，原有貼文仍保留。"],
+    ]),
+  ),
+  section(
+    "課程轉移",
+    "一份 ZIP，把完整課程帶走",
+    "接手老師取得新看板，原課程繼續保留",
+    split(
+      steps([
+        ["由看板擁有者匯出", "班級與資料 → 匯出我的完整課程 ZIP；保存下載檔。"],
+        ["接手教師登入目的端", "我的看板 → 匯入教師課程 ZIP，選檔並填寫新名稱。"],
+        ["完成後核對內容", "查看貼文、互動、附件及背景，再分享新網址與班級代碼。"],
+      ]),
+      '<div class="diagram"><p class="label">COURSE TRANSFER</p><h3>教材與學習歷程一起保留</h3><p>原作者、學生作品、留言與按讚保留。</p><p>新看板由匯入教師擁有；協同管理權需要重新授予。</p>' + note("只匯入一個課程，不覆寫其他看板。請在電腦操作，等待附件全部保存完成。") + '</div>',
+    ),
+  ),
+  section(
     "帶走",
     "把工具與教學，一起帶回課堂",
     "公開觀看不需登入；離線包解壓縮即可開啟 HTML",
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-Standalone-Setup-1.0.15-x64.exe",
+          DOWNLOAD + "MyPad-Standalone-Setup-1.0.16-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.15.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.16.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

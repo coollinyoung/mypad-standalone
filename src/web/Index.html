@@ -148,6 +148,7 @@
             ><button id="homeCreate" class="home-create" type="button" hidden>
               ＋ 建立空白看板
             </button>
+            <button id="homeImportTeacherCourse" class="secondary" type="button" hidden>匯入教師課程 ZIP</button>
           </div>
         </header>
         <section id="homeDriveSetup" class="home-drive-setup" aria-labelledby="homeDriveSetupTitle" hidden>
@@ -764,6 +765,8 @@
                 aria-live="polite"
               ></p>
               <div class="drawer-action-list">
+                <button id="teacherCourseExport" type="button" hidden>匯出我的完整課程 ZIP</button>
+                <button id="teacherCourseImport" type="button" hidden>匯入教師課程 ZIP</button>
                 <button id="exportButton" type="button">
                   匯出完整文字與索引（JSON）
                 </button>
@@ -1459,6 +1462,26 @@
       ><a id="courseOpen" class="share-download" target="_top" hidden
         >開啟新看板</a
       >
+    </dialog>
+    <dialog id="teacherCourseDialog" class="small-dialog" aria-labelledby="teacherCourseTitle">
+      <div class="dialog-heading"><h2 id="teacherCourseTitle">教師課程轉移</h2><button id="teacherCourseClose" type="button" class="secondary">關閉</button></div>
+      <div id="teacherCourseExportOptions">
+        <p>將這個看板的貼文、留言、按讚、學生名單、活動紀錄、附件及背景保存為課程 ZIP，供換機或課程交接。</p>
+        <p class="hint">僅匯出您擁有的這個看板。ZIP 含學生作品與互動資料，請交給接手授課的教師妥善保管；不包含登入授權與其他老師的課程。</p>
+        <button id="teacherCourseExportStart" type="button">產生完整課程 ZIP</button>
+      </div>
+      <div id="teacherCourseImportOptions" hidden>
+        <label class="field">1. 選擇教師課程 ZIP<input id="teacherCourseFile" type="file" accept=".zip,application/zip" /></label>
+        <p id="teacherCourseSummary" class="hint"></p>
+        <label class="field">2. 新看板名稱<input id="teacherCourseName" maxlength="120" /></label>
+        <p>匯入為您擁有的新看板，使用新網址與班級代碼。學生名單及歷程保留；協同教師管理權須重新授予。目的電腦的其他課程不會被覆寫。</p>
+        <button id="teacherCourseImportStart" type="button" disabled>3. 確認匯入為我的看板</button>
+        <button id="teacherCourseCancelPending" type="button" class="secondary" hidden>取消未完成匯入</button>
+      </div>
+      <p class="hint">單檔最多 100 MB，附件合計最多 1 GB。請使用電腦並保持視窗開啟；中斷後選回同一個 ZIP 與名稱可接續。</p>
+      <p id="teacherCourseStatus" role="status" aria-live="polite"></p>
+      <a id="teacherCourseDownload" class="share-download" hidden>下載完整課程 ZIP</a>
+      <a id="teacherCourseOpen" class="share-download" target="_top" hidden>開啟匯入的課程</a>
     </dialog>
     <dialog
       id="boardsDialog"
