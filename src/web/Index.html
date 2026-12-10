@@ -57,6 +57,7 @@
             <path d="M16 8V4H4v12h4" /></svg
           ><span>複製看板</span>
         </button>
+        <button id="presentationButton" class="role-switch" type="button" hidden>匯出課程簡報</button>
         <div class="header-view-controls">
           <button
             id="fullscreenButton"
@@ -378,6 +379,7 @@
             <span aria-hidden="true">▦</span
             ><span id="classAccessLabel">班級 QR 碼</span>
           </button>
+          <button id="presentationMenuButton" type="button" hidden><span aria-hidden="true">▤</span>課程簡報與下載 QR 碼</button>
           <button type="button" data-settings-page="features">
             <span aria-hidden="true">☷</span>功能開關
           </button>
@@ -1462,6 +1464,37 @@
       ><a id="courseOpen" class="share-download" target="_top" hidden
         >開啟新看板</a
       >
+    </dialog>
+    <dialog id="presentationDialog" class="small-dialog presentation-dialog" aria-labelledby="presentationTitle">
+      <div class="dialog-heading"><h2 id="presentationTitle">課程簡報 · 帶著走</h2><button id="presentationClose" class="secondary" type="button">關閉</button></div>
+      <p>把上課內容整理成可編輯 PowerPoint 與 PDF，讓學員掃碼下載。</p>
+      <fieldset><legend>選擇要匯出的欄位</legend><div id="presentationSections" class="presentation-sections"></div></fieldset>
+      <div class="presentation-options">
+        <label><input id="presentationParticipants" type="checkbox" /> 包含學員已發布的作品</label>
+        <label><input id="presentationNames" type="checkbox" /> 包含作者姓名</label>
+        <label><input id="presentationComments" type="checkbox" /> 包含未刪除的留言</label>
+        <label><input id="presentationLinkImages" type="checkbox" checked /> 包含可取得的連結封面（最多 12 個）</label>
+        <label>簡報配色 <select id="presentationTheme"><option value="green">墨綠 · 米金</option><option value="blue">霧藍 · 光白</option></select></label>
+      </div>
+      <p class="hint">預設只匯出教師已發布教材。影片與網站保留連結；附件提供原檔下載。PDF 的文字以影像保存。</p>
+      <label class="presentation-consent"><input id="presentationConsent" type="checkbox" /> 我確認所選內容可供持有下載連結的人取得。</label>
+      <button id="presentationGenerate" type="button">產生簡報與下載 QR 碼</button>
+      <p id="presentationStatus" role="status" aria-live="polite"></p>
+      <img id="presentationPreview" alt="簡報封面預覽" hidden />
+      <section id="presentationResult" hidden>
+        <h3 id="presentationDownloadKind">現場下載</h3><img id="presentationQR" alt="課程簡報下載 QR 碼" />
+        <label class="field">下載網址<input id="presentationURL" readonly /></label>
+        <div class="presentation-actions"><button id="presentationCopy" type="button" class="secondary">複製網址</button><a id="presentationOpen" class="share-download" target="_blank" rel="noopener noreferrer">開啟下載頁</a><button id="presentationUseLocal" type="button" class="secondary">顯示現場 QR 碼</button><button id="presentationUseDrive" type="button" class="secondary" hidden>顯示課後 QR 碼</button></div>
+        <p class="hint">現場下載：同一網路、老師 MyPad 保持開啟，七天有效。HTTPS 裝置須先完成憑證信任。修改看板後請重新產生。</p>
+        <details><summary>讓學員課後也能下載 · Google Drive</summary>
+          <p>需先在「Google Drive 教材與備份」連接您的帳號。將 PPTX、PDF 與教材附件上傳為獨立 ZIP；只有這份 ZIP 開放連結下載。學校如限制公開分享，仍可使用現場下載。</p>
+          <label class="presentation-consent"><input id="presentationDriveConsent" type="checkbox" /> 同意上傳至我的 Drive 並開放這份 ZIP 的連結下載。</label>
+          <button id="presentationPublishDrive" type="button">上傳並產生課後 QR 碼</button><button id="presentationStopDrive" type="button" class="secondary" hidden>停止 Drive 連結分享</button>
+          <p class="hint">Drive 分享不隨七天到期；需由您停止分享。已下載的檔案無法收回。</p>
+        </details>
+        <button id="presentationStop" type="button" class="secondary">停止這份本機下載</button>
+      </section>
+      <h3>已產生的簡報</h3><div id="presentationHistory" class="presentation-options"></div>
     </dialog>
     <dialog id="teacherCourseDialog" class="small-dialog" aria-labelledby="teacherCourseTitle">
       <div class="dialog-heading"><h2 id="teacherCourseTitle">教師課程轉移</h2><button id="teacherCourseClose" type="button" class="secondary">關閉</button></div>

@@ -10,6 +10,8 @@ import { LinkPreviews } from "./link-preview.mjs";
 import { BoardService } from "./boards.mjs";
 import { Authentication } from "./auth.mjs";
 import { TeacherDrive } from "./teacher-drive.mjs";
+import { Presentations, PRESENTATION_CALLS } from "./presentations.mjs";
+import { PresentationDrive } from "./presentation-drive.mjs";
 import { loginBrowserCookie } from "./login-browser.mjs";
 import { fail } from "../web/core.js";
 
@@ -73,6 +75,8 @@ export async function startServer({
     boards = new BoardService(store),
     auth = new Authentication(store, boards, vault, authOptions);
   const drive = new TeacherDrive(store, boards, auth, vault, driveOptions);
+  const presentations = new Presentations(store, boards, auth);
+  const presentationDrive = new PresentationDrive(presentations, drive);
   const previews = new LinkPreviews();
   const app = express();
   app.disable("x-powered-by");
@@ -162,11 +166,16 @@ export async function startServer({
       rate.set(key, bucket);
       let value;
       // 只由實際 TCP 來源判斷是否在安裝電腦，不能相信前端傳入 local 或 X-Forwarded-For。
-      const localDrive = ["127.0.0.1", "::1", ...lanAddresses()].includes(String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""));
+      const localDrive = ["127.0.0.1", "::1", ...lanAddresses()].includes(
+        String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""),
+      );
       if (name === "getPublicInfo") {
         const binding = loginBrowserCookie(listenPort, !!tls);
         // 在同源 RPC 回覆建立 Cookie；下一個開始登入請求須實際帶回，才會導向官方。
-        res.append("Set-Cookie", binding.header(binding.prepare(req.headers.cookie)));
+        res.append(
+          "Set-Cookie",
+          binding.header(binding.prepare(req.headers.cookie)),
+        );
         value = {
           version: VERSION,
           ready: auth.ready(),
@@ -176,11 +185,21 @@ export async function startServer({
           ntpcBrowserLogin: true,
         };
       } else if (name === "beginNtpcBrowserLogin") {
-        const binding = loginBrowserCookie(listenPort, !!tls), proof = binding.read(req.headers.cookie);
-        const started = auth.beginNtpcBrowser(boardId, proof, req.mypadOrigin, args[0] === "board" ? "board" : "home", args[1]);
+        const binding = loginBrowserCookie(listenPort, !!tls),
+          proof = binding.read(req.headers.cookie);
+        const started = auth.beginNtpcBrowser(
+          boardId,
+          proof,
+          req.mypadOrigin,
+          args[0] === "board" ? "board" : "home",
+          args[1],
+        );
         // 每次請求另存專用 Cookie。即使兩個新分頁同時建立基礎 Cookie，也不會
         // 覆寫已出發登入的持有證明；識別碼只用來選 Cookie，沒有授權效力。
-        res.append("Set-Cookie", binding.header(proof, started.browserCookieId));
+        res.append(
+          "Set-Cookie",
+          binding.header(proof, started.browserCookieId),
+        );
         value = { url: started.url };
       } else if (name === "beginNtpcLogin")
         value = auth.beginNtpc(
@@ -204,12 +223,50 @@ export async function startServer({
             "link",
           );
         else fail("INVALID_INPUT", "不支援的登入方式。");
-      } else if (name === "getTeacherDrive") value = drive.status(args[0], localDrive);
-      else if (name === "beginTeacherDrive") value = await drive.begin(args[0], { local: localDrive, pick: args[1] === "pick", switchAccount: args[1] === "switch" });
-      else if (name === "listTeacherDriveSelection") value = await drive.selected(args[0]);
-      else if (name === "importTeacherDriveMaterial") value = await drive.importMaterial(args[0], boardId, args[1]);
-      else if (name === "backupTeacherDrive") value = await drive.startBackup(args[0], args[1]);
-      else if (name === "disconnectTeacherDrive") value = drive.disconnect(args[0]);
+      } else if (PRESENTATION_CALLS.has(name)) {
+        if (name === "stopPresentation" && presentationDrive.busy.has(args[1]))
+          fail("PRESENTATION_BUSY", "Drive 傳送尚未完成，請稍候再停止分享。");
+        const current = new URL(req.mypadOrigin);
+        const sharingOrigin =
+          store.setting("shareOrigin") ||
+          (host === "0.0.0.0" &&
+          ["127.0.0.1", "localhost"].includes(current.hostname) &&
+          lanAddresses().length
+            ? `${scheme}://${lanAddresses()[0]}:${listenPort}`
+            : req.mypadOrigin);
+        value = presentations.call(
+          args[0],
+          boardId,
+          name,
+          args.slice(1),
+          sharingOrigin,
+        );
+      } else if (
+        name === "publishPresentationDrive" ||
+        name === "stopPresentationDrive"
+      )
+        value = await presentationDrive.run(
+          args[0],
+          boardId,
+          args[1],
+          name === "stopPresentationDrive",
+        );
+      else if (name === "getTeacherDrive")
+        value = drive.status(args[0], localDrive);
+      else if (name === "beginTeacherDrive")
+        value = await drive.begin(args[0], {
+          local: localDrive,
+          pick: args[1] === "pick",
+          switchAccount: args[1] === "switch",
+        });
+      else if (name === "listTeacherDriveSelection")
+        value = await drive.selected(args[0]);
+      else if (name === "importTeacherDriveMaterial")
+        value = await drive.importMaterial(args[0], boardId, args[1]);
+      else if (name === "backupTeacherDrive")
+        value = await drive.startBackup(args[0], args[1]);
+      else if (name === "disconnectTeacherDrive")
+        value = drive.disconnect(args[0]);
       else if (name === "getLoginAccounts") value = auth.account(args[0]);
       else if (name === "confirmAccountLink")
         value = auth.confirmLink(args[0], args[1]);
@@ -220,11 +277,13 @@ export async function startServer({
         value = auth.finish(boardId, args[0], args[1]);
         if (value.token) rememberSession(res, value.token);
       } else if (name === "finishNtpcBrowserLogin") {
-        const binding = loginBrowserCookie(listenPort, !!tls), attempt = auth.browserCookieId(args[0]);
+        const binding = loginBrowserCookie(listenPort, !!tls),
+          attempt = auth.browserCookieId(args[0]);
         const proof = binding.read(req.headers.cookie, attempt);
         value = auth.finishNtpcBrowser(boardId, args[0], proof);
         if (value.token) rememberSession(res, value.token);
-        if (proof && attempt) res.append("Set-Cookie", binding.header(proof, attempt, true));
+        if (proof && attempt)
+          res.append("Set-Cookie", binding.header(proof, attempt, true));
       } else if (name === "resumeLogin") {
         // 原分頁的明確身分優先，避免同一瀏覽器其他分頁換帳號時替換既有課程身分。
         const token = args[0] || sessionCookie(req);
@@ -269,6 +328,39 @@ export async function startServer({
       res.json({ ok: true, value });
     } catch (error) {
       errorReply(res, error);
+    }
+  });
+  // 此能力碼只讀獨立快照；不開放附件原目錄，也不接受任意檔名或路徑。
+  app.get("/handouts/:id/:file", (req, res) => {
+    try {
+      const job = presentations.publicJob(req.params.id),
+        file = presentations.file(job, req.params.file);
+      res.type(file.mime).download(file.path, file.name);
+    } catch {
+      res.status(404).type("text").send("簡報已停止、到期或檔案不存在。");
+    }
+  });
+  app.get("/handouts/:id", (req, res) => {
+    try {
+      const j = presentations.publicJob(req.params.id),
+        link = (key, name) =>
+          `<a href="/handouts/${j.id}/${key}">${escape(name)}</a>`;
+      res.setHeader(
+        "Content-Security-Policy",
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+      );
+      res
+        .type("html")
+        .send(
+          `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(j.title)} · 課程簡報</title><style>body{margin:0;background:#f4f5ef;color:#183f3c;font:18px/1.8 system-ui}main{max-width:780px;margin:8vh auto;padding:32px;background:white;border-radius:24px}h1{font-size:32px;overflow-wrap:anywhere}a{display:block;color:#176b70;padding:14px;margin:10px 0;border:1px solid #c9dcd5;border-radius:12px;overflow-wrap:anywhere}.tag{color:#7c795b;font-size:14px}small{color:#596a62}@media(max-width:600px){main{margin:16px;padding:24px}}</style><main><div class="tag">MyPad · 課程帶著走</div><h1>${escape(j.title)}</h1><p>${j.pages} 頁講義，依上課內容整理。</p>${link("pptx", "下載 PowerPoint · 可編輯")}${link("pdf", "下載 PDF · 適合手機閱讀")}<small>匯出於 ${escape(new Date(j.createdAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }))}；本機連結至 ${escape(new Date(j.expiresAt).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }))} 有效。需同一網路且老師 MyPad 保持開啟。</small>${j.assets.length ? "<h2>教材附件</h2>" + j.assets.map((a) => link(a.key, a.name)).join("") : ""}</main></html>`,
+        );
+    } catch {
+      res
+        .status(404)
+        .type("html")
+        .send(
+          '<meta charset="utf-8"><p>此簡報分享已停止或到期，請向老師索取新連結。</p>',
+        );
     }
   });
   app.get("/auth/callback", (_req, res) =>
@@ -361,6 +453,7 @@ export async function startServer({
   });
   const timer = setInterval(() => {
     store.prune();
+    presentations.prune();
     for (const [key, b] of rate) if (b.until < Date.now()) rate.delete(key);
   }, 60000);
   timer.unref();
@@ -369,6 +462,7 @@ export async function startServer({
     boards,
     auth,
     drive,
+    presentations,
     server,
     port: listenPort,
     localUrl: `${scheme}://127.0.0.1:${listenPort}/`,

@@ -63,6 +63,7 @@ import { backgroundPhotos } from "./background-photos.js";
 import { setupAppearance } from "./appearance-client.js";
 import { setupMenu } from "./menu-client.js";
 import { setupJoinCode } from "./join-code-client.js";
+import { setupPresentations } from "./presentation-client.js";
 import { setupSharing } from "./share-client.js";
 import {
   isPhoto,
@@ -588,6 +589,7 @@ function resetLogin() {
   peerReviewUI.reset();
   activityScheduleUI.reset();
   shareUI.reset();
+  presentationUI.reset();
   responseUI.reset();
   postUI.reset();
   highlightUI.reset();
@@ -706,6 +708,7 @@ async function toggleStudentView() {
   peerReviewUI.reset();
   activityScheduleUI.reset();
   shareUI.reset();
+  presentationUI.reset();
   responseUI.reset();
   lotteryUI.reset();
   sectionUI.reset();
@@ -952,6 +955,7 @@ function renderDeletedBoard() {
     menuUI.reset();
     copyUI.reset();
     shareUI.reset();
+    presentationUI.reset();
     responseUI.reset();
     postUI.reset();
     highlightUI.reset();
@@ -1036,6 +1040,7 @@ function render(force = false) {
     return;
   }
   shareUI.sync();
+  presentationUI.sync();
   sectionUI.sync();
   copyUI.sync();
   $("loginPanel").hidden = true;
@@ -2277,6 +2282,7 @@ async function init() {
       peerReviewUI.reset();
       activityScheduleUI.reset();
       shareUI.reset();
+      presentationUI.reset();
       responseUI.reset();
       lotteryUI.reset();
       sectionUI.reset();
@@ -2297,18 +2303,20 @@ async function init() {
   try {
     const info = await api("getPublicInfo");
     loginUI.configure(info.loginProviders, info.ntpcBrowserLogin === true);
-    const hasLoginReturn = new URLSearchParams(location.hash.slice(1)).has("login");
+    const hasLoginReturn = new URLSearchParams(location.hash.slice(1)).has(
+      "login",
+    );
     // 尚未建立空間也須處理回跳，才能在分頁資料遺失時顯示正確的重試指引。
     if (!info.ready && !loginUI.hasOwnerSetup() && !hasLoginReturn) {
       loginUI.unavailable();
       syncAccount(null);
-      tell("請老師回到桌面 MyPad，按「使用新北帳號建立教學空間」完成首次登入。", true);
+      tell(
+        "請老師回到桌面 MyPad，按「使用新北帳號建立教學空間」完成首次登入。",
+        true,
+      );
       return;
     }
-    if (
-      loginUI.hasOwnerSetup() &&
-      !hasLoginReturn
-    ) {
+    if (loginUI.hasOwnerSetup() && !hasLoginReturn) {
       loginUI.showLogin();
       syncAccount(null);
       await loginUI.begin("ntpc");
@@ -2553,8 +2561,14 @@ const courseUI = setupCourseSharing({
   handle,
 });
 const teacherCourseUI = setupTeacherCourse({
-  api, id, context: homeContext, store, handle,
-  onImported: () => { if (homeUI.active) void homeUI.open(); },
+  api,
+  id,
+  context: homeContext,
+  store,
+  handle,
+  onImported: () => {
+    if (homeUI.active) void homeUI.open();
+  },
 });
 
 const activityScheduleUI = setupActivitySchedules({
@@ -2624,7 +2638,11 @@ const homeUI = setupTeacherHome({
   onCreate: () => blankBoardUI.open(),
   onJoined: (url) => enterCourse(url),
   onLogout: () => $("logoutButton").click(),
-  onReady: (teacher) => { teacherCourseUI.sync(); return teacherDriveUI.syncHome(teacher); },
+  onReady: (teacher) => {
+    teacherCourseUI.sync();
+    presentationUI.sync();
+    return teacherDriveUI.syncHome(teacher);
+  },
   handle,
   onIdentity(identity) {
     state.identity = identity;
@@ -2687,6 +2705,11 @@ const albumUI = setupAlbums({
   context: () => ({ token: state.token, board: state.board }),
   fileURL,
   download,
+  handle,
+});
+const presentationUI = setupPresentations({
+  api,
+  context: homeContext,
   handle,
 });
 const shareUI = setupSharing({
@@ -2758,21 +2781,34 @@ const menuUI = setupMenu({
   newPost: () => openEditor(),
 });
 const teacherDriveUI = setupTeacherDrive({
-  api, id, context: () => state,
+  api,
+  id,
+  context: () => state,
   onIdentity(identity) {
-    state.identity = identity; remember(); syncAccount(); menuUI.sync();
+    state.identity = identity;
+    remember();
+    syncAccount();
+    menuUI.sync();
     if (homeUI.active) {
       const profile = identity.loginProfile || identity;
       $("homeGreeting").textContent = "您好，" + (profile.name || "歡迎回來");
-      $("homeEmail").textContent = identity.googleDriveAccount ? "Google Drive：" + identity.googleDriveAccount.email + " · 新北帳號登入" : profile.email || "新北教育帳號登入";
+      $("homeEmail").textContent = identity.googleDriveAccount
+        ? "Google Drive：" +
+          identity.googleDriveAccount.email +
+          " · 新北帳號登入"
+        : profile.email || "新北教育帳號登入";
     }
   },
   addAttachment(asset) {
-    if (state.attachments.some(a => a.id === asset.id)) return;
-    const issue = attachmentProblem([...state.attachments, { ...asset, kind: 'upload' }], state.photoLayout);
+    if (state.attachments.some((a) => a.id === asset.id)) return;
+    const issue = attachmentProblem(
+      [...state.attachments, { ...asset, kind: "upload" }],
+      state.photoLayout,
+    );
     if (issue) throw Error(issue);
-    state.attachments.push({ ...asset, kind: 'upload', remote: asset });
-    renderAttachments(); saveDraft();
+    state.attachments.push({ ...asset, kind: "upload", remote: asset });
+    renderAttachments();
+    saveDraft();
   },
 });
 const postViewerUI = setupPostViewer({

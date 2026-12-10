@@ -1,5 +1,7 @@
 # MyPad Standalone｜新北教育帳號專用版
 
+**開發中：v1.0.17-beta.1 課程簡報與下載 QR 碼。** 本機獨立測試已可匯出 PPTX／PDF，提供下載與停止分享；[操作與限制](docs/COURSE-PRESENTATIONS.md)。尚未發布新版安裝包，公開正式版與下載仍為下列 v1.0.16，Drive 課後分享真人驗收待完成。
+
 Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑、完成新北官方驗證即可開始教學。學生從同一校園網路用電腦或手機瀏覽器登入自己的新北帳號。
 
 **[v1.0.16｜Windows 11 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.16)**（2026-12-10）。新增多教師獨立建立看板、指定課程協同教學，以及授課教師完整課程 ZIP 匯出／匯入。兩位真人新北教師已完成隔離驗收。詳見[教師課程轉移](docs/TEACHER-COURSE-TRANSFER.md)。沿用透明標題背景、HTTPS、新北登入與教師 Drive 功能。
