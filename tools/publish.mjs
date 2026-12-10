@@ -98,7 +98,7 @@ if (release && !release.draft) throw Error("Release already published");
 if (release && release.target_commitish !== commit) throw Error("Draft commit differs");
 if (!release) release = await json(base + "/releases", body({
   tag_name: tag, target_commitish: commit,
-  name: "MyPad Standalone " + tag + (prerelease ? "｜候選版" : "｜Windows HTTPS 正式版"),
+  name: "MyPad Standalone " + tag + (prerelease ? "｜候選版" : "｜Windows 正式版"),
   draft: true, prerelease,
   body: readFileSync(path.join(root, "docs/releases/" + tag + ".md"), "utf8")
 }));
@@ -106,7 +106,7 @@ async function downloadDigest(asset, size) {
   const digest = createHash('sha256');
   const block = 4 * 1024 * 1024;
   let reported = -1;
-  for(let offset=0;offset<size;offset+=block){
+  async function readRange(offset) {
     const end=Math.min(offset+block,size)-1;
     let bytes;
     for(let attempt=0;attempt<3;attempt++){
@@ -124,9 +124,17 @@ async function downloadDigest(asset, size) {
         break;
       }catch(error){if(attempt===2)throw error;}
     }
-    digest.update(bytes);
-    const progress=Math.floor((end+1)/size*4);
-    if(progress>reported){reported=progress;console.log('Download verification '+Math.round((end+1)/size*100)+'%: '+asset.name);}
+    return bytes;
+  }
+  // 每批最多並行四段；仍按原始順序計算整個檔案的雜湊，避免大包逐段等待。
+  // 所有分段均須符合 Content-Range 與長度，任何失敗都中止公開發布。
+  for(let offset=0;offset<size;offset+=block*4){
+    const offsets=Array.from({length:4},(_,i)=>offset+i*block).filter(n=>n<size);
+    const ranges=await Promise.all(offsets.map(readRange));
+    for(const bytes of ranges)digest.update(bytes);
+    const completed=Math.min(offset+block*4,size);
+    const progress=Math.floor(completed/size*4);
+    if(progress>reported){reported=progress;console.log('Download verification '+Math.round(completed/size*100)+'%: '+asset.name);}
   }
   return digest.digest('hex');
 }
