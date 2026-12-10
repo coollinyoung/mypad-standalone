@@ -42,7 +42,8 @@ export function setupLogin({
     const url = new URL(window.location.href);
     url.hash = initialHash.toString();
     window.history.replaceState({}, "", url.href);
-    pending.set({ ownerSetup, at: now() });
+    // 初始能力碼先保留在目前控制器；begin 的 try/catch 會連 verifier 一起持久化。
+    // 若網站儲存被封鎖，需顯示可操作的錯誤，不能在頁面初始化時直接崩潰。
   } else {
     const saved = pending.get();
     if (saved?.ownerSetup && now() - saved.at < 600000)
@@ -82,6 +83,7 @@ export function setupLogin({
     generation++;
     cancel();
     pending.clear();
+    ownerSetup = null;
     show("idle");
     $("handoffCode").value = "";
     $("loginFallback").open = false;
@@ -141,8 +143,11 @@ export function setupLogin({
     show("finishing");
     try {
       const p = pending.get();
-      if (!p || now() - p.at > 600000)
-        throw { message: "請回到開始登入的原看板，或重新登入。" };
+      if (!p?.verifier || !Number.isFinite(p.at) || now() - p.at > 600000)
+        throw {
+          message:
+            "找不到本次登入資料或已逾時，請在原分頁重新登入。首次建立教學空間，請回到桌面 MyPad，重新按「使用新北帳號建立教學空間」。",
+        };
       let r = await api("finishLogin", code.trim(), p.verifier);
       if (request !== generation) return;
       if (r.migrationPending) {
@@ -172,7 +177,18 @@ export function setupLogin({
     } catch (e) {
       if (request === generation) {
         show(hasSession() ? "signedIn" : "idle");
-        handle(e);
+        // 建立用能力碼在 begin 已使用，舊分頁無法自行補發；明確指向原生入口。
+        const message = e.message || "登入未完成。";
+        handle(
+          ownerSetup && !message.includes("回到桌面 MyPad")
+            ? {
+                ...e,
+                message:
+                  message +
+                  " 首次建立未完成，請回到桌面 MyPad，重新按「使用新北帳號建立教學空間」，並在新開的分頁完成登入。",
+              }
+            : e,
+        );
       }
     }
   }

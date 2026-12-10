@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.12/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.13/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.12 正式版　／　2026.12.10</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.13 正式版　／　2026.12.10</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.12 正式版；每次安裝會重設本機資料",
+    "v1.0.13 正式版；每次安裝會重設本機資料",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.12；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.13；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "每次安裝會清除本機資料；需要舊課程，先另存 ZIP 再安裝。"],
       ]),
@@ -96,9 +96,9 @@ const SLIDES = [
         ["從桌面程式開始", "按「使用新北帳號建立教學空間」。"],
         [
           "本人完成官方驗證",
-          "核對 openid.ntpc.edu.tw，登入教師帳號並審閱授權。",
+          "核對 openid.ntpc.edu.tw，在新開的同一分頁完成教師登入與授權。",
         ],
-        ["返回 MyPad", "取得官方教師資格後建立空間；選擇或新增課程。"],
+        ["返回 MyPad", "取得官方教師資格後建立空間；若逾時，關閉失敗分頁並從桌面重新開始。"],
       ]),
       shot("desktop-ntpc-only.png", "按鈕 1 開啟官方驗證；不代填登入資料", [
         [46, 36, 1],
@@ -398,7 +398,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.12 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.13 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -425,12 +425,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-Standalone-Setup-1.0.12-x64.exe",
+          DOWNLOAD + "MyPad-Standalone-Setup-1.0.13-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.12.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.13.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +
