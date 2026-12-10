@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { extractFile } from '@electron/asar';
 const run = promisify(execFile), root = process.cwd(), phase = process.argv[2];
+const targetVersion = JSON.parse(fs.readFileSync('package.json')).version;
 const name = 'MyPad Update Lab 1210', directory = path.join(process.env.APPDATA, name), install = path.resolve('artifacts/update-lab-installed');
 const production = path.join(process.env.APPDATA, 'MyPad Standalone/data/mypad.sqlite');
 const digest = p => fs.existsSync(p) ? crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') : null;
@@ -35,7 +36,7 @@ if (phase === 'reseed') {
 } else if (phase === 'upgrade') {
   assert.equal(report.seededVersion, '1.0.17');
   await execute(receipt('new').installer, ['/S', '/currentuser', '/D=' + install]);
-  assert.equal(JSON.parse(extractFile(path.join(install, 'resources/app.asar'), 'package.json')).version, '1.0.18');
+  assert.equal(JSON.parse(extractFile(path.join(install, 'resources/app.asar'), 'package.json')).version, targetVersion);
   assert.equal(digest(path.join(directory, 'data/mypad.sqlite')), report.dbBefore);
   const backups = fs.readdirSync(path.join(directory, 'update-backups')).filter(n => fs.existsSync(path.join(directory, 'update-backups', n, 'COMPLETE.json')));
   assert.ok(backups.length);
@@ -48,8 +49,8 @@ if (phase === 'reseed') {
   report.upgradePreserved = true; report.verifiedBackups = backups.length; report.restartVerified = true;
   report.runtime = JSON.parse(fs.readFileSync('artifacts/update-lab-runtime-result.json'));
 } else if (phase === 'online-verify') {
-  assert.equal(report.signedDownloadAndActualRunnerInstalled18, true);
-  assert.equal(JSON.parse(extractFile(path.join(install, 'resources/app.asar'), 'package.json')).version, '1.0.18');
+  assert.equal(report.signedDownloadAndActualRunnerInstalledVersion, targetVersion);
+  assert.equal(JSON.parse(extractFile(path.join(install, 'resources/app.asar'), 'package.json')).version, targetVersion);
   const base = path.join(directory, 'update-backups');
   const complete = fs.readdirSync(base).filter(n => fs.existsSync(path.join(base, n, 'COMPLETE.json')));
   assert.ok(complete.length);
@@ -59,7 +60,7 @@ if (phase === 'reseed') {
     assert.equal(digest(path.join(folder, 'data/mypad.sqlite')), report.dbBefore);
     for (const file of manifest.files) assert.equal(digest(path.join(folder, file.path)), file.sha256);
   }
-  await fixture('verify'); await fixture('verify'); report.onlineUpgradePreserved = true;
+  await fixture('verify'); await fixture('verify'); report.onlineUpgradePreserved = true; report.upgradePreserved = true; report.restartVerified = true;
   report.runtime = JSON.parse(fs.readFileSync('artifacts/update-lab-runtime-result.json'));
 } else if (phase === 'reset-remove') {
   assert.equal(report.upgradePreserved, true);

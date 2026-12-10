@@ -1,0 +1,84 @@
+{
+  "version": "1.0.19",
+  "date": "2026-12-10",
+  "tests": {
+    "nonBrowser": 150,
+    "passed": 150,
+    "failed": 0,
+    "browserTestFilesExcluded": 4,
+    "newUpdateTests": 13
+  },
+  "isolatedUpgrade": {
+    "from": "1.0.17",
+    "to": "1.0.19",
+    "product": "MyPad Update Lab 1210",
+    "actualNSIS": true,
+    "actualPowerShell": true,
+    "syntheticIdentity": true,
+    "officialLoginRetested": false,
+    "boards": 2,
+    "posts": 1,
+    "attachments": 1,
+    "courseAndAttachmentBytesPreserved": true,
+    "existingSessionPreserved": true,
+    "encryptedSettingsDecryptAfterRestart": true,
+    "httpsRootPreserved": true,
+    "httpsRepeatedRequests": true,
+    "serviceRestart": true,
+    "autoReopenedManagementWindowObserved": true,
+    "preReplacementBackupHashesMatch": true,
+    "signedDownloadTransport": "injected independent signing key and response stream; actual NSIS installer bytes",
+    "runningProcessExit43": true,
+    "backupFailureExit44": true,
+    "explicitResetCleared": true,
+    "uninstallCleared": true,
+    "productionDatabaseUnchanged": true
+  },
+  "packaging": {
+    "version": "1.0.19",
+    "packedSourcesMatch": 129,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.19-x64.exe",
+      "bytes": 143916227,
+      "sha256": "5c4e34f78ac47396b6c4ee6802ee5a1b4c9e75d208f1040bcf0d2fa28741f913"
+    }
+  },
+  "ui": {
+    "method": "CUA",
+    "managementPanel": true,
+    "autoReopenedVersion": "1.0.19",
+    "preservedBoards": 2,
+    "guideThemes": 2,
+    "guideSlides": 39,
+    "viewedPages": [
+      37
+    ],
+    "mobileViewportRetested": false,
+    "priorLayoutEvidence": "v1.0.18-validation.json",
+    "offlineStaticOnly": true
+  },
+  "limits": [
+    "No new official NTPC or Google authorization",
+    "Student live cross-device login skipped by user",
+    "Second physical Windows and school-wide multi-user update not tested",
+    "No OS trust store change or real mobile HTTPS trust test",
+    "250 concurrent users not tested"
+  ],
+  "cloudRepositoryUnchanged": true,
+  "downloadRegression": {
+    "manifestDeadlineMs": 120000,
+    "installerDeadlineMs": 1800000,
+    "slowStreamPass": true,
+    "interruptedStreamNeverInstallable": true,
+    "realPublicSourcePreflight": {
+      "assetVersion": "1.0.18",
+      "fixedDownloader": true,
+      "signatureAndHashVerified": true,
+      "installerExecuted": false
+    },
+    "original18PublicDownloadTimedOutSafely": true
+  }
+}
