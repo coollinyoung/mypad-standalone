@@ -146,7 +146,7 @@ export function setupLogin({
       if (!p?.verifier || !Number.isFinite(p.at) || now() - p.at > 600000)
         throw {
           message:
-            "找不到本次登入資料或已逾時，請在原分頁重新登入。首次建立教學空間，請回到桌面 MyPad，重新按「使用新北帳號建立教學空間」。",
+            "找不到本次登入資料或已逾時 [NTPC-C01]，請在原分頁重新登入。首次建立教學空間，請回到桌面 MyPad，重新按「使用新北帳號建立教學空間」。",
         };
       let r = await api("finishLogin", code.trim(), p.verifier);
       if (request !== generation) return;

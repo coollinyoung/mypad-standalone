@@ -8,6 +8,7 @@ import { randomId, hash } from "./database.mjs";
 import { fail } from "../web/core.js";
 import { IdentityLinks } from "./identity-links.mjs";
 import { NativeIdentityMigration } from "./ntpc-migration.mjs";
+import { LoginDiagnostics } from "./login-diagnostics.mjs";
 import {
   ntpcLoginURL,
   inspectNtpcAssertion,
@@ -21,6 +22,7 @@ export class Authentication {
     this.verifyNtpc = verifyNtpc;
     this.links = new IdentityLinks(store);
     this.migrations = new NativeIdentityMigration(store, this.links);
+    this.diagnostics = new LoginDiagnostics(store);
     // 第一次切換專用版時使舊登入失效；不修改課程、附件、綁定或歷史作者。
     // 不需要解密舊憑證；舊設定只留在資料庫供原版復原，專用版絕不讀取或使用。
     if (!store.setting("ntpcOnlySessionsV1"))
@@ -30,6 +32,7 @@ export class Authentication {
         );
         store.setSetting("ntpcOnlySessionsV1", true);
       });
+    this.diagnostics.record("service-start");
   }
   /** 專用版只公開新北登入能力。 */
   providers() {
@@ -44,6 +47,7 @@ export class Authentication {
       fail("OWNER_SETUP", "已有授課教師，請從本機管理程式轉換舊帳號。");
     const capability = randomId();
     this.store.put("ntpc-owner", hash(capability), { origin }, 600000);
+    this.diagnostics.record("desktop-setup");
     const url = new URL("/?view=home", origin);
     url.hash = new URLSearchParams({ ntpcSetup: capability }).toString();
     return url.href;
@@ -109,6 +113,7 @@ export class Authentication {
       },
       600000,
     );
+    this.diagnostics.record("request-created", { ownerSetup });
     return { url: ntpcLoginURL(returnTo.href, origin) };
   }
   async ntpcCallback(params, origin) {
@@ -135,6 +140,7 @@ export class Authentication {
     if (this.store.record("ntpc-nonce", nonceKey))
       fail("OPENID", "新北登入回應已使用。");
     this.store.put("ntpc-nonce", nonceKey, true, 600000);
+    this.diagnostics.record("callback-verified", { ownerSetup: pending.ownerSetup });
     if (!pending.ownerSetup && !this.store.setting("owner"))
       fail("OWNER_SETUP", "請先完成本機教師設定。");
     const identity = this.links.resolve("ntpc", subject, profile);
@@ -196,6 +202,7 @@ export class Authentication {
       this.boards.url(pending.origin, pending.boardId, pending.view),
     );
     target.hash = new URLSearchParams({ login: code }).toString();
+    this.diagnostics.record("handoff-created", { ownerSetup: pending.ownerSetup });
     return { url: target.href, kind: pending.kind };
   }
   account(token) {
@@ -256,13 +263,30 @@ export class Authentication {
       googleDriveAccount: drive ? { name: drive.name, email: drive.email } : null } };
   }
   finish(boardId, code, verifier) {
+    // 四種失敗不可再共用同一訊息；代碼只描述檢查結果，不公開憑證或身分。
+    const reject = (reason, message, checks = {}) => {
+      this.diagnostics.record("handoff-rejected", { ...checks, reason });
+      fail("OAUTH", message + " [" + reason + "]");
+    };
     if (typeof code !== "string" || typeof verifier !== "string")
-      fail("OAUTH", "登入交接資料不正確");
+      reject("NTPC-H04", "登入交接資料格式不正確。");
     const key = hash(code),
       r = this.store.record("handoff", key);
-    if (!r || r.boardId !== boardId || digest(verifier) !== r.verifierHash)
-      fail("OAUTH", "登入交接已過期或不屬於這個瀏覽器。");
+    const checks = {
+      recordFound: !!r,
+      codeShape: /^[a-f0-9]{64}$/.test(code),
+      ...(r ? { ownerSetup: r.ownerSetup === true,
+        boardMatch: r.boardId === boardId,
+        proofMatch: digest(verifier) === r.verifierHash } : {}),
+    };
+    if (!r)
+      reject("NTPC-H01", "登入交接資料不存在、已使用或已過期。", checks);
+    if (!checks.boardMatch)
+      reject("NTPC-H02", "登入交接的課程與目前頁面不一致。", checks);
+    if (!checks.proofMatch)
+      reject("NTPC-H03", "登入交接的瀏覽器驗證資料不一致。", checks);
     this.store.remove("handoff", key);
+    this.diagnostics.record("handoff-accepted", checks);
     if (r.kind === "migration") {
       this.migrations.validate(r.migration.sub, r.external);
       const ticket = randomId();
@@ -298,6 +322,7 @@ export class Authentication {
       if (this.store.setting("owner"))
         fail("OWNER_SETUP", "本機擁有者已設定，不能重複指定。");
       this.boards.initialize(r.identity);
+      this.diagnostics.record("owner-created");
     }
     if (!this.store.setting("owner"))
       fail("OWNER_SETUP", "請先由老師完成本機設定。");
@@ -309,6 +334,7 @@ export class Authentication {
       { identity: r.identity },
       12 * 60 * 60 * 1000,
     );
+    this.diagnostics.record("session-created");
     return { token, identity: this.session(token).identity };
   }
   logout(token) {

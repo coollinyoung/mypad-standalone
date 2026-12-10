@@ -121,6 +121,11 @@ $("openMigration").onclick = () =>
   run($("openMigration"), () =>
     window.desktop.openMigration($("migrationAccount").value),
   );
+$("copyLoginDiagnostics").onclick = () =>
+  run($("copyLoginDiagnostics"), async () => {
+    await window.desktop.copyLoginDiagnostics();
+    tell("已複製登入診斷，可貼給協助人員；不含密碼、登入代碼或課程內容。");
+  });
 $("copyMigration").onclick = () =>
   run($("copyMigration"), async () => {
     const r = await window.desktop.prepareMigration(

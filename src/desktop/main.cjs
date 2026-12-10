@@ -206,6 +206,10 @@ if (!app.requestSingleInstanceLock()) {
       };
     }
     handler("state", state);
+    handler("copy-login-diagnostics", () => {
+      clipboard.writeText(service.auth.diagnostics.report(app.getVersion(), service.auth.ready()));
+      return true;
+    });
     handler("setup-ntpc", async () => {
       if (service.auth.ready()) {
         await shell.openExternal(boardUrl());
