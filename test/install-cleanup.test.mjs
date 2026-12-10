@@ -71,3 +71,45 @@ test('a locked database is reported as a cleanup failure and can be removed afte
   const exited=once(proc,'exit');proc.stdin.end('\n');await exited;
   cleanup.cleanData([root],cleanup.productNames(metadata));assert.equal(fs.existsSync(app),false);
 });
+
+test('Windows inspection uses encoded input, preserves Unicode paths, and exposes only bounded failure messages', {skip:process.platform!=='win32'}, ()=>{
+  const roots=['C:\\Users\\教師\\AppData\\Roaming','C:\\Users\\教師\\AppData\\Local'];
+  const result=cleanup.windowsRoots('current',metadata,(_exe,args,options)=>{
+    assert.equal(args.at(-2),'-EncodedCommand');
+    const script=Buffer.from(args.at(-1),'base64').toString('utf16le');
+    assert.match(script,/Console\]::OutputEncoding/);
+    assert.ok(script.includes('MYPAD_APP_RUNNING'));
+    assert.equal(options.encoding,'utf8');
+    assert.deepEqual(options.stdio,['ignore','pipe','pipe']);
+    return JSON.stringify({ok:true,roots});
+  });
+  assert.deepEqual(result,roots);
+  for(const code of ['MYPAD_APP_RUNNING','MYPAD_ADMIN_REQUIRED','MYPAD_PROFILE_INVALID','MYPAD_PROFILE_REDIRECTED']) {
+    assert.throws(()=>cleanup.windowsRoots('current',metadata,()=>JSON.stringify({ok:false,code})),e=>e.cleanupCode===code && !e.message.includes('Command failed'));
+  }
+  for(const run of [()=>{throw Error('Command failed: private full PowerShell script');},()=>'{bad',()=>JSON.stringify({ok:false,code:'private error and script'}),()=>JSON.stringify({ok:true,roots:null})]) {
+    assert.throws(()=>cleanup.windowsRoots('current',metadata,run),e=>e.cleanupCode==='MYPAD_WINDOWS_CHECK_FAILED' && !e.message.includes('private') && !e.message.includes('Command failed'));
+  }
+});
+
+test('real Windows process guard excludes its own helper, blocks another instance, then permits retry without deleting data', {skip:process.platform!=='win32'}, async t=>{
+  const root=fixture(t), productName='MyPad Cleanup Probe '+process.pid;
+  const product={name:'mypad-cleanup-probe-'+process.pid,productName};
+  const executable=path.join(root,productName+'.exe');
+  // 使用純 Node 測試程序，不啟動 Electron 介面、不讀寫正式產品資料。
+  fs.copyFileSync(process.execPath,executable);
+  const modulePath=path.resolve('src/desktop/install-cleanup.cjs');
+  const script=`const c=require(${JSON.stringify(modulePath)});const r=c.windowsRoots('current',${JSON.stringify(product)});console.log('READY '+r.length);process.stdin.resume();process.stdin.once('data',()=>process.exit(0));`;
+  const proc=spawn(executable,['-e',script],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+  t.after(()=>{if(proc.exitCode===null)proc.kill();});
+  const [ready]=await once(proc.stdout,'data');
+  assert.match(ready.toString(),/READY 2/);
+  const marker=path.join(root,'retained-course.txt');fs.writeFileSync(marker,'keep');
+  assert.throws(()=>cleanup.windowsRoots('current',product),e=>e.cleanupCode==='MYPAD_APP_RUNNING' && /仍在執行/.test(e.message));
+  assert.equal(fs.readFileSync(marker,'utf8'),'keep');
+  const exited=once(proc,'exit');proc.stdin.end('\n');await exited;
+  const roots=cleanup.windowsRoots('current',product);
+  assert.ok(roots.length>=1);
+  assert.ok(roots.every(p=>path.isAbsolute(p)));
+  assert.equal(fs.readFileSync(marker,'utf8'),'keep');
+});

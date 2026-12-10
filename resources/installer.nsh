@@ -20,6 +20,7 @@
 !macroend
 
 !macro MyPadCleanData
+  mypad_cleanup_retry:
   StrCpy $0 "current"
   ${If} $installMode == "all"
     StrCpy $0 "all"
@@ -32,10 +33,17 @@
   System::Call 'Kernel32::SetEnvironmentVariableW(w "ELECTRON_RUN_AS_NODE", p 0)'
   DetailPrint "$2"
   ${If} $1 != 0
-    ${IfNot} ${Silent}
-      MessageBox MB_ICONSTOP|MB_OK "MyPad 資料尚未完整清理，作業已停止。請結束所有 MyPad、檢查資料目錄權限後重試。$\r$\n$2"
+    ${If} $1 == 43
+      ${IfNot} ${Silent}
+        MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "MyPad 桌面程式仍在執行，尚未開始清理資料。$\r$\n$\r$\n請先關閉所有 MyPad 桌面管理視窗，再按「重試」。只關閉瀏覽器分頁不會結束 MyPad。$\r$\n$\r$\n若找不到視窗，請按 Ctrl+Shift+Esc 開啟工作管理員，確認 MyPad Standalone 已結束；也可取消安裝，重新啟動 Windows 後再安裝。全機安裝需結束其他 Windows 使用者的 MyPad。" IDRETRY mypad_cleanup_retry
+      ${EndIf}
+      SetErrorLevel 43
+    ${Else}
+      ${IfNot} ${Silent}
+        MessageBox MB_ICONSTOP|MB_OK "MyPad 資料清理未完成，作業已停止（代碼 42）。$\r$\n$\r$\n請確認資料目錄的存取權、檔案占用及路徑是否正常，再重新執行安裝／移除。$\r$\n需要保留課程，請先做好外部 ZIP 備份。"
+      ${EndIf}
+      SetErrorLevel 42
     ${EndIf}
-    SetErrorLevel 42
     Abort
   ${EndIf}
 !macroend
