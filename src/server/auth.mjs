@@ -60,9 +60,11 @@ export class Authentication {
     token = null,
     kind = "login",
     setup = null,
+    browserProof = null,
   ) {
+    const browserMode = browserProof !== null;
     if (
-      !/^[A-Za-z0-9_-]{43}$/.test(verifierHash || "") ||
+      !(browserMode ? /^[a-f0-9]{64}$/.test(browserProof) : /^[A-Za-z0-9_-]{43}$/.test(verifierHash || "")) ||
       !["login", "link"].includes(kind)
     )
       fail("OPENID", "新北登入請求不正確。");
@@ -101,7 +103,9 @@ export class Authentication {
       hash(state),
       {
         boardId,
-        verifierHash,
+        verifierHash: browserMode ? digest(browserProof) : verifierHash,
+        proofMethod: browserMode ? "browser-cookie-v1" : "legacy-verifier",
+        ...(browserMode ? { browserCookieId: state } : {}),
         origin,
         view,
         kind,
@@ -113,8 +117,26 @@ export class Authentication {
       },
       600000,
     );
-    this.diagnostics.record("request-created", { ownerSetup });
-    return { url: ntpcLoginURL(returnTo.href, origin) };
+    this.diagnostics.record("request-created", { ownerSetup, browserCookieMode: browserMode });
+    return { url: ntpcLoginURL(returnTo.href, origin), ...(browserMode ? { browserCookieId: state } : {}) };
+  }
+  /** 只能由 HTTP 層讀到的 Cookie 進入，不能採用 JSON 本文傳來的持有證明。 */
+  requireBrowserProof(proof) {
+    if (!/^[a-f0-9]{64}$/.test(proof || "")) {
+      this.diagnostics.record("browser-rejected", { reason: "NTPC-B01", browserCookieMode: true });
+      fail("OPENID_COOKIE", "瀏覽器未保留本次登入 Cookie [NTPC-B01]。請允許這個 MyPad 網址使用 Cookie，並由桌面重新開始。");
+    }
+    return proof;
+  }
+  beginNtpcBrowser(boardId, proof, origin, view = "home", setup = null) {
+    return this.beginNtpc(boardId, null, origin, view, null, "login", setup, this.requireBrowserProof(proof));
+  }
+  finishNtpcBrowser(boardId, code, proof) {
+    return this.finish(boardId, code, proof || "", "browser-cookie-v1");
+  }
+  browserCookieId(code) {
+    if (!/^[a-f0-9]{64}$/.test(code || "")) return null;
+    return this.store.record("handoff", hash(code))?.browserCookieId || null;
   }
   async ntpcCallback(params, origin) {
     const state = params?.state;
@@ -191,6 +213,8 @@ export class Authentication {
         ownerSetup: pending.ownerSetup,
         migration: pending.migration,
         verifierHash: pending.verifierHash,
+        proofMethod: pending.proofMethod || "legacy-verifier",
+        ...(pending.browserCookieId ? { browserCookieId: pending.browserCookieId } : {}),
         boardId: pending.boardId,
         kind: pending.kind,
         sessionHash: pending.sessionHash,
@@ -262,7 +286,7 @@ export class Authentication {
       loginProfile: verified ? { name: verified.name, email: verified.email || "", school: verified.school || "" } : null,
       googleDriveAccount: drive ? { name: drive.name, email: drive.email } : null } };
   }
-  finish(boardId, code, verifier) {
+  finish(boardId, code, verifier, proofMethod = "legacy-verifier") {
     // 四種失敗不可再共用同一訊息；代碼只描述檢查結果，不公開憑證或身分。
     const reject = (reason, message, checks = {}) => {
       this.diagnostics.record("handoff-rejected", { ...checks, reason });
@@ -277,12 +301,15 @@ export class Authentication {
       codeShape: /^[a-f0-9]{64}$/.test(code),
       ...(r ? { ownerSetup: r.ownerSetup === true,
         boardMatch: r.boardId === boardId,
-        proofMatch: digest(verifier) === r.verifierHash } : {}),
+        browserCookieMode: r.proofMethod === "browser-cookie-v1",
+        proofMatch: (r.proofMethod || "legacy-verifier") === proofMethod && digest(verifier) === r.verifierHash } : {}),
     };
     if (!r)
       reject("NTPC-H01", "登入交接資料不存在、已使用或已過期。", checks);
     if (!checks.boardMatch)
       reject("NTPC-H02", "登入交接的課程與目前頁面不一致。", checks);
+    if (proofMethod === "browser-cookie-v1" && !verifier)
+      reject("NTPC-B01", "瀏覽器未保留本次登入 Cookie，請由桌面重新開始。", checks);
     if (!checks.proofMatch)
       reject("NTPC-H03", "登入交接的瀏覽器驗證資料不一致。", checks);
     this.store.remove("handoff", key);

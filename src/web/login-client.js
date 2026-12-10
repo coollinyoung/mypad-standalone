@@ -1,7 +1,7 @@
 /**
  * 【繁體中文註解版】新北入口與登入狀態機
  * checking、idle、preparing、redirecting、finishing、signedIn 控制按鈕文字與可見性；登入成功後整個登入區隱藏。
- * generation 防止舊登入請求在登出後重新接管畫面。PKCE verifier 先保存並確認寫入，再前往 新北官方頁面。
+ * generation 防止舊登入請求在登出後重新接管畫面。新版由服務端 HttpOnly Cookie 綁定瀏覽器；舊入口仍嚴格驗證 verifier。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
 // 每個提供者只按一次即可直接前往官方頁面，不再出現第二個繼續登入按鈕。
@@ -34,7 +34,8 @@ export function setupLogin({
     generation = 0,
     destination,
     provider = "ntpc",
-    providers = { ntpc: true };
+    providers = { ntpc: true },
+    browserCookieMode = false;
   const initialHash = new URLSearchParams(window.location.hash.slice(1));
   let ownerSetup = initialHash.get("ntpcSetup");
   if (ownerSetup) {
@@ -89,7 +90,7 @@ export function setupLogin({
     $("loginFallback").open = false;
   }
   /**
-   * begin — 點一次就準備登入並導向新北。先建立可導向目標，再保存 verifier、flush 儲存、向伺服器取得授權網址；每個 await 後核對代次以防取消後繼續。
+   * begin — 點一次就準備登入並導向新北。新版 RPC 檢查瀏覽器實際送回的 Cookie，分頁僅暫存活動目的地；每個 await 後核對代次以防取消後繼續。
    */
   async function begin(selectedProvider = "ntpc", linking = false) {
     if (
@@ -104,26 +105,33 @@ export function setupLogin({
     show("preparing");
     try {
       destination = launch();
-      const verifier = id();
-      pending.set({
+      const verifier = browserCookieMode ? null : id();
+      const context = {
         verifier,
         at: now(),
         wordcloud: target(),
         linking,
         ownerSetup,
-      });
+      };
+      if (browserCookieMode) {
+        // 新流程的身分持有證明由 HttpOnly Cookie 保存。分頁儲存只留活動目的地，
+        // 即使被清除也不能影響 Cookie 的服務端比對，更不能當作登入成功的證明。
+        try { pending.set(context); } catch {}
+      } else pending.set(context);
       await flush();
       if (request !== generation) return;
-      const challenge = await digest(verifier);
+      const challenge = browserCookieMode ? null : await digest(verifier);
       if (request !== generation) return;
       const view = home() ? "home" : "board";
-      const r = await api("beginNtpcLogin", challenge, view, ownerSetup);
+      const r = browserCookieMode
+        ? await api("beginNtpcBrowserLogin", view, ownerSetup)
+        : await api("beginNtpcLogin", challenge, view, ownerSetup);
       if (request !== generation) return;
       show("redirecting");
       await destination.navigate(r.url);
       if (request !== generation) return;
       destination = null;
-      show("idle");
+      // location.assign 啟動導頁後仍可能停留片刻；保持鎖定，避免再次發起登入。
       tell("已開啟新北市教育帳號登入頁，請完成驗證。");
     } catch (e) {
       if (request === generation) {
@@ -134,7 +142,7 @@ export function setupLogin({
     }
   }
   /**
-   * finish — 使用短期交接碼及原 verifier 交換 MyPad session，清除待登入資料後載入看板。不能只因回到頁面就假設已登入。
+   * finish — 使用短期交接碼與瀏覽器 Cookie（舊入口為 verifier）交換 MyPad session，清除待登入資料後載入看板。不能只因回到頁面就假設已登入。
    */
   async function finish(code) {
     if (phase === "finishing") return;
@@ -142,13 +150,15 @@ export function setupLogin({
     cancel();
     show("finishing");
     try {
-      const p = pending.get();
-      if (!p?.verifier || !Number.isFinite(p.at) || now() - p.at > 600000)
+      const p = pending.get() || {};
+      if (!browserCookieMode && (!p.verifier || !Number.isFinite(p.at) || now() - p.at > 600000))
         throw {
           message:
             "找不到本次登入資料或已逾時 [NTPC-C01]，請在原分頁重新登入。首次建立教學空間，請回到桌面 MyPad，重新按「使用新北帳號建立教學空間」。",
         };
-      let r = await api("finishLogin", code.trim(), p.verifier);
+      let r = browserCookieMode
+        ? await api("finishNtpcBrowserLogin", code.trim())
+        : await api("finishLogin", code.trim(), p.verifier);
       if (request !== generation) return;
       if (r.migrationPending) {
         pending.clear();
@@ -202,8 +212,9 @@ export function setupLogin({
     signedIn,
     showLogin: () => show("idle"),
     unavailable: () => show("unavailable"),
-    configure(value) {
+    configure(value, useBrowserCookie = false) {
       providers = value || { ntpc: true };
+      browserCookieMode = useBrowserCookie === true;
       show(phase);
     },
     hasOwnerSetup: () => !!ownerSetup,

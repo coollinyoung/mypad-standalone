@@ -2290,7 +2290,7 @@ async function init() {
   }
   try {
     const info = await api("getPublicInfo");
-    loginUI.configure(info.loginProviders);
+    loginUI.configure(info.loginProviders, info.ntpcBrowserLogin === true);
     const hasLoginReturn = new URLSearchParams(location.hash.slice(1)).has("login");
     // 尚未建立空間也須處理回跳，才能在分頁資料遺失時顯示正確的重試指引。
     if (!info.ready && !loginUI.hasOwnerSetup() && !hasLoginReturn) {

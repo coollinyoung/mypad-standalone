@@ -6,10 +6,10 @@
 const stages = new Set([
   "service-start", "desktop-setup", "request-created", "callback-verified",
   "handoff-created", "handoff-rejected", "handoff-accepted", "owner-created",
-  "session-created",
+  "session-created", "browser-rejected",
 ]);
-const reasons = new Set(["NTPC-H01", "NTPC-H02", "NTPC-H03", "NTPC-H04"]);
-const flags = ["ownerSetup", "recordFound", "boardMatch", "proofMatch", "codeShape"];
+const reasons = new Set(["NTPC-H01", "NTPC-H02", "NTPC-H03", "NTPC-H04", "NTPC-B01"]);
+const flags = ["ownerSetup", "recordFound", "boardMatch", "proofMatch", "codeShape", "browserCookieMode"];
 const lifetime = 24 * 60 * 60 * 1000;
 const limit = 48;
 function clean(event, now) {
