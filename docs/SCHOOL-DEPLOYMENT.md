@@ -1,25 +1,25 @@
 # 資訊組統一派送｜新北專用版
 
-## HTTPS 候選版補充（v1.0.14-rc.4）
+## v1.0.14：預設 HTTPS
 
-Windows 預設改用 HTTPS 43110；教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。每次安裝仍清除本機資料及 TLS 憑證，先匯出外部 ZIP；重裝後需重新派送信任。120 項非瀏覽器測試通過，Windows 原生信任與真人 HTTPS 待驗收。以下 v1.0.13 正式操作與 HTTP 描述僅適用舊正式包。
+教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。每次安裝仍清除本機資料及 TLS 憑證，先匯出外部 ZIP；重裝後需重新派送信任。Windows 原生信任與真人 HTTPS 待現場驗收，正式發布不代表已完成全校驗收。
 
-[v1.0.13 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13)，尚未完成校方派送系統及第二台實體 Windows 靜默安裝驗收。打包啟動測試不等於全校派送通過。
+[v1.0.14 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14)，尚未完成校方派送系統及第二台實體 Windows 靜默安裝驗收。打包啟動測試不等於全校派送通過。
 
 只派送一致版本的 EXE，不派送教師資料庫、登入狀態或憑證。沿用 `tw.mypad.standalone` 與原資料路徑。
 
 NSIS 支援以下參數，已核對本專案 electron-builder 範本：
 
 ```powershell
-& '.\MyPad-Standalone-Setup-1.0.13-x64.exe' /S /allusers
+& '.\MyPad-Standalone-Setup-1.0.14-x64.exe' /S /allusers
 ```
 
-以系統管理員或 SYSTEM 執行，`/S` 大寫。安裝結束不啟動 MyPad，不在 SYSTEM 帳號建立教師資料。教師日後點桌面捷徑，第一次完成新北官方驗證即可。
+以系統管理員或 SYSTEM 執行，`/S` 大寫。安裝結束不啟動 MyPad，不在 SYSTEM 帳號建立教師資料。教師日後點桌面捷徑，先在「HTTPS 連線」由本人核對並信任憑證，再完成新北官方驗證。
 
 也可用 [Deploy-MyPad.ps1](../tools/Deploy-MyPad.ps1)，提供安裝檔及實際 SHA-256。使用中時腳本停止派送，避免中斷授課；請安排維護時段、先備份並結束程式。
 
 ```powershell
-.\tools\Deploy-MyPad.ps1 -InstallerPath '.\MyPad-Standalone-Setup-1.0.13-x64.exe' -ExpectedSha256 'SHA256SUMS.txt 中安裝檔的64位校驗值'
+.\tools\Deploy-MyPad.ps1 -InstallerPath '.\MyPad-Standalone-Setup-1.0.14-x64.exe' -ExpectedSha256 'SHA256SUMS.txt 中安裝檔的64位校驗值'
 ```
 
 腳本不修改防火牆。資訊組用既有 GPO／MDM 原則建立僅限授課網段的 TCP 43110 入站規則，不開放公網。Wi-Fi 必須允許裝置互連。安裝檔未簽章，須符合校方軟體信任政策。
@@ -32,6 +32,12 @@ NSIS 支援以下參數，已核對本專案 electron-builder 範本：
 
 ## 派送包內容
 
-[下載資訊組派送 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.13/MyPad-NTPC-IT-Deployment-1.0.13.zip)，解壓縮後先讀「先讀我.html」。包含同版 EXE、tools/Deploy-MyPad.ps1、安裝／派送／轉換／驗證及 AI 接手文件、內部 SHA256SUMS.txt。Release 外層 SHA256SUMS.txt 另列整個 ZIP 校驗碼。
+[下載資訊組派送 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.14/MyPad-NTPC-IT-Deployment-1.0.14.zip)，解壓縮後先讀「先讀我.html」。包含同版 EXE、tools/Deploy-MyPad.ps1、安裝／派送／轉換／驗證及 AI 接手文件、內部 SHA256SUMS.txt。Release 外層 SHA256SUMS.txt 另列整個 ZIP 校驗碼。
 
 先在一台校內測試電腦執行，再以教師 Windows 帳號開啟、完成官方驗證，並從另一台學生裝置加入及投稿。實際校內驗收通過後再擴大派送；不要把使用者資料目錄一併派送。
+
+## HTTPS 憑證派送
+
+安裝檔不包含共用根憑證或私鑰；每個教師使用者資料目錄首次啟動自行產生 CA。教師匯出 `.cer` 後，資訊組核對指紋，再依校方政策派送該主機的公開根憑證至授課裝置；不要複製 TLS 私鑰或教師 userData。
+
+重裝會換根，必須更新學生信任。解除安裝只移除目前執行使用者中已記錄的同一根；其他使用者、GPO 與手機的信任需另外移除。先依 [HTTPS 指南](HTTPS.md) 在一台師生裝置驗收，再擴大派送。派送腳本不自動修改憑證信任。

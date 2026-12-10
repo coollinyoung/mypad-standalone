@@ -14,5 +14,5 @@ if (Get-Process -Name 'MyPad Standalone' -ErrorAction SilentlyContinue) { throw 
 Write-Warning '本次安裝會清除本機各使用者的 MyPad 課程、資料庫、附件及登入資料。請確認需要的課程已匯出至外部 ZIP 或 Drive。'
 $installJob = Start-Process -FilePath $resolvedInstaller -ArgumentList @('/S','/allusers') -WindowStyle Hidden -Wait -PassThru
 if ($installJob.ExitCode -notin @(0,3010)) { throw "安裝未完成，結束碼：$($installJob.ExitCode)" }
-Write-Output "MyPad 安裝完成（結束碼 $($installJob.ExitCode)）。請教師從桌面開啟。"
+Write-Output "MyPad 安裝完成（結束碼 $($installJob.ExitCode)）。請教師從桌面開啟，在 HTTPS 連線核對並信任公開憑證；學生裝置信任另依校方政策派送。"
 exit $installJob.ExitCode

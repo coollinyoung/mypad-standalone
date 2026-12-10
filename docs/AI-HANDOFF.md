@@ -4,11 +4,15 @@
 
 接手入口：[完整 AI 接手提示詞](AI-HANDOFF-PROMPT.md)。2026-12-10 已將最新完整版本存入該文件，包含必讀網址、既有驗收與限制、11 項簡報刪除要求，以及雲端版不可改動的範圍。README 同步指向這份完整提示詞；本手冊保留較詳細的技術紀錄。
 
-## 最新候選版 v1.0.14-rc.4
+## 目前正式版 v1.0.14
 
-2026-12-10：修正首頁三個帳號按鈕重疊，預設 Windows HTTPS 43110，新增管理視窗「HTTPS 連線」。120 項非瀏覽器測試通過；CUA 桌機 1920×1080 與 390×844 確認間距 14px。新使用者截圖顯示教師首頁，但沒有版本識別，不視為特定版家中完成驗收。Windows 原生信任與真人 HTTPS 待測；學生真人跨裝置依要求略過。正式版／雙配色簡報／派送包仍維持 v1.0.13。
+本次發布核對：重新執行 120／120 非瀏覽器測試；NSIS x64 建置及封裝 117 個檔案一致性通過。雙配色 30 頁 CUA 逐頁檢查及手機寬度檢查完成，新增兩頁 HTTPS 操作。資訊組 ZIP 加入 HTTPS 與登入診斷文件；`tools/verify-release-content.mjs` 負責四份 ZIP 靜態校驗。`tools/publish.mjs` 改為草稿上傳、分段下載校驗後公開，正式版 prerelease=false；既有已公開版本不得覆寫。
 
-先讀 [HTTPS.md](HTTPS.md)、[rc.4 發行紀錄](releases/v1.0.14-rc.4.md)、[VALIDATION.md](VALIDATION.md)。`src/desktop/tls-manager.cjs` 產生每台主機自己的 CA／網站憑證，safeStorage 加密私鑰、只匯出公開 DER `.cer`。網站證書 90 天、根 5 年，網卡變更或剩餘 <30 天時換發網站憑證，保留同根；根過期／損壞不得靜默換根或降級 HTTP。外部 tls-cert.pem／tls-key.pem 保留。`tls-trust.cjs` 僅在原生本人確認後加入 CurrentUser Root；精確信任標記供清理器移除本使用者同一憑證。其他使用者／手機／GPO 信任由資訊組移除；不得宣稱跨裝置自動清除。
+正式下載與交付入口均指向 v1.0.14；下文 rc.2／rc.3／rc.4、v1.0.13 及 28／29 頁描述均為歷史，不能當作目前發布狀態。實際發布結果仍須核對 GitHub Release、標籤與 main。
+
+2026-12-10：修正首頁三個帳號按鈕重疊，預設 Windows HTTPS 43110，新增管理視窗「HTTPS 連線」。120 項非瀏覽器測試通過；CUA 桌機 1920×1080 與 390×844 確認間距 14px。新使用者截圖顯示教師首頁，但沒有版本識別，不視為特定版家中完成驗收。Windows 原生信任與真人 HTTPS 待測；學生真人跨裝置依要求略過。使用者已明確要求正式發布 v1.0.14；安裝程式、派送包、雙配色 30 頁簡報、三份離線包與 AI 文件一併同步。正式發布不擴張驗收範圍。
+
+先讀 [HTTPS.md](HTTPS.md)、[正式發行紀錄](releases/v1.0.14.md)與[最終交付清單](FINAL-DELIVERY-v1.0.14.md)、[VALIDATION.md](VALIDATION.md)。`src/desktop/tls-manager.cjs` 產生每台主機自己的 CA／網站憑證，safeStorage 加密私鑰、只匯出公開 DER `.cer`。網站證書 90 天、根 5 年，網卡變更或剩餘 <30 天時換發網站憑證，保留同根；根過期／損壞不得靜默換根或降級 HTTP。外部 tls-cert.pem／tls-key.pem 保留。`tls-trust.cjs` 僅在原生本人確認後加入 CurrentUser Root；精確信任標記供清理器移除本使用者同一憑證。其他使用者／手機／GPO 信任由資訊組移除；不得宣稱跨裝置自動清除。
 
 TLS 在 userData/tls，位於 data/ 外，不進課程 ZIP。正常重啟／ZIP 還原維持本機憑證；每次安裝清除並產生新 CA，需重新派送學生信任。私人 IP 沒有公開信任鏈，不承諾所有陌生手機免設定；不能略過瀏覽器警告或匯出私鑰。Google Drive 的桌面 loopback 回跳保持原流程。沒有改動雲端版，也沒有將合成驗收或 Node HTTPS 冒充真人瀏覽器驗收。
 
@@ -34,7 +38,7 @@ Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop
 
 ## rc.2 安裝阻擋與診斷按鈕位置
 
-使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示，rc.3 沿用；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。現在先核對左下角候選版版本（最新 v1.0.14-rc.4），再做真人重試。rc.2 已收到家中診斷，不應再說尚無資料；rc.3 家中驗收未確認。
+使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示，rc.3 沿用；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。現在先核對左下角版本（目前正式版 v1.0.14），再做真人重試。rc.2 已收到家中診斷，不應再說尚無資料；rc.3 家中驗收未確認。
 
 ## 簡報刪除清單（不得自行恢復）
 
@@ -43,7 +47,7 @@ Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop
 兩套簡報為「霧藍・光白」與「墨綠・米金」，共用：
 docs/installation/content.js
 
-目前都是 28 頁。歷史文件中的 29 頁是初次發布時的驗收紀錄，不能當作目前頁數。
+目前都是 30 頁，新增教師與學生 HTTPS 憑證兩頁。歷史 28／29 頁不能當作目前頁數。
 
 使用者已明確要求刪除以下簡報內容，後續不得自行恢復：
 
@@ -137,8 +141,8 @@ Drive 僅要求 drive.file。自動建立／重用實際授權教師擁有且可
 
 npm ci → npm run build → npm test。npm run pack／dist 檢查桌面用戶端，建置時隨包提供發布者原生用戶端識別設定；不能包含使用者權杖、Web 私密用戶端或資料庫。Windows NSIS 未簽章，依校方信任政策使用。
 
-tools/build-guides.mjs 產生雙配色；tools/slides-smoke.mjs／docs-smoke.mjs 檢查；tools/package-it.mjs 和 package-guide.mjs 可指定獨立輸出目錄，verify-offline-guides.mjs 實際解壓離線驗證。tools/publish.mjs 要求遠端 main 與 HEAD 一致，逐檔 SHA-256；--draft-only 不公開。git credential 只能記憶體使用，禁止輸出。
+tools/build-guides.mjs 產生雙配色；tools/package-it.mjs 和 package-guide.mjs 可指定獨立輸出目錄。tools/verify-release-content.mjs 做 ZIP 靜態一致性校驗，版面另以允許的瀏覽器工具查看；既有 slides-smoke／docs-smoke／verify-offline-guides 使用 Playwright，只能在允許該方式的環境執行。本次 CUA 檢查本機靜態網站，不等於 file:// 斷網驗收。tools/publish.mjs 要求遠端 main 與 HEAD 一致，逐檔下載 SHA-256 後公開；--draft-only 不公開。git credential 只能記憶體使用，禁止輸出。
 
-派送支援 /S /allusers；不以 SYSTEM 啟動教學程式。安裝結束不自動執行。資訊組限定授課網段及防火牆；不要把 HTTP 服務轉送公網。
+派送支援 /S /allusers；不以 SYSTEM 啟動教學程式。安裝結束不自動執行。資訊組限定授課網段及防火牆，另處理各主機公開憑證的裝置信任；不要把授課服務轉送公網。
 
 **雲端 mypad、github-workshop-publish 與雲端安裝工具不可改動；ilovecoollin 雲端測試已停止。** 本機 GitHub 僅為程式／教學／下載，不是登入中繼。
