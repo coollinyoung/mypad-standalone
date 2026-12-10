@@ -4,6 +4,11 @@ contextBridge.exposeInMainWorld(
   "desktop",
   Object.freeze({
     state: () => ipcRenderer.invoke("state"),
+    updateState: () => ipcRenderer.invoke('update-state'),
+    checkUpdate: () => ipcRenderer.invoke('update-check'),
+    downloadUpdate: () => ipcRenderer.invoke('update-download'),
+    installUpdate: () => ipcRenderer.invoke('update-install'),
+    updateBackups: () => ipcRenderer.invoke('update-backups'),
     trustHttps: () => ipcRenderer.invoke("trust-https"),
     exportHttps: () => ipcRenderer.invoke("export-https"),
     copyLoginDiagnostics: () => ipcRenderer.invoke("copy-login-diagnostics"),

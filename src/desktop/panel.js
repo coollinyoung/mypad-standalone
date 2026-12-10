@@ -16,13 +16,14 @@ async function run(button, fn) {
   try {
     await fn();
   } catch (e) {
-    tell(e.message || "操作未完成", true);
+    tell((e.message || "操作未完成").replace(/^Error invoking remote method '[^']+': Error: /, ''), true);
   } finally {
     button.disabled = false;
   }
 }
 async function reload() {
   state = await window.desktop.state();
+  showUpdate(await window.desktop.updateState());
   $("version").textContent = "v" + state.version + " · Windows 11";
   $("httpsStatus").textContent = state.https?.mode === 'external' ? '使用學校提供的 HTTPS 憑證，信任設定請洽資訊組。' : state.https?.trusted ? '目前 Windows 使用者已信任此 MyPad。' : '尚未信任此 MyPad，請先完成一次憑證確認。';
   $("httpsFingerprint").textContent = state.https?.fingerprint || '';
@@ -189,4 +190,17 @@ for (const id of ["restore", "restoreFolder"])
       tell("已取消還原，目前資料未變更。");
     });
 reload().catch((e) => tell(e.message, true));
+function showUpdate(value) {
+  $('updateStatus').textContent = value.message;
+  $('downloadUpdate').hidden = value.phase !== 'available';
+  $('installUpdate').hidden = value.phase !== 'ready';
+}
+for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).onclick = () => run($(id), async () => {
+  if (id === 'checkUpdate') $('updateStatus').textContent = '正在檢查正式更新…';
+  if (id === 'downloadUpdate') $('updateStatus').textContent = '正在下載並校驗，可以繼續上課…';
+  for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = true;
+  try { const result = await window.desktop[id](); if (result?.canceled) tell('已保留課程連線，可稍後更新。'); }
+  finally { showUpdate(await window.desktop.updateState()); for (const name of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(name).disabled = false; }
+});
+$('updateBackups').onclick = () => run($('updateBackups'), () => window.desktop.updateBackups());
 window.addEventListener("focus", () => reload().catch(() => {}));

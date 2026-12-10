@@ -1,5 +1,6 @@
 /** LAN 入口（Windows 預設 HTTPS）。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
 import express from "express";
+import { maintenanceGate } from './maintenance.mjs';
 import http from "node:http";
 import https from "node:https";
 import { networkInterfaces } from "node:os";
@@ -79,6 +80,7 @@ export async function startServer({
   const presentationDrive = new PresentationDrive(presentations, drive);
   const previews = new LinkPreviews();
   const app = express();
+  const maintenance = maintenanceGate(app, () => drive.jobs.size || drive.starting.size || drive.imports.size || presentationDrive.busy.size);
   app.disable("x-powered-by");
   const server = tls ? https.createServer(tls, app) : http.createServer(app);
   server.requestTimeout = 120000;
@@ -459,6 +461,8 @@ export async function startServer({
   timer.unref();
   return {
     store,
+    prepareUpdate: () => maintenance.drain(),
+    cancelUpdate: () => maintenance.resume(),
     boards,
     auth,
     drive,

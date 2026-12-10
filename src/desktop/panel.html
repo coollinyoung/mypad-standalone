@@ -17,7 +17,8 @@
         <button data-panel="classroom" class="selected">教學空間</button
         ><button data-panel="https">HTTPS 連線</button
         ><button data-panel="migration">舊帳號轉換</button
-        ><button data-panel="storage">資料與備份</button>
+        ><button data-panel="storage">資料與備份</button
+        ><button data-panel="updates">軟體更新</button>
       </nav>
       <div class="aside-bottom">
         <button id="help" class="subtle">安裝與使用說明</button>
@@ -94,7 +95,7 @@
           <p class="hint">Windows：安裝至「目前使用者 → 受信任的根憑證授權單位」。iPhone／iPad：安裝描述檔後，至「設定 → 一般 → 關於本機 → 憑證信任設定」啟用完整信任。Android：由裝置的安全性／憑證設定安裝 CA；路徑依機型與校方管理政策而異。</p>
           <p class="hint">無法安裝憑證的裝置請洽資訊組；不要略過瀏覽器警告。裝置信任完成後，使用上方教學空間的 HTTPS 網址／QR 碼。</p>
           <code id="httpsFingerprint" style="overflow-wrap:anywhere"></code>
-          <p class="hint">一般重新啟動與 ZIP 還原保留本機憑證。重新安裝會清除並重建憑證，學生裝置需重新信任；舊憑證請由資訊組或裝置本人移除。</p>
+          <p class="hint">一般重新啟動與 ZIP 還原保留本機憑證。明確重設會清除並重建憑證，學生裝置需重新信任；舊憑證請由資訊組或裝置本人移除。</p>
         </article>
       </section>
       <section id="migration" class="panel" hidden>
@@ -142,7 +143,7 @@
         <article class="card">
           <h2>資料位置</h2>
           <code id="dataDirectory"></code>
-          <p>安裝、重新安裝與解除安裝會清除本機資料。需要保留課程，請先匯出 ZIP 至其他資料夾或 Drive；平常關閉再開啟仍保留。</p>
+          <p>v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入設定與 HTTPS 憑證；更新前自動備份。只有明確選擇「重設」或解除安裝才清除本機資料及內部備份。外部 ZIP 與 Drive 備份不刪除。 詳細操作請開啟「軟體更新」。</p>
           <button id="openData" class="secondary">開啟資料資料夾</button>
         </article>
         <div class="grid">
@@ -168,6 +169,22 @@
             </details>
           </article>
         </div>
+      </section>
+      <section id="updates" class="panel" hidden>
+        <header><p class="eyebrow">READY WHEN YOU ARE</p><h1>更新，照您的步調。</h1>
+          <p class="lead">課程、附件、登入設定與 HTTPS 憑證繼續保留。</p></header>
+        <article class="card"><h2>取得最新正式版</h2>
+          <p id="updateStatus" role="status">由老師決定何時檢查、下載與更新。</p>
+          <div class="row"><button id="checkUpdate" class="primary">檢查更新</button>
+            <button id="downloadUpdate" class="secondary" hidden>下載新版</button>
+            <button id="installUpdate" class="primary" hidden>結束授課並更新</button></div>
+          <p class="hint">檢查與下載不會關閉看板。下載完成後可繼續上課；只有按下更新並確認，才會停止學生連線。更新完成會重新開啟管理視窗。</p>
+        </article>
+        <article class="card"><h2>先備份，再更新</h2>
+          <p>安裝器在替換程式前建立並校驗本機復原點。備份未完成就停止，原程式與資料保留。</p>
+          <button id="updateBackups" class="secondary">開啟更新前備份</button>
+          <p class="hint">復原點供同一台電腦檢修，包含私人授權資料，請勿分享。換電腦仍請使用完整 ZIP。只有安裝時明確選擇重設或解除安裝才清除資料及內部備份。</p>
+        </article>
       </section>
       <p id="message" class="message" role="status" aria-live="polite"></p>
     </main>

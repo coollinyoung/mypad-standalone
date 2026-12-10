@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.17";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.18";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.17/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.18/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.17 正式版　／　2026.12.10</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.18 正式版　／　2026.12.10</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,15 +57,15 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.17 正式版；每次安裝會重設本機資料",
+    "v1.0.18 正式版；更新保留課程與設定",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.17；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.18；資訊組可協助核對 SHA-256。",
         ],
-        ["執行安裝", "每次安裝會清除本機資料；需要舊課程，先另存 ZIP 再安裝。"],
+        ["執行安裝", "一般安裝保留資料；更新前自動備份，不要先解除安裝。"],
       ]),
       '<div class="diagram"><p class="label">官方下載</p><h3>先安裝，再開啟教學空間</h3><div class="actions">' +
         external(RELEASE, "開啟 Release ↗", "button") +
@@ -90,10 +90,10 @@ const SLIDES = [
   section(
     "HTTPS",
     "03　信任教師電腦的 HTTPS 憑證",
-    "首次做一次；平常重開程式會沿用，重新安裝需再確認",
+    "首次做一次；重新啟動與一般更新沿用原憑證",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.17，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.18，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -110,7 +110,7 @@ const SLIDES = [
         ["透過校方管道分發", "核對 SHA-256 指紋後，由資訊組協助安裝至學生裝置。"],
         ["再開班級 QR 碼", "確認 HTTPS 無憑證警告，再用自己的新北帳號登入加入。"],
       ]),
-      '<div class="diagram"><p class="label">DEVICE TRUST</p><h3>依裝置完成設定</h3><p><b>Windows</b>：目前使用者 → 受信任的根憑證授權單位。</p><p><b>iPhone／iPad</b>：安裝描述檔後，再啟用憑證完整信任。</p><p><b>Android</b>：由資訊組依機型安裝 CA 憑證。</p>' + note("只分發公開 .cer。老師電腦重裝或換機後，學生需信任新憑證。") + '</div>',
+      '<div class="diagram"><p class="label">DEVICE TRUST</p><h3>依裝置完成設定</h3><p><b>Windows</b>：目前使用者 → 受信任的根憑證授權單位。</p><p><b>iPhone／iPad</b>：安裝描述檔後，再啟用憑證完整信任。</p><p><b>Android</b>：由資訊組依機型安裝 CA 憑證。</p>' + note("只分發公開 .cer。老師電腦重設或換機後，學生需信任新憑證。") + '</div>',
     ),
   ),
   section(
@@ -133,21 +133,21 @@ const SLIDES = [
   ),
   section(
     "安裝",
-    "重新安裝，全新開始或匯入備份",
-    "安裝會清除舊資料；需要原課程，先另存完整 ZIP",
+    "更新沿用課程，重設才全新開始",
+    "首次升級直接執行新版安裝器，不要先解除安裝",
     split(
       steps([
-        ["安裝前先另存 ZIP", "匯出到其他資料夾或 Drive，確認成功後結束 MyPad。"],
+        ["更新前結束授課", "確認投稿完成，再結束 MyPad；安裝器會自動備份。"],
         [
-          "安裝後是全新環境",
-          "預設沒有舊課程；如需原課程，從「資料與備份」匯入 ZIP。",
+          "一般更新保留資料",
+          "不勾選重設，即可沿用原課程、附件與有效登入設定。",
         ],
         [
-          "重新登入並核對課程",
+          "更新後核對課程",
           "使用原新北身分；未綁定者由管理程式完成舊帳號轉換。",
         ],
       ]),
-      '<div class="diagram"><p class="label">資料是否保留</p><ul class="checklist"><li>平常關閉再開啟：保留</li><li>安裝／重新安裝／移除：清除本機資料</li><li>外部 ZIP 與 Drive 備份：保留，由您決定是否匯入</li></ul></div>',
+      '<div class="diagram"><p class="label">資料是否保留</p><ul class="checklist"><li>平常關閉再開啟：保留</li><li>一般更新：保留並先備份</li><li>明確重設／移除：清除本機資料</li><li>外部 ZIP 與 Drive 備份：保留，由您決定是否匯入</li></ul></div>',
     ),
   ),
   section(
@@ -161,7 +161,7 @@ const SLIDES = [
           "由資訊組準備同版本安裝程式與派送腳本。",
         ],
         ["安排維護時段", "先備份、結束 MyPad；腳本在程式使用中會拒絕派送。"],
-        ["管理員執行安裝", "先另存各教師備份；/S /allusers 會清除全機 MyPad 資料。"],
+        ["管理員執行安裝", "一般更新保留各教師資料並先備份；請安排所有教師結束授課。"],
       ]),
       '<div class="diagram"><p class="label">派送前要知道</p><p>不同 Windows 使用者有自己的資料；相同帳號共用教學空間。</p><p>派送程式，不派送教師資料庫、登入狀態或備份。</p></div>',
     ),
@@ -416,7 +416,7 @@ const SLIDES = [
       ]),
       '<div class="diagram"><p class="label">資料位置</p><p><code>%APPDATA%/MyPad Standalone/data</code></p>' +
         note(
-          "安裝與解除安裝會清除 MyPad 本機資料，包含資料庫、附件及登入資料；平常關閉再開啟仍保留。外部 ZIP 與 Drive 備份不會刪除。",
+          "一般更新保留資料並自動備份；只有明確重設與解除安裝清除本機資料。外部 ZIP 與 Drive 備份保留。",
         ) +
         "</div>",
     ),
@@ -424,7 +424,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.17 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.18 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -529,8 +529,29 @@ const SLIDES = [
         ["投影或傳送課後連結", "學員可用手機行動網路下載 ZIP，再解壓縮閱讀。"],
         ["停止 Drive 連結分享", "公開連結失效，私人檔案保留在老師 Drive。"],
       ]),
-      '<div class="diagram"><p class="label">AFTER CLASS</p><h3>一份教材 ZIP，一個下載連結</h3><p>不公開原課程資料夾、資料庫或整機備份。</p>' + note("Drive 分享不會隨本機七天期限自動結束；重裝前請先管理遠端分享。") + '</div>',
+      '<div class="diagram"><p class="label">AFTER CLASS</p><h3>一份教材 ZIP，一個下載連結</h3><p>不公開原課程資料夾、資料庫或整機備份。</p>' + note("Drive 分享不會隨本機七天期限自動結束；重設或移除前請先管理遠端分享。") + '</div>',
     ),
+  ),
+  section(
+    "線上更新",
+    "更新時間，由老師決定",
+    "桌面管理視窗 → 軟體更新",
+    steps([
+      ["先檢查、下載新版", "下載時可以繼續上課，原有看板照常使用。"],
+      ["下課後再按更新", "選擇「結束授課並更新」，確認後才停止學生連線。"],
+      ["自動備份，再完成安裝", "更新保留課程、附件、登入設定與 HTTPS 憑證，完成後開啟管理視窗。"],
+      ["第一次從 v1.0.17 升級", "直接使用新版安裝程式；不要先移除，不勾選重設。"],
+    ]),
+  ),
+  section(
+    "更新前備份",
+    "先留一份，再向前更新",
+    "備份不完整，更新就停止",
+    split(steps([
+      ["開啟更新前備份", "在桌面「軟體更新」查看這台電腦的復原點。"],
+      ["更新保留原課程", "不需重新匯入，也不會建立新的教師身分。過期的登入仍需本人重新登入。"],
+      ["重設與移除才清除", "兩者會刪除本機資料及內部備份；要帶走課程，先另存外部 ZIP 或 Drive。"],
+    ]), '<div class="diagram"><p class="label">CONTINUE YOUR TEACHING</p><h3>原課程，繼續使用</h3><p>本機復原點供原電腦修復；換機仍使用課程或完整 ZIP。</p>' + note("復原點含私人登入資料，請勿交給學員或公開分享。") + '</div>'),
   ),
   section(
     "帶走",
@@ -539,12 +560,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-Standalone-Setup-1.0.17-x64.exe",
+          DOWNLOAD + "MyPad-Standalone-Setup-1.0.18-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.17.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.18.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

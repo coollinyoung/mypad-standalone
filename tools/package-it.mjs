@@ -20,6 +20,7 @@ const files = [
   ["tools/Deploy-MyPad.ps1", "tools/Deploy-MyPad.ps1"],
   ...[
     "INSTALL",
+    "ONLINE-UPDATE",
     "HTTPS",
     "BOARD-HEADER-BACKGROUND",
     "LOGIN-DIAGNOSTICS",

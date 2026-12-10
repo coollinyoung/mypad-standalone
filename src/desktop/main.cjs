@@ -15,6 +15,8 @@ const { Worker } = require("node:worker_threads");
 const { teachingHomeUrl } = require("./launch-url.cjs");
 const { createTlsManager } = require("./tls-manager.cjs");
 const { trusted, installTrust } = require("./tls-trust.cjs");
+const { OnlineUpdate } = require('./online-update.cjs');
+const { spawn } = require('node:child_process');
 let window,
   service,
   pendingLaunch = false;
@@ -238,6 +240,58 @@ if (!app.requestSingleInstanceLock()) {
       };
     }
     handler("state", state);
+    const updater = new OnlineUpdate({ directory: path.join(app.getPath('userData'), 'updates'), current: app.getVersion(),
+      key: fs.readFileSync(path.join(__dirname, 'update-public.pem')), progress: text => window.webContents.send('backup-progress', text) });
+    const updateResult = path.join(app.getPath('userData'), 'update-result.json');
+    if (fs.existsSync(updateResult)) {
+      try {
+        const previous = JSON.parse(fs.readFileSync(updateResult, 'utf8').replace(/^\uFEFF/, ''));
+        updater.status = { phase: 'idle', message: previous.ok && previous.version === app.getVersion() ? '已完成更新至 v' + app.getVersion() + '，原課程與設定已保留。' : '上次更新未完成。原資料已保留，請檢查磁碟空間及是否仍有其他 MyPad，再重新檢查更新。' };
+      } catch { /* 損壞結果不影響課程或後續檢查。 */ }
+    }
+    handler('update-state', () => updater.status);
+    handler('update-check', () => updater.check());
+    handler('update-download', () => updater.download());
+    handler('update-backups', () => {
+      const folder = path.join(app.getPath('userData'), 'update-backups');
+      fs.mkdirSync(folder, { recursive: true }); return shell.openPath(folder);
+    });
+    handler('update-install', async () => {
+      if (!app.isPackaged || process.platform !== 'win32' || customData) throw Error('線上安裝僅適用已安裝的 Windows 版。自訂資料目錄請由資訊組備份後手動更新。');
+      const installer = updater.installer();
+      const answer = await dialog.showMessageBox(window, { type: 'question', title: '結束授課並更新',
+        buttons: ['繼續上課，稍後更新', '結束授課並更新'], defaultId: 0, cancelId: 0,
+        message: '現在結束學生連線並更新至 v' + updater.info.version + '？',
+        detail: '安裝器會先自動備份課程、附件、登入設定及 HTTPS 憑證，再保留資料更新。備份失敗就停止。更新期間請勿關機；上課中可選擇稍後。' });
+      if (answer.response !== 1) return { canceled: true };
+      // 對話框期間仍可授課，因此必須在本人確認後才鎖定寫入並重新校驗安裝檔。
+      backupBusy = true;
+      try {
+        updater.installer(); await service.prepareUpdate();
+        const scope = fs.readFileSync(path.join(path.dirname(process.execPath), 'mypad-install-scope.txt'), 'utf8').trim();
+        if (!['all', 'current'].includes(scope)) throw Error('無法確認安裝範圍，請改用新版安裝程式更新。');
+        const runner = path.join(path.dirname(installer), 'update-runner.ps1');
+        // UTF-8 BOM 避免 Windows PowerShell 5.1 誤讀中文註解；不修改執行原則。
+        fs.writeFileSync(runner, '\uFEFF' + fs.readFileSync(path.join(__dirname, 'update-runner.ps1'), 'utf8'));
+        const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+        // -Command 只讀取固定的本機 runner，所有參數以單引號正確跳脫，不使用 cmd。
+        const quote = value => "'" + String(value).replaceAll("'", "''") + "'";
+        const command = '& ([scriptblock]::Create([IO.File]::ReadAllText(' + quote(runner) + '))) ' +
+          ['-ParentId', process.pid, '-Installer', installer, '-ExpectedHash', updater.info.sha256, '-ExpectedSize', updater.info.bytes,
+            '-Executable', process.execPath, '-Scope', scope === 'all' ? 'allusers' : 'currentuser', '-Version', updater.info.version, '-ResultFile', updateResult,
+            '-LaunchArguments', process.argv.includes('--test-random-port') ? '--manage --test-random-port' : '--manage']
+            .map((value, index) => index % 2 === 0 ? value : quote(value)).join(' ');
+        const child = spawn(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(command, 'utf16le').toString('base64')],
+          // Windows PowerShell 在 DETACHED_PROCESS 下可能直接結束；隱藏視窗並 unref 即可跨越正常父程序退出。
+          { detached: false, stdio: 'ignore', windowsHide: true });
+        await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
+        child.unref();
+        await service.close(); service = null; clearInterval(tlsRefreshTimer);
+        backupBusy = false; app.isQuitting = true; app.quit();
+        return { updating: true };
+      } catch (e) { service?.cancelUpdate(); throw e; }
+      finally { backupBusy = false; }
+    });
     handler("trust-https", async () => ({ trusted: await ensureHttpsTrust() }));
     handler("export-https", async () => {
       const der = tlsManager.publicCertificate();
@@ -442,6 +496,8 @@ if (!app.requestSingleInstanceLock()) {
     handler("restore", () => restoreBackup());
     handler("restore-folder", () => restoreBackup(true));
     await window.loadFile(panel);
+    // 更新輔助程序以隱藏視窗啟動；介面就緒後明確呈現，避免 Windows 沿用隱藏旗標。
+    if (managementOnly) { window.show(); window.focus(); }
     // 桌面捷徑：服務就緒後直接進入網站；尚未設定任何登入方式時留在首次設定畫面。
     if (!managementOnly || pendingLaunch) {
       pendingLaunch = false;
