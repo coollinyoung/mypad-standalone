@@ -13,9 +13,12 @@ const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { Worker } = require("node:worker_threads");
 const { teachingHomeUrl } = require("./launch-url.cjs");
+const { createTlsManager } = require("./tls-manager.cjs");
+const { trusted, installTrust } = require("./tls-trust.cjs");
 let window,
   service,
   pendingLaunch = false;
+let tlsManager, refreshHttps, ensureHttpsTrust, tlsRefreshTimer;
 const managementOnly = process.argv.includes("--manage");
 let backupBusy = false;
 function backupJob(input) {
@@ -61,7 +64,8 @@ async function openTeachingSite() {
       return;
     }
     // 已有服務時直接開網站；不重啟伺服器，不中斷正在上課的學生。
-    await shell.openExternal(boardUrl());
+    refreshHttps();
+    if (await ensureHttpsTrust()) await shell.openExternal(boardUrl());
   } catch (error) {
     if (window) {
       if (window.isMinimized()) window.restore();
@@ -95,7 +99,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(async () => {
     const directory = path.join(app.getPath("userData"), "data");
-    const { startServer } = await import("../server/server.mjs");
+    const { startServer, lanAddresses } = await import("../server/server.mjs");
     const { loadDriveClient } = await import("../server/drive-client.mjs");
     const vault = {
       encrypt: (value) => {
@@ -106,12 +110,9 @@ if (!app.requestSingleInstanceLock()) {
       decrypt: (value) =>
         safeStorage.decryptString(Buffer.from(value, "base64")),
     };
-    let tls = null;
-    const cert = path.join(app.getPath("userData"), "tls-cert.pem"),
-      key = path.join(app.getPath("userData"), "tls-key.pem");
-    if (fs.existsSync(cert) && fs.existsSync(key))
-      tls = { cert: fs.readFileSync(cert), key: fs.readFileSync(key) };
     try {
+      tlsManager = createTlsManager(app.getPath("userData"), vault);
+      const tls = tlsManager.refresh(lanAddresses());
       service = await startServer({
         directory,
         // 隔離資料目錄可搭配隨機連接埠，打包測試不會占用教師正式的 43110。
@@ -132,6 +133,35 @@ if (!app.requestSingleInstanceLock()) {
       app.quit();
       return;
     }
+    let previousTls, trustChecked = 0, isTrusted = false;
+    refreshHttps = () => {
+      const tls = tlsManager.refresh(lanAddresses());
+      if (previousTls !== tls) { service.server.setSecureContext(tls); previousTls = tls; }
+    };
+    // 管理視窗收起時仍會為新網卡與即將到期的網站憑證更新 TLS；保留同一個根憑證。
+    tlsRefreshTimer = setInterval(() => {
+      if (!service) return;
+      try { refreshHttps(); } catch { /* 狀態頁／開啟看板會顯示具體錯誤，不降級為 HTTP。 */ }
+    }, 60000);
+    tlsRefreshTimer.unref();
+    function httpsStatus(force = false) {
+      if (tlsManager.mode === 'local' && (force || Date.now() - trustChecked > 15000)) {
+        isTrusted = trusted(tlsManager.publicCertificate()); trustChecked = Date.now();
+      }
+      return { ...tlsManager.status(), trusted: tlsManager.mode === 'local' ? isTrusted : null };
+    }
+    ensureHttpsTrust = async () => {
+      refreshHttps(); tlsManager.assertHost(boardUrl());
+      if (tlsManager.mode === 'external' || httpsStatus(true).trusted) return true;
+      const answer = await dialog.showMessageBox(window, {
+        type: 'question', buttons: ['稍後設定', '信任此 MyPad 憑證'], defaultId: 0, cancelId: 0,
+        title: '首次使用 HTTPS', message: '將這台 MyPad 的公開根憑證加入目前 Windows 使用者的信任清單？',
+        detail: '信任後瀏覽器才能驗證此電腦的 HTTPS。此根憑證可簽發網站憑證，其私鑰只加密保存在本機。請只信任您或學校管理的 MyPad。\nWindows 若再次詢問，請核對後確認；其他學生裝置需另行信任。\nSHA-256：' + tlsManager.status().fingerprint,
+      });
+      if (answer.response !== 1) return false;
+      installTrust(tlsManager, true);
+      return httpsStatus(true).trusted;
+    };
     if (
       !service.store.setting("shareOrigin") ||
       !service
@@ -174,6 +204,7 @@ if (!app.requestSingleInstanceLock()) {
         return work(...args);
       });
     function state() {
+      refreshHttps();
       const networks = service.lanNetworks();
       if (
         ![service.localUrl, ...networks.map((n) => n.url)].includes(
@@ -186,6 +217,7 @@ if (!app.requestSingleInstanceLock()) {
         );
       return {
         version: app.getVersion(),
+        https: httpsStatus(),
         ready: service.auth.ready(),
         owner: (() => {
           const owner = service.store.setting("owner");
@@ -206,11 +238,24 @@ if (!app.requestSingleInstanceLock()) {
       };
     }
     handler("state", state);
+    handler("trust-https", async () => ({ trusted: await ensureHttpsTrust() }));
+    handler("export-https", async () => {
+      const der = tlsManager.publicCertificate();
+      const chosen = await dialog.showSaveDialog(window, {
+        title: '匯出供學生與資訊組安裝的公開 HTTPS 憑證',
+        defaultPath: path.join(app.getPath('documents'), 'MyPad-HTTPS.cer'),
+        filters: [{ name: '公開根憑證（不含私鑰）', extensions: ['cer'] }],
+      });
+      if (chosen.canceled) return null;
+      fs.writeFileSync(chosen.filePath, der);
+      return { file: chosen.filePath, fingerprint: tlsManager.status().fingerprint };
+    });
     handler("copy-login-diagnostics", () => {
       clipboard.writeText(service.auth.diagnostics.report(app.getVersion(), service.auth.ready()));
       return true;
     });
     handler("setup-ntpc", async () => {
+      if (!await ensureHttpsTrust()) return { canceled: true };
       if (service.auth.ready()) {
         await shell.openExternal(boardUrl());
         return { existing: true };
@@ -221,12 +266,14 @@ if (!app.requestSingleInstanceLock()) {
       return { existing: false };
     });
     handler("prepare-migration", (sub) => {
+      refreshHttps(); tlsManager.assertHost(boardUrl());
       // 只回傳本機伺服器產生的短期連結，不接受任意外部 URL。
       return {
         url: service.auth.migrations.prepare(sub, new URL(boardUrl()).origin),
       };
     });
     handler("open-migration", async (sub) => {
+      if (!await ensureHttpsTrust()) return;
       await shell.openExternal(
         service.auth.migrations.prepare(sub, new URL(boardUrl()).origin),
       );
@@ -270,6 +317,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     handler("cancel-migration", (id) => service.auth.migrations.cancel(id));
     handler("choose-network", (url) => {
+      refreshHttps(); tlsManager.assertHost(url);
       if (![service.localUrl, ...service.lanUrls()].includes(url))
         throw Error("請選擇此電腦的網路位址");
       service.store.setSetting("shareOrigin", url);
@@ -434,6 +482,7 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
     if (service) {
+      clearInterval(tlsRefreshTimer);
       event.preventDefault();
       const current = service;
       service = null;

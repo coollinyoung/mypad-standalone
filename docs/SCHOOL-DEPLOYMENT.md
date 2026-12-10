@@ -1,5 +1,9 @@
 # 資訊組統一派送｜新北專用版
 
+## HTTPS 候選版補充（v1.0.14-rc.4）
+
+Windows 預設改用 HTTPS 43110；教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。每次安裝仍清除本機資料及 TLS 憑證，先匯出外部 ZIP；重裝後需重新派送信任。120 項非瀏覽器測試通過，Windows 原生信任與真人 HTTPS 待驗收。以下 v1.0.13 正式操作與 HTTP 描述僅適用舊正式包。
+
 [v1.0.13 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13)，尚未完成校方派送系統及第二台實體 Windows 靜默安裝驗收。打包啟動測試不等於全校派送通過。
 
 只派送一致版本的 EXE，不派送教師資料庫、登入狀態或憑證。沿用 `tw.mypad.standalone` 與原資料路徑。

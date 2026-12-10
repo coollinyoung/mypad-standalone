@@ -2,7 +2,7 @@
 
 Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑、完成新北官方驗證即可開始教學。學生從同一校園網路用電腦或手機瀏覽器登入自己的新北帳號。
 
-**登入修正候選版（2026-12-10）：[v1.0.14-rc.3](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.3)。** 家中 rc.2 的診斷已確認官方驗證成功、交接存在且課程一致，但瀏覽器持有證明不符（NTPC-H03）；使用者未重複點擊或重新整理。新版改由服務端 HttpOnly Cookie 綁定每次登入，保留官方簽章與一次性交接檢查。116 項非瀏覽器測試及私網瀏覽器合成登入／投稿／重整通過；**家中真人重試仍待回報，不是已確認解決的正式版**。請先讀[診斷操作與資料範圍](docs/LOGIN-DIAGNOSTICS.md)；一般下載／教學包仍為下方 v1.0.13。
+**HTTPS 與版面候選版（2026-12-10）：[v1.0.14-rc.4](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.4)。** 修正首頁三個帳號按鈕重疊；Windows 預設 HTTPS，每台電腦獨立憑證，提供本人確認信任與公開憑證匯出。**學生裝置需另外信任，不能免設定且無警告。** 120 項非瀏覽器測試、HTTPS 合成登入／重啟保存及桌機／手機寬度版面通過；原生信任與真人 HTTPS 尚待驗收。請讀 [HTTPS 操作說明](docs/HTTPS.md) 及[驗收紀錄](docs/VALIDATION.md)。一般正式下載／簡報與派送包仍為 v1.0.13；新版安裝前務必先做外部 ZIP 備份。
 
 **[v1.0.13｜Windows 11 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13)**（2026-12-10）。修正多分頁首次登入互相覆寫驗證資料；登入資料改按分頁隔離，儲存失敗會在跳轉前提示，逾時／遺失提供桌面重試步驟。
 

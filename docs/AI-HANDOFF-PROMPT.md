@@ -1,6 +1,6 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10；正式發布 **v1.0.13**，另有 **v1.0.14-rc.3 登入修正候選版**。家中 rc.2 已定位 NTPC-H03，rc.3 真人重試待回報，尚未確認解決。以下可整段複製到新對話。
+更新：2026-12-10；正式發布 **v1.0.13**，另有 **v1.0.14-rc.4 HTTPS 與版面候選版**。新版教師首頁截圖沒有版本識別，不能當作特定版真人驗收；Windows／手機原生信任與真人 HTTPS 登入待測。以下可整段複製到新對話。
 
 ```text
 請接手 MyPad Windows 本機版，依下列資料繼續工作。
@@ -8,12 +8,14 @@
 一、專案與目前版本
 
 正式版本：v1.0.13
-修正候選版：v1.0.14-rc.3（不是已確認家中通過的正式修復版）
+修正候選版：v1.0.14-rc.4（不是已確認家中通過的正式修復版）
 文件更新日期：2026-12-10
-最近變更：新登入改為服務端 HttpOnly Cookie 與每次請求專用綁定；沿用全新安裝與完整移除規則；簡報刪除要求維持
+目前後續驗收：先在獨立資料環境確認 rc.4 Windows 憑證信任、HTTPS 無警告、新北真人登入與重整／重啟，再評估正式發布。學生真人跨裝置先前依要求略過，不可列為通過。不要反覆安裝清除唯一課程資料。
+最近變更：rc.4 修正首頁三個帳號按鈕間距，Windows 預設 HTTPS，每台電腦獨立 CA、safeStorage 私鑰加密、原生同意信任與公開憑證匯出；120 項測試通過。Windows／手機原生信任及真人 HTTPS 待驗收。
+既有變更：新登入改為服務端 HttpOnly Cookie 與每次請求專用綁定；沿用全新安裝與完整移除規則；簡報刪除要求維持
 目前任務：家中 rc.2 診斷已收到，callback-verified／handoff-created 成功，272 毫秒後 H03，recordFound／boardMatch／codeShape=true、proofMatch=false、ownerReady=false。使用者未重複點擊、返回或重新整理，不能再歸因於連按或逾時。前端哪個環節使證明不同仍未證實；rc.3 移除新入口對 JS 跨頁保存與雜湊的依賴，保留 Cookie 比對與全部官方驗證。家中真人重試待回報，不可宣稱已通過。
-診斷 Release：
-https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.3
+候選 Release：
+https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.4
 GitHub：
 https://github.com/coollinyoung/mypad-standalone
 
@@ -26,6 +28,9 @@ C:/Users/user/Desktop/Mypad/mypad-standalone
 開始前，先閱讀交接文件，核對 GitHub main、Release、package.json 與 git status。保留未提交的使用者異動，不要只依提示詞推定目前狀態。
 
 二、必讀文件
+
+HTTPS 使用、信任與派送限制：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/HTTPS.md
 
 目前登入診斷操作、資料範圍與代碼：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/LOGIN-DIAGNOSTICS.md
@@ -102,6 +107,8 @@ artifacts 可能含私人帳號、教材與驗收資料，不可整包上傳 Git
 
 五、最新登入修正與既有驗收結果
 
+v1.0.14-rc.4：120 項非瀏覽器測試通過。Node 真實 HTTPS 合成登入、CA／SAN 校驗、Secure Cookie、課程／附件重啟保存通過；CUA 的 HTTP 版面測試在 1920×1080 與 390×844 確認三按鈕間距 14px，不能冒充 HTTPS 瀏覽器驗收。用戶新截圖是教師首頁但未顯示版本，仍需版本及 HTTPS 真人確認。
+
 v1.0.14-rc.3：116 項非瀏覽器測試通過；相較 rc.2 新增 7 項 Cookie 回歸，包括缺失／錯誤／重複、跨站請求、舊 API 降級拒絕、多分頁覆寫、JS 儲存遺失、官方簽章失敗、學生不可建立擁有者、服務重啟後課程／附件一致。私網 HTTP 實際 Chromium 合成提供者跨來源 POST、教師建立、投稿及重整通過。未重試封裝 EXE 啟動；家中第二台 Windows 與學生真人跨裝置未列通過。
 服務端 H01 找不到有效交接、H02 看板不符、H03 持有證明不符、H04 格式錯；新版 B01 缺少登入 Cookie；舊入口 C01 待登入資料遺失／逾時。桌面「複製登入診斷」只輸出版本、是否建立空間、時間、固定階段與布林值（含 browserCookieMode），48 筆／24 小時；無密碼、Cookie 值、權杖、身分、IP、課程，不自動上傳，不設網路診斷 API，不進備份。
 rc.2 另修正安裝器程序仍執行時的亂碼與命令外洩，提供重試／取消；靜默程序占用回傳 43，其餘清理錯誤 42。兩項新回歸含真實 Windows 純 Node 程序檢查；安裝器互動仍未實測。桌面診斷按鈕在首次建立下方，Chrome 網頁沒有此按鈕。
@@ -112,7 +119,7 @@ v1.0.13：修正多分頁首次登入互相覆寫驗證資料；登入資料改�
 102 項非瀏覽器自動測試通過（新增 5 項登入回歸）。獨立 Chromium 實測兩個分頁開始建立、第一分頁合成驗證返回、教師首頁、投稿及重新整理保存。官方提供者使用測試替身；後續家中第二台 Windows 真人重試已回報失敗，詳見最新診斷紀錄。
 必讀：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/NTPC-LOGIN.md
 新版持有證明由服務端產生、保存在 HttpOnly Cookie；每次請求用獨立名稱固定，成功後清除。JS 不可取得／計算 Cookie 證明，也不可由 RPC 本文提供證明。舊 verifier API 仍嚴格驗證且不得兌換新 Cookie 交接。分頁儲存只留活動目的地；不可讀入舊版共用 localStorage verifier 或放寬官方驗證。家中 rc.2 已回報失敗與 H03，rc.3 尚待真人確認。
-使用者詢問過 HTTPS，已有程式載入 TLS 憑證能力；本次未啟用或安裝信任憑證。私人 IP 的本機 CA 需各連入裝置信任，不能承諾私人手機完全免設定且無警告，也不能說 HTTPS 已解決 H03。
+rc.4 Windows 桌面預設 HTTPS 43110，每個 userData/tls 產生獨立 CA，私鑰 safeStorage 加密且不進課程 ZIP；本人同意後才信任 CurrentUser Root，只匯出公開 .cer。正常重啟／還原沿用本機根，重裝重建且學生需重新信任；清理器只移除目前使用者的已記錄同一根，其他使用者／裝置需資訊組處理。Windows 原生信任尚未真人驗收，也未修改本機 OS 信任。私人 IP 的本機 CA 需各連入裝置信任，不能承諾私人手機完全免設定且無警告，也不能說 HTTPS 已解決 H03。
 NSIS 建置及封裝內容校驗通過；封裝 EXE 獨立啟動命令被自動審查阻擋、file:// 簡報預覽被瀏覽器拒絕，兩項不列為通過。本次未重跑安裝／移除流程，不得挪用歷史結果當作本次實測。
 
 

@@ -103,6 +103,24 @@ body.teacher-home {
 .home-sidebar-note p {
   margin: 8px 0 25px;
 }
+/* 帳號操作保留各自高度與焦點外框空間；長文字、放大字級也不互相擠壓。 */
+.home-account-actions {
+  display: grid;
+  gap: 14px;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-top: 8px;
+}
+.home-account-actions > button {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  margin: 0;
+  padding: 12px 14px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .home-content {
   padding: 48px clamp(24px, 4vw, 64px) 64px;
   min-width: 0;
@@ -443,10 +461,8 @@ body.teacher-home {
     font-size: 13px;
     gap: 10px;
   }
-  .home-sidebar > #homeLogout {
+  .home-account-actions {
     margin-top: 12px;
-    padding: 7px 13px;
-    font-size: 12px;
   }
   .home-content {
     padding: 26px 18px;

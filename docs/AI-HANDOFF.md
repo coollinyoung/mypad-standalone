@@ -4,15 +4,23 @@
 
 接手入口：[完整 AI 接手提示詞](AI-HANDOFF-PROMPT.md)。2026-12-10 已將最新完整版本存入該文件，包含必讀網址、既有驗收與限制、11 項簡報刪除要求，以及雲端版不可改動的範圍。README 同步指向這份完整提示詞；本手冊保留較詳細的技術紀錄。
 
-## 發布狀態
+## 最新候選版 v1.0.14-rc.4
 
-**目前為 [v1.0.14-rc.3 登入修正候選版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.3)，家中真人重試待回報。** rc.2 實際診斷已收到：官方驗證成功、交接存在、看板一致、codeShape 正確，約 272 毫秒後因 proofMatch=false 被 NTPC-H03 拒絕；ownerReady=false。使用者確認沒有重複點擊、返回或重整，不能再歸因於連按或逾時。尚未證明原前端雜湊／保存哪個環節異常；rc.3 改用服務端 Cookie 綁定而非放寬驗證。正式下載、派送包及簡報仍為 v1.0.13。
+2026-12-10：修正首頁三個帳號按鈕重疊，預設 Windows HTTPS 43110，新增管理視窗「HTTPS 連線」。120 項非瀏覽器測試通過；CUA 桌機 1920×1080 與 390×844 確認間距 14px。新使用者截圖顯示教師首頁，但沒有版本識別，不視為特定版家中完成驗收。Windows 原生信任與真人 HTTPS 待測；學生真人跨裝置依要求略過。正式版／雙配色簡報／派送包仍維持 v1.0.13。
+
+先讀 [HTTPS.md](HTTPS.md)、[rc.4 發行紀錄](releases/v1.0.14-rc.4.md)、[VALIDATION.md](VALIDATION.md)。`src/desktop/tls-manager.cjs` 產生每台主機自己的 CA／網站憑證，safeStorage 加密私鑰、只匯出公開 DER `.cer`。網站證書 90 天、根 5 年，網卡變更或剩餘 <30 天時換發網站憑證，保留同根；根過期／損壞不得靜默換根或降級 HTTP。外部 tls-cert.pem／tls-key.pem 保留。`tls-trust.cjs` 僅在原生本人確認後加入 CurrentUser Root；精確信任標記供清理器移除本使用者同一憑證。其他使用者／手機／GPO 信任由資訊組移除；不得宣稱跨裝置自動清除。
+
+TLS 在 userData/tls，位於 data/ 外，不進課程 ZIP。正常重啟／ZIP 還原維持本機憑證；每次安裝清除並產生新 CA，需重新派送學生信任。私人 IP 沒有公開信任鏈，不承諾所有陌生手機免設定；不能略過瀏覽器警告或匯出私鑰。Google Drive 的桌面 loopback 回跳保持原流程。沒有改動雲端版，也沒有將合成驗收或 Node HTTPS 冒充真人瀏覽器驗收。
+
+## 歷史發布狀態（rc.3）
+
+**當時發布 [v1.0.14-rc.3 登入修正候選版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.3)，家中真人重試待回報。** rc.2 實際診斷已收到：官方驗證成功、交接存在、看板一致、codeShape 正確，約 272 毫秒後因 proofMatch=false 被 NTPC-H03 拒絕；ownerReady=false。使用者確認沒有重複點擊、返回或重整，不能再歸因於連按或逾時。尚未證明原前端雜湊／保存哪個環節異常；rc.3 改用服務端 Cookie 綁定而非放寬驗證。正式下載、派送包及簡報仍為 v1.0.13。
 
 接手優先讀 [LOGIN-DIAGNOSTICS.md](LOGIN-DIAGNOSTICS.md) 與 [VALIDATION.md](VALIDATION.md)。116 項非瀏覽器測試與實際私網 Chromium 合成登入／投稿／重整通過，不等於家中真人通過。不要放寬簽章、state、nonce、return_to、Cookie／舊 verifier、看板或一次性驗證，不要為了重試反覆清除唯一課程資料。診斷使用 records，最近 24 小時最多 48 筆，明確白名單，不記錄登入秘密或身分，不進 ZIP，不設網路 API。程式入口 src/server/login-diagnostics.mjs、login-browser.mjs、auth.mjs、server.mjs 與受限桌面 IPC。
 
 新版 getPublicInfo 先設基礎 HttpOnly Cookie；beginNtpcBrowserLogin 必須收到該 Cookie，消耗原生能力碼後固定本次請求專用 Cookie。回跳簽章驗證不靠 Cookie；finishNtpcBrowserLogin 依服務端交接紀錄選專用 Cookie 再比對，JSON 本文不能提供證明。每個請求的 Cookie 不互相覆寫，成功後清除，最多 20 分鐘；請求與交接各最多 10 分鐘。缺 Cookie 回 NTPC-B01。舊 finishLogin 明確只傳兩個參數，不能從 args 注入驗證方法或降級新交接。分頁儲存只留活動目的地；不需要前端雜湊。新增回歸在 test/login-browser.test.mjs。
 
-使用者另詢問 HTTPS。現有 main.cjs 支援載入 tls-cert.pem／tls-key.pem；本次沒有啟用、部署根憑證或修改系統信任。私人 IP 的本機 CA 需各連入裝置信任；不能承諾無網域、私人手機免設定且完全無警告。不要把改成 HTTPS 當成本次 H03 已證實修復。
+rc.3 時使用者另詢問 HTTPS，當時僅支援外部 PEM；rc.4 實作已見上節。本機作業系統信任尚未由工具變更。私人 IP 的本機 CA 需各連入裝置信任；不能承諾無網域、私人手機免設定且完全無警告。不要把改成 HTTPS 當成本次 H03 已證實修復。
 
 **v1.0.13 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 28 頁、三份離線包與交接文件。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13) · [交付清單](FINAL-DELIVERY-v1.0.13.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
 
@@ -26,7 +34,7 @@ Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop
 
 ## rc.2 安裝阻擋與診斷按鈕位置
 
-使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示，rc.3 沿用；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。現在先核對左下角 v1.0.14-rc.3，再做真人重試。rc.2 已收到家中診斷，不應再說尚無資料；rc.3 家中驗收未確認。
+使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示，rc.3 沿用；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。現在先核對左下角候選版版本（最新 v1.0.14-rc.4），再做真人重試。rc.2 已收到家中診斷，不應再說尚無資料；rc.3 家中驗收未確認。
 
 ## 簡報刪除清單（不得自行恢復）
 
