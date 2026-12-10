@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-10",
+  "version": "1.0.15",
+  "automatedTests": {
+    "nonBrowserPassed": 120,
+    "failed": 0,
+    "browserSuitesExecuted": false
+  },
+  "browser": {
+    "tool": "CUA",
+    "environment": "loopback HTTP, isolated SQLite, synthetic teacher/course; not official NTPC login",
+    "darkSolid": true,
+    "duskGradient": true,
+    "photoAfterReload": true,
+    "defaultResetAfterReload": true,
+    "heroBackground": "transparent",
+    "existingSyntheticPostPreserved": true,
+    "slides": {
+      "count": 31,
+      "newSlide": 30,
+      "blueDesktop": true,
+      "forestDesktop": true,
+      "forest390x844NewSlideAndDownloads": true
+    }
+  },
+  "package": {
+    "nsisBuild": true,
+    "sourceAndDistFilesMatched": 117,
+    "noCourseDatabaseOrTlsKeysIncluded": true,
+    "desktopDriveConfigMatches": true,
+    "installerExecuted": false
+  },
+  "originalCourseDataModified": false,
+  "osTrustModified": false,
+  "realNtpcLoginRepeated": false,
+  "studentRealCrossDevice": "Skipped by prior user instruction",
+  "cloudChanged": false,
+  "installer": {
+    "name": "MyPad-Standalone-Setup-1.0.15-x64.exe",
+    "bytes": 143276695,
+    "sha256": "d74360a40470812be261696f3d19881b5cf64196a5a0af559671d01b491e0f1d"
+  }
+}

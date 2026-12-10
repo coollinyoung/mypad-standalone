@@ -21,6 +21,7 @@ const files = [
   ...[
     "INSTALL",
     "HTTPS",
+    "BOARD-HEADER-BACKGROUND",
     "LOGIN-DIAGNOSTICS",
     "INSTALL-LIFECYCLE",
     "SCHOOL-DEPLOYMENT",

@@ -4,7 +4,7 @@
  * 保存使用外觀專用版號，遇到其他教師同時修改會保留草稿並要求重新核對。更名後伺服器會更新 SQLite 看板索引。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
-import { appearanceTheme, backgroundStyle, backgroundName } from './backgrounds.js';
+import { appearanceTheme, backgroundStyle, backgroundName, backgroundHeadingStyle } from './backgrounds.js';
 import { setupBackgroundPicker } from './background-picker.js';
 /**
  * setupAppearance — 將純色、紋理、漸層、內建照片及自訂上傳組成外觀草稿；背景檔完成上傳後才提交引用。
@@ -96,6 +96,7 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
     if (backgroundURL) URL.revokeObjectURL(backgroundURL);
     backgroundURL = null;
     Object.assign(document.body.style, backgroundStyle({ type: 'default' }));
+    paintHeading({ type: 'default' });
     document.body.classList.remove('custom-background');
     $('backgroundLoadStatus').textContent = '';
   }
@@ -103,6 +104,12 @@ export function setupAppearance({ context, api, id, store, apply, refresh, handl
     const theme = appearanceTheme(context().board?.appearance);
     Object.assign(document.body.style, backgroundStyle(theme, photos, backgroundURL));
     document.body.classList.toggle('custom-background', theme.type !== 'default');
+    paintHeading(theme);
+  }
+  function paintHeading(theme) {
+    // 只調整標題文字，不改背景資料；切換課程／重置時也一併更新，避免沿用上一面牆的配色。
+    for (const [name, value] of Object.entries(backgroundHeadingStyle(theme)))
+      document.body.style.setProperty(name, value);
   }
   async function loadBackground() {
     const { board, token } = context(),

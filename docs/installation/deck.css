@@ -1160,3 +1160,11 @@ dialog .close {
     print-color-adjust: exact;
   }
 }
+
+/* 教學示意共用漸層，表達透明標題區，不冒充實際截圖。 */
+.header-background-demo { padding: clamp(20px, 3vw, 38px); border-radius: 22px; background: linear-gradient(135deg, #234c58, #837193); color: #fff; }
+.header-background-demo h3 { margin: 22px 0 12px; color: #fff; font-size: clamp(23px, 2.5vw, 34px); }
+.header-background-demo p { color: #fff4db; line-height: 1.7; }
+.header-background-demo > div { display: flex; gap: 14px; margin: 28px 0 22px; }
+.header-background-demo b { flex: 1; padding: 20px 14px; border-radius: 14px; background: #fff2c0; color: #26352f; font-weight: 500; }
+.header-background-demo small { color: #fff4db; }

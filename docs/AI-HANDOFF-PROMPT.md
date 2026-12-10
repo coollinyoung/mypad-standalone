@@ -1,23 +1,21 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10；正式發布 **v1.0.14**。Windows／手機原生信任及真人 HTTPS 仍待現場驗收，學生真人跨裝置已略過。以下可整段複製到新對話。
+更新：2026-12-10；正式發布 **v1.0.15**。Windows／手機原生信任及真人 HTTPS 仍待現場驗收，學生真人跨裝置已略過。以下可整段複製到新對話。
 
 ```text
 請接手 MyPad Windows 本機版，依下列資料繼續工作。
 
 一、專案與目前版本
 
-正式版本：v1.0.14（依使用者明確要求正式發布，不代表家中真人 HTTPS 已驗收）
-文件更新日期：2026-12-10
-目前後續驗收：先在獨立資料環境確認 Windows 憑證信任、HTTPS 無警告、新北真人登入與重整／重啟；正式版已發布，這些現場驗收仍待補齊。學生真人跨裝置先前依要求略過，不可列為通過。不要反覆安裝清除唯一課程資料。
-最近變更：v1.0.14 修正首頁三個帳號按鈕間距，Windows 預設 HTTPS，每台電腦獨立 CA、safeStorage 私鑰加密、原生同意信任與公開憑證匯出；120 項測試通過。Windows／手機原生信任及真人 HTTPS 待驗收。
-既有變更：新登入改為服務端 HttpOnly Cookie 與每次請求專用綁定；沿用全新安裝與完整移除規則；簡報刪除要求維持
-目前任務：家中 rc.2 診斷已收到，callback-verified／handoff-created 成功，272 毫秒後 H03，recordFound／boardMatch／codeShape=true、proofMatch=false、ownerReady=false。使用者未重複點擊、返回或重新整理，不能再歸因於連按或逾時。前端哪個環節使證明不同仍未證實；rc.3 移除新入口對 JS 跨頁保存與雜湊的依賴，保留 Cookie 比對與全部官方驗證。家中真人重試待回報，不可宣稱已通過。
+正式版本：v1.0.15，文件更新日期 2026-12-10。
+本次變更：看板標題與說明區透明，與背景連動；深色背景使用淺色字，照片加文字陰影。切板、恢復預設與重新整理同步。不改 SQLite 格式、登入、HTTPS、Drive 或安裝清理規則。
+雙配色簡報各 31 頁，第 30 頁是背景、第 31 頁是下載。所有下載與文件需核對實際 main、tag、工作目錄，不把歷史驗收當成本版重測。
+學生真人跨裝置已略過；Windows 原生信任、手機憑證、家中真人 HTTPS 仍待現場驗收。不要反覆安裝清除唯一課程資料，不自行繞過憑證警告或放寬登入驗證。
 GitHub：
 https://github.com/coollinyoung/mypad-standalone
 
 正式 Release：
-https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14
+https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.15
 
 本機工作目錄：
 C:/Users/user/Desktop/Mypad/mypad-standalone
@@ -25,6 +23,9 @@ C:/Users/user/Desktop/Mypad/mypad-standalone
 開始前，先閱讀交接文件，核對 GitHub main、Release、package.json 與 git status。保留未提交的使用者異動，不要只依提示詞推定目前狀態。
 
 二、必讀文件
+
+本次標題背景與更新方式：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/BOARD-HEADER-BACKGROUND.md
 
 HTTPS 使用、信任與派送限制：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/HTTPS.md
@@ -62,8 +63,8 @@ https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
 隱私與資料處理：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
 
-v1.0.14 最終交付清單：
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.14.md
+v1.0.15 最終交付清單：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.15.md
 
 安裝教學與雙配色簡報：
 https://coollinyoung.github.io/mypad-standalone/installation/
@@ -102,7 +103,11 @@ v1.0.12 歷史驗收：97／97 非瀏覽器測試通過；實際隔離 NSIS 個�
 
 artifacts 可能含私人帳號、教材與驗收資料，不可整包上傳 GitHub。
 
-五、最新登入修正與既有驗收結果
+五、本版與歷史驗收結果
+
+v1.0.15 的回歸、隔離背景瀏覽器、封裝及公開下載結果以 docs/VALIDATION.md 與 docs/releases/v1.0.15-validation.json 為準。本次不把合成身分測試寫成真人登入，不執行原機安裝器。
+
+以下 v1.0.14 與更早版本全部是歷史證據。
 
 v1.0.14 正式發布：本次重跑 120／120 非瀏覽器測試，NSIS x64 建置及封裝 117 個來源／dist 檔案相符；EXE SHA-256 為 290804b066da2b9ba33abe82b5b8ffe7f581b45667af1cd9d5b3ee7775dcc42f。兩套 30 頁 HTML 經 CUA 逐頁檢查，新增 HTTPS 頁與下載頁另查手機寬度。四份 ZIP 以 tools/verify-release-content.mjs 核對同版內容、相對資源及校驗碼；靜態校驗不冒充斷網瀏覽器驗收。Release 提供 EXE、資訊組 ZIP、完整指南 ZIP、霧藍／墨綠 ZIP、SHA256SUMS.txt；工具先草稿上傳下載校驗，再以正式版公開。沒有執行產品安裝器或改系統信任。
 
@@ -141,7 +146,7 @@ NSIS 建置及封裝內容校驗通過；封裝 EXE 獨立啟動命令被自動�
 兩套簡報為「霧藍・光白」與「墨綠・米金」，共用：
 docs/installation/content.js
 
-目前都是 30 頁，新增教師與學生 HTTPS 憑證兩頁。歷史 28／29 頁不能當作目前頁數。
+目前都是 31 頁，第 30 頁新增透明標題背景；既有教師與學生 HTTPS 頁保留。歷史 28／29／30 頁不能當作目前頁數。
 
 使用者已明確要求刪除以下簡報內容，後續不得自行恢復：
 
@@ -168,6 +173,8 @@ v1.0.11 的簡報刪除要求維持；v1.0.12 另外更新安裝／移除資料�
 只處理 mypad-standalone 本機版。
 
 雲端版 mypad、github-workshop-publish、原雲端看板及其 OAuth 設定都不要改動。ilovecoollin 的雲端測試已停止，不要自行恢復。
+
+標題區 .hero 不可恢復固定底色；背景配色與重置時的文字顏色須同步。
 
 依新任務範圍同步必要文件及產物。純簡報／文件修改不需重建 Windows 程式；程式功能變更則需依交接文件完成測試、建置與發布。
 
