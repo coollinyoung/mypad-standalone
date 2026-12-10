@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.16";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.17";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.16/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.17/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.16 正式版　／　2026.12.10</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.17 正式版　／　2026.12.10</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -57,13 +57,13 @@ const SLIDES = [
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.16 正式版；每次安裝會重設本機資料",
+    "v1.0.17 正式版；每次安裝會重設本機資料",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.16；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.17；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "每次安裝會清除本機資料；需要舊課程，先另存 ZIP 再安裝。"],
       ]),
@@ -93,7 +93,7 @@ const SLIDES = [
     "首次做一次；平常重開程式會沿用，重新安裝需再確認",
     split(
       steps([
-        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.16，查看公開憑證指紋。"],
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.17，查看公開憑證指紋。"],
         ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
         ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
       ]),
@@ -424,7 +424,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.16 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.17 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -495,18 +495,56 @@ const SLIDES = [
     ),
   ),
   section(
+    "課程簡報",
+    "把一面共學牆，整理成一份簡報",
+    "看板擁有者按頁首「匯出課程簡報」",
+    split(
+      steps([
+        ["選擇要帶走的欄位", "依課程順序整理章節與貼文，長文自動分頁。"],
+        ["挑選配色與分享內容", "預設只含教師已發布教材；學員作品、姓名及留言由老師自行勾選。"],
+        ["產生 PPTX 與 PDF", "PowerPoint 文字可編輯；PDF 保留相同排版，教材附件提供原檔。"],
+      ]),
+      '<div class="diagram"><p class="label">TAKE YOUR LEARNING WITH YOU</p><h3>課程結束，學習繼續</h3><p>墨綠米金／霧藍光白，16:9 簡報。</p><p>網址與影片保留連結；PDF、Office 附件不拆頁併入簡報。</p>' + note("這是閱讀用教材快照；完整課程轉移仍使用教師課程 ZIP。") + '</div>',
+    ),
+  ),
+  section(
+    "現場下載",
+    "投影 QR 碼，學員掃碼帶走教材",
+    "產生後可從「已產生的簡報」再次開啟",
+    steps([
+      ["確認可分享，再產生", "有連結的人可下載所選教材，請先檢查貼文中的個人資料。"],
+      ["顯示現場 QR 碼", "學員連到同一網路；老師保持 MyPad 開啟，裝置沿用原 HTTPS 信任設定。"],
+      ["下載 PPTX、PDF 或教材附件", "學員不必取得看板編輯權。本機連結七天有效。"],
+      ["需要收回時停止本機下載", "停止後連結失效；原課程不變，已下載的檔案無法收回。"],
+    ]),
+  ),
+  section(
+    "課後下載",
+    "下課後，也能從 Drive 下載",
+    "分享的是這次教材 ZIP，老師關機後仍可使用",
+    split(
+      steps([
+        ["先連接教師 Google Drive", "在簡報面板展開「讓學員課後也能下載」。"],
+        ["上傳並產生課後 QR 碼", "確認分享後，上傳 PPTX、PDF 與附件；校驗成功才開放連結。"],
+        ["投影或傳送課後連結", "學員可用手機行動網路下載 ZIP，再解壓縮閱讀。"],
+        ["停止 Drive 連結分享", "公開連結失效，私人檔案保留在老師 Drive。"],
+      ]),
+      '<div class="diagram"><p class="label">AFTER CLASS</p><h3>一份教材 ZIP，一個下載連結</h3><p>不公開原課程資料夾、資料庫或整機備份。</p>' + note("Drive 分享不會隨本機七天期限自動結束；重裝前請先管理遠端分享。") + '</div>',
+    ),
+  ),
+  section(
     "帶走",
     "把工具與教學，一起帶回課堂",
     "公開觀看不需登入；離線包解壓縮即可開啟 HTML",
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-Standalone-Setup-1.0.16-x64.exe",
+          DOWNLOAD + "MyPad-Standalone-Setup-1.0.17-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.16.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.17.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

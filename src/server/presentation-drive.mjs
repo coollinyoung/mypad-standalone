@@ -36,7 +36,12 @@ export class PresentationDrive {
         d.assertCurrent(token, who.sub, connection, boardId);
       };
       check();
-      if (job.drive && job.drive.connectionId !== connection)
+      // Google 重新授權會產生新 connectionId。以 Google 官方 permissionId
+      // 核對同一帳號，讓原教師重新連接後仍能撤權；不以可變 Email 判斷。
+      const sameAccount = job.drive?.accountId &&
+        job.drive.accountId === grant.profile.accountId &&
+        job.drive.clientId === grant.clientId;
+      if (job.drive && job.drive.connectionId !== connection && !sameAccount)
         fail(
           "PRESENTATION_DRIVE",
           "請連接當時上傳簡報的 Google 帳號，或至該帳號的 Drive 手動停止分享。",
@@ -185,6 +190,8 @@ export class PresentationDrive {
         job.drive = {
           fileId: result.id,
           connectionId: connection,
+          accountId: grant.profile.accountId,
+          clientId: grant.clientId,
           email: grant.profile.email,
           shared: false,
         };

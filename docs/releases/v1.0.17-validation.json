@@ -1,0 +1,153 @@
+{
+  "version": "1.0.17",
+  "date": "2026-12-10",
+  "tests": {
+    "nonBrowser": 137,
+    "passed": 137,
+    "failed": 0,
+    "browserTestFilesExcluded": 4,
+    "presentationTests": 6
+  },
+  "realTeacherAcceptance": {
+    "environment": "isolated loopback HTTP with official NTPC login",
+    "officialDriveClient": true,
+    "authorizationReconnect": true,
+    "presentationPages": 4,
+    "attachments": 2,
+    "download": {
+      "bytes": 259204,
+      "sha256": "3f5a1badacd55c5e875636e0c72c5f677897e8dc506f26f5667a42582a6cdb38",
+      "browserDownloadMatches": true,
+      "anonymousStatus": 200,
+      "anonymousDownloadMatches": true,
+      "entries": [
+        "課程簡報.pptx",
+        "課程簡報.pdf",
+        "教材附件/a0-手機下載驗收.txt",
+        "教材附件/a1-簡報示意圖.png",
+        "閱讀說明.txt"
+      ],
+      "containsDatabase": false
+    },
+    "revocation": {
+      "status": 200,
+      "type": "text/html; charset=utf-8",
+      "finalHost": "accounts.google.com",
+      "zipSignature": "3c21646f",
+      "downloadDenied": true
+    },
+    "preservation": [
+      {
+        "name": "source",
+        "existingBoards": 8,
+        "existingFiles": 11,
+        "boardsUnchanged": true,
+        "filesUnchanged": true
+      },
+      {
+        "name": "isolated",
+        "existingBoards": 8,
+        "existingFiles": 11,
+        "boardsUnchanged": true,
+        "filesUnchanged": true
+      }
+    ],
+    "refreshAndServiceRestart": true
+  },
+  "realPhoneAcceptance": {
+    "reportedByUser": true,
+    "result": "成功",
+    "qrScan": true,
+    "zipDownload": true,
+    "unzip": true,
+    "pdfOpen": true,
+    "textAttachmentOpen": true,
+    "system": null,
+    "browser": null,
+    "scope": "Google Drive HTTPS download; not local HTTPS trust or NTPC student login"
+  },
+  "packaging": {
+    "format": "NSIS Windows x64",
+    "verifiedSourceFiles": 118,
+    "filename": "MyPad-Standalone-Setup-1.0.17-x64.exe",
+    "size": 143902915,
+    "sha256": "e2e18d22c6071967d78b1177fbef340ad421e60953eb5cc0d8de01b77b0b0fa1",
+    "installerExecuted": false,
+    "packagedExeExecuted": false,
+    "driveConfigurationMatches": true
+  },
+  "limits": {
+    "realStudentCrossDevice": "skipped per user instruction",
+    "secondPhysicalWindowsInstall": false,
+    "realLocalHttpsBrowser": false,
+    "windowsNativeTrust": false,
+    "mobileCertificateTrust": false,
+    "powerPointNativeOpen": false,
+    "largeCourseLoad": false,
+    "schoolWideDeployment": false,
+    "cloudChanged": false,
+    "productionCoursesChanged": false,
+    "systemTrustChanged": false
+  },
+  "guides": {
+    "slidesPerTheme": 37,
+    "desktopVisual": {
+      "themes": [
+        "forest",
+        "blue"
+      ],
+      "pages": [
+        34,
+        35,
+        36,
+        37
+      ],
+      "passed": true
+    },
+    "responsiveVisual": {
+      "theme": "blue",
+      "pages": [
+        36,
+        37
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "physicalPhone": false
+    },
+    "removedSlideContentRestored": false
+  },
+  "distribution": {
+    "staticOnly": true,
+    "packages": [
+      {
+        "kind": "guide",
+        "file": "MyPad-Standalone-Guide-1.0.17.zip",
+        "entries": 101
+      },
+      {
+        "kind": "blue",
+        "file": "MyPad-Install-Slides-Blue-1.0.17.zip",
+        "entries": 24
+      },
+      {
+        "kind": "forest",
+        "file": "MyPad-Install-Slides-Forest-1.0.17.zip",
+        "entries": 24
+      },
+      {
+        "kind": "it",
+        "file": "MyPad-NTPC-IT-Deployment-1.0.17.zip",
+        "entries": 26
+      }
+    ],
+    "checksums": 5,
+    "sourceFilesMatch": true,
+    "relativeResourcesPresent": true,
+    "noPrivateData": true,
+    "removedSlideContentRestored": false,
+    "packageHashes": "SHA256SUMS.txt in the v1.0.17 Release; hashes are external to avoid a self-referencing archive"
+  }
+}

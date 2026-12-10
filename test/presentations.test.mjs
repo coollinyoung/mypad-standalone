@@ -333,7 +333,7 @@ test("Drive uses a dedicated ZIP, checks integrity before public reader permissi
   d.save(teacher.sub, {
     clientId: "test",
     connectionId: "c1",
-    profile: { email: "fixture@example.test" },
+    profile: { email: "fixture@example.test", accountId: "drive-owner" },
     accessToken: "mock",
     expiresAt: Date.now() + 3600000,
   });
@@ -349,6 +349,10 @@ test("Drive uses a dedicated ZIP, checks integrity before public reader permissi
   assert.equal(permissions[0].path, "/drive/v3/files/deck_zip/permissions");
   assert.equal(permissions[0].body.role, "reader");
   assert.throws(() => f.rpc("stopPresentation", j.id), /先停止/);
+  const originalGrant = d.grant(teacher.sub);
+  d.save(teacher.sub, { ...originalGrant, connectionId: "other-account", profile: { email: "fixture@example.test", accountId: "different-owner" } });
+  await assert.rejects(remote.run(f.token, "", j.id, true), /當時上傳/);
+  d.save(teacher.sub, { ...originalGrant, connectionId: "renewed-same-account" });
   await remote.run(f.token, "", j.id, true);
   assert.equal(f.service.job(f.token, "", j.id).drive.shared, false);
   f.rpc("stopPresentation", j.id);

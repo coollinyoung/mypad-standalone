@@ -156,15 +156,19 @@ export class TeacherDrive {
       });
     });
   }
+  readableGrant(sub) {
+    // 帳號顯示必須與可解密的授權一致。搬移資料或 Windows 金鑰不同時，
+    // 不可僅憑公開姓名紀錄顯示「已連接」，也不可阻止新北登入。
+    try {
+      return this.grant(sub);
+    } catch (error) {
+      if (error.code === "DRIVE_RECONNECT") return null;
+      throw error;
+    }
+  }
   account(sub) {
-    const p = this.store.record("teacher-drive-account", key(sub));
-    if (
-      !p ||
-      p.clientId !== this.clientId ||
-      !this.store.record("teacher-drive-grant", key(sub))
-    )
-      return null;
-    return { name: p.name, email: p.email };
+    const p = this.readableGrant(sub)?.profile;
+    return p ? { name: p.name, email: p.email } : null;
   }
   status(token, local = false) {
     const who = this.teacher(token),
@@ -406,7 +410,9 @@ export class TeacherDrive {
           pending.status !== "processing"
         )
           fail("DRIVE_CHANGED", "授權已取消或登入已變更。");
-        const previous = this.grant(who.sub);
+        // 舊授權無法解密時，仍接受本人剛完成的新授權；不得因嘗試沿用
+        // refresh token 而卡住復原。沒有新的 refresh token 仍明確失敗。
+        const previous = this.readableGrant(who.sub);
         const profile = {
           name: cleanName(user.displayName),
           email: user.emailAddress.toLowerCase(),
@@ -479,7 +485,7 @@ export class TeacherDrive {
     }, 600000);
     pending.timer.unref();
     this.pending.set(id, pending);
-    const existing = this.grant(who.sub);
+    const existing = this.readableGrant(who.sub);
     // 登入提示只使用官方已回傳的 Email，不自行拼接 @apps.ntpc.edu.tw，亦不讀瀏覽器帳號。
     // 桌面 Picker 規定 trigger_onepick 必須搭配 prompt=consent，讓老師確認新選取檔案的存取權。
     // 沿用已驗證帳號提示，只有明確更換帳號才要求 select_account；重整／備份不會走這段授權。
