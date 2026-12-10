@@ -1,10 +1,10 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
-## HTTPS 候選版補充（v1.0.14-rc.4）
+## v1.0.14：預設 HTTPS
 
-Windows 預設改用 HTTPS 43110；教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。每次安裝仍清除本機資料及 TLS 憑證，先匯出外部 ZIP；重裝後需重新派送信任。120 項非瀏覽器測試通過，Windows 原生信任與真人 HTTPS 待驗收。以下 v1.0.13 正式操作與 HTTP 描述僅適用舊正式包。
+教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。每次安裝仍清除本機資料及 TLS 憑證，先匯出外部 ZIP；重裝後需重新派送信任。Windows 原生信任與真人 HTTPS 待現場驗收，正式發布不代表已完成全校驗收。
 
-適用 [v1.0.13 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
+適用 [v1.0.14 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
 安裝包已內建發布者統一的正式 Drive 桌面設定，一般教師不進 Google Cloud、不填 JSON、不需加入測試名單。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
@@ -16,9 +16,9 @@ Windows 預設改用 HTTPS 43110；教師需確認一次 Windows 憑證信任，
 
 需要原課程，請先匯出完整 ZIP 到其他資料夾或 Google Drive，確認備份成功後才執行安裝；安裝後由您選擇是否匯入。自行匯出的外部 ZIP 與 Google Drive 備份不會刪除，也不會自動還原。
 
-1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13) 下載 MyPad-Standalone-Setup-1.0.13-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14) 下載 MyPad-Standalone-Setup-1.0.14-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
-3. 點桌面「MyPad 一鍵開啟看板」→「使用新北帳號建立教學空間」。
+3. 點桌面捷徑，到「HTTPS 連線」核對公開憑證指紋，按「信任此電腦的 HTTPS 憑證」，由本人完成 Windows 確認，再按「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
 5. 回到「我的看板」，選擇或新增課程。
 
@@ -26,20 +26,18 @@ Windows 預設改用 HTTPS 43110；教師需確認一次 Windows 憑證信任，
 
 ## 首次登入返回後出現「登入交接已過期」
 
-**最新回報：家中 rc.2 官方驗證已成功，但交接瀏覽器證明不一致（NTPC-H03），尚未建立教師空間；使用者未重複點擊。** [v1.0.14-rc.3 修正候選版](LOGIN-DIAGNOSTICS.md)改用服務端管理的瀏覽器 Cookie，獨立合成驗收通過，仍待家中真人確認。此版安裝仍會清除資料，不能當作已驗收的正式修正或直接全校派送。
-
-先確認使用 v1.0.13 或更新版本。舊版在同一瀏覽器重複開啟建立教學空間時，分頁會共用並覆寫待登入資料；新版已隔離各分頁。
+歷史 rc.2 診斷顯示官方驗證成功，但持有證明不一致（NTPC-H03）；使用者沒有重複點擊。v1.0.14 沿用服務端管理、每次請求獨立的 Cookie 綁定，合成驗收通過；家中真人 HTTPS 重試仍待確認。不能把歷史失敗一概歸因於連按或逾時。詳見 [登入診斷](LOGIN-DIAGNOSTICS.md)。
 
 1. 關閉先前失敗的 MyPad 與新北登入分頁。
 2. 回到桌面 MyPad，重新按「使用新北帳號建立教學空間」，在新開的同一分頁完成官方驗證。
 3. 不要複製帶有 `#` 登入資料的網址到其他分頁；不要在登入中途把區網 IP 改成 localhost 或改換連接埠。
 4. 若停留超過 10 分鐘，從桌面重新開始；若提示無法保存登入資料，檢查瀏覽器是否允許此 MyPad 網址儲存網站資料。
 
-家中與校內都使用桌面程式顯示的 `http://主機IP:43110/`，不需要網域或修改新北平台。安裝新版仍會重設資料；已有課程必須先匯出外部 ZIP，再安裝並匯入。
+家中與校內都使用桌面程式顯示的 `https://主機IP:43110/`，不需要網域或修改新北平台。安裝新版仍會重設資料；已有課程必須先匯出外部 ZIP，再安裝並匯入。
 
 ## 學生加入
 
-教師從齒輪主功能表最上方「班級 QR 碼」分享網址及六位代碼。學生連同一網路，以電腦或手機瀏覽器開啟，登入自己的新北帳號，第一次輸入代碼。加入資格保存於 SQLite，下次同一身分登入可直接在「我的看板」選課。
+先由資訊組依 [HTTPS 指南](HTTPS.md) 協助每台學生裝置信任老師匯出的公開憑證；確認 HTTPS 無憑證警告後再登入。教師從齒輪主功能表最上方「班級 QR 碼」分享網址及六位代碼。學生連同一網路，以電腦或手機瀏覽器開啟，登入自己的新北帳號，第一次輸入代碼。加入資格保存於 SQLite，下次同一身分登入可直接在「我的看板」選課。
 
 授課時保持教師電腦喚醒、MyPad 開啟。IP 改變後重新分享網址，資料不變。
 
@@ -66,7 +64,7 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 ## 網路與常見問題
 
 - TCP 43110，資訊組確認網卡、VLAN、Wi-Fi 隔離及防火牆。
-- HTTP 僅用於受信任區網，不開公網；新北密碼只在官方 HTTPS 頁輸入。
+- HTTPS 需先完成各裝置憑證信任，僅用於授課網段，不開公網；新北密碼只在官方 HTTPS 頁輸入。
 - 安裝後看不到舊課程：新版預設全新環境；需要原課程時，請匯入安裝前另存的完整 ZIP，再核對帳號與身分。
 - 無教師職稱：核對官方帳號與授權，不能自行填入職稱略過驗證。
 - 不同 Windows 使用者有獨立資料，相同 Windows 帳號共用空間。單台主機同時只開一份預設服務。
@@ -86,6 +84,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.13/MyPad-Standalone-Guide-1.0.13.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.14/MyPad-Standalone-Guide-1.0.14.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。

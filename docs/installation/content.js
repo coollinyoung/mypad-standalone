@@ -1,8 +1,8 @@
 /* 純本機的教學內容；不讀取帳號、金鑰或看板資料。兩套樣式共用此檔。 */
 const RELEASE =
-  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13";
+  "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14";
 const DOWNLOAD =
-  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.13/";
+  "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.14/";
 const GUIDE = "https://coollinyoung.github.io/mypad-standalone/installation/";
 
 const external = (href, text, cls = "") =>
@@ -28,7 +28,7 @@ const SLIDES = [
     "讓每個想法，<br><em>在課堂相遇。</em>",
     "",
     split(
-      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.13 正式版　／　2026.12.10</span>`,
+      `<p class="eyebrow">MyPad Standalone / Windows 11</p><h1>讓每個想法，<br><em>在課堂相遇。</em></h1><p class="intro">從安裝到第一堂共學課。<br>新北教育帳號，教師免填設定。</p>${qr}<span class="edition">v1.0.14 正式版　／　2026.12.10</span>`,
       `<div class="cover-art" aria-label="共學牆版型示意"><p class="label">MY TEACHING SPACE</p><div class="mini-title">今天，我們一起探索。</div><div class="mini-board"><div class="mini-column">觀察與提問<div class="mini-post">一個問題，<br>打開新的世界。<small>留下你的第一個想法</small></div></div><div class="mini-column">我們的發現<div class="mini-post">讓不同觀點<br>彼此連結。<small>傾聽・回應・一起學習</small></div></div></div><div class="stamp">Windows 電腦安裝<br>學生用瀏覽器加入</div></div>`,
     ),
     { cover: true },
@@ -40,9 +40,9 @@ const SLIDES = [
     "教師免填應用程式設定；官方登入仍由本人完成",
     split(
       steps([
-        ["安裝桌面程式", "下載 → 安裝 → 點桌面捷徑"],
+        ["安裝桌面程式", "下載 → 安裝 → 點捷徑並信任 HTTPS"],
         ["用新北帳號建立空間", "首次教師認領；舊帳號另走核對轉換"],
-        ["邀請學生、開始教學", "選課 → 分享 QR 與代碼 → 投稿互動"],
+        ["邀請學生、開始教學", "裝置信任 → 分享 QR 與代碼 → 投稿互動"],
         ["備份、換機與派送", "完整 ZIP 帶走資料，資訊組統一安裝"],
       ]),
       '<div class="diagram"><p class="label">課前準備</p><ul class="checklist"><li>Windows 11 x64 教師電腦</li><li>可登入的新北教育帳號</li><li>可互連的校園網路／Wi-Fi</li><li>一台學生測試裝置</li></ul></div>',
@@ -52,18 +52,18 @@ const SLIDES = [
     "開始",
     "資料在教師電腦，學生用瀏覽器加入",
     "教師電腦保持喚醒並開啟 MyPad，官方登入需要網際網路",
-    '<div class="flow"><div class="node"><span class="symbol">▣</span><b>教師電腦</b><p>MyPad + SQLite<br>課程、附件與背景</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">⌘</span><b>校園網路</b><p>預設 TCP 43110<br>同網路裝置可互連</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">▤</span><b>學生瀏覽器</b><p>自己的新北帳號<br>加入課程及互動</p></div></div>',
+    '<div class="flow"><div class="node"><span class="symbol">▣</span><b>教師電腦</b><p>MyPad + SQLite<br>課程、附件與背景</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">⌘</span><b>校園網路</b><p>HTTPS / TCP 43110<br>先完成裝置信任</p></div><span class="arrow">⇄</span><div class="node"><span class="symbol">▤</span><b>學生瀏覽器</b><p>自己的新北帳號<br>加入課程及互動</p></div></div>',
   ),
   section(
     "安裝",
     "01　下載同一版本的安裝程式",
-    "v1.0.13 正式版；每次安裝會重設本機資料",
+    "v1.0.14 正式版；每次安裝會重設本機資料",
     split(
       steps([
         ["開啟 Release", "下載 Windows x64 EXE 與 SHA256SUMS.txt。"],
         [
           "核對版本與校驗碼",
-          "檔名含 1.0.13；資訊組可協助核對 SHA-256。",
+          "檔名含 1.0.14；資訊組可協助核對 SHA-256。",
         ],
         ["執行安裝", "每次安裝會清除本機資料；需要舊課程，先另存 ZIP 再安裝。"],
       ]),
@@ -88,8 +88,34 @@ const SLIDES = [
     ),
   ),
   section(
+    "HTTPS",
+    "03　信任教師電腦的 HTTPS 憑證",
+    "首次做一次；平常重開程式會沿用，重新安裝需再確認",
+    split(
+      steps([
+        ["開啟桌面「HTTPS 連線」", "確認版本為 v1.0.14，查看公開憑證指紋。"],
+        ["本人確認信任", "按「信任此電腦的 HTTPS 憑證」，核對 Windows 提示後確認。"],
+        ["開啟看板", "顯示已信任後，使用 HTTPS 網址，確認瀏覽器沒有憑證警告。"],
+      ]),
+      '<div class="diagram"><p class="label">HTTPS CONNECTION</p><h3>每台電腦，自己的憑證</h3><p>信任僅加入目前 Windows 使用者。憑證私鑰保留在老師電腦，不隨課程 ZIP 匯出。</p>' + note("若仍有警告，先核對網址與憑證，請資訊組協助；不要略過警告。") + '</div>',
+    ),
+  ),
+  section(
+    "HTTPS",
+    "04　學生裝置也要完成憑證信任",
+    "由資訊組統一協助；每台裝置首次加入前完成",
+    split(
+      steps([
+        ["老師匯出公開憑證", "桌面「HTTPS 連線」→「匯出公開憑證 .cer」。"],
+        ["透過校方管道分發", "核對 SHA-256 指紋後，由資訊組協助安裝至學生裝置。"],
+        ["再開班級 QR 碼", "確認 HTTPS 無憑證警告，再用自己的新北帳號登入加入。"],
+      ]),
+      '<div class="diagram"><p class="label">DEVICE TRUST</p><h3>依裝置完成設定</h3><p><b>Windows</b>：目前使用者 → 受信任的根憑證授權單位。</p><p><b>iPhone／iPad</b>：安裝描述檔後，再啟用憑證完整信任。</p><p><b>Android</b>：由資訊組依機型安裝 CA 憑證。</p>' + note("只分發公開 .cer。老師電腦重裝或換機後，學生需信任新憑證。") + '</div>',
+    ),
+  ),
+  section(
     "安裝",
-    "03　以新北教師帳號建立空間",
+    "05　以新北教師帳號建立空間",
     "只在新北官方 HTTPS 頁面輸入帳號與密碼",
     split(
       steps([
@@ -156,7 +182,7 @@ const SLIDES = [
           "無法連線時先檢查 TCP 43110、VLAN 及 Wi-Fi 裝置隔離。",
         ],
       ]),
-      '<div class="diagram"><p class="label">網址範例</p><h3>http://192.168.10.20:43110/</h3><p>這是說明用位址，請以您電腦畫面顯示的網址為準。</p>' +
+      '<div class="diagram"><p class="label">網址範例</p><h3>https://192.168.10.20:43110/</h3><p>這是說明用位址，請以您電腦畫面顯示的網址為準。</p>' +
         note("IP 改變後重新分享網址和 QR，課程資料不會因此消失。") +
         "</div>",
     ),
@@ -398,7 +424,7 @@ const SLIDES = [
   section(
     "教師 Google Drive",
     "教師選用 Drive，登入仍用新北",
-    "v1.0.13 正式版；一般教師不用填 OAuth 設定",
+    "v1.0.14 正式版；一般教師不用填 OAuth 設定",
     split(
       steps([
         ["先登入親師生平台與 Google", "再用新北帳號進 MyPad；首次按首頁「授權我的 Google Drive」並允許。"],
@@ -425,12 +451,12 @@ const SLIDES = [
     split(
       '<div class="actions">' +
         external(
-          DOWNLOAD + "MyPad-Standalone-Setup-1.0.13-x64.exe",
+          DOWNLOAD + "MyPad-Standalone-Setup-1.0.14-x64.exe",
           "Windows 安裝程式 ↓",
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.13.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.14.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +

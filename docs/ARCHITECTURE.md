@@ -1,13 +1,13 @@
 # MyPad Windows 新北專用版｜架構與中文導讀
 
-適用 v1.0.11 正式版。新北教育帳號是唯一登入方式；Google Drive 僅作教師選用服務，不恢復舊 Google/Firebase 登入。
+適用 v1.0.14 正式版。新北教育帳號是唯一登入方式；Google Drive 僅作教師選用服務，不恢復舊 Google/Firebase 登入。
 
 v1.0.11 新增 `src/server/teacher-drive.mjs`、`drive-client.mjs` 與 `src/web/teacher-drive-client.js`，不恢復 Google 登入。前者驗證教師及本機授權來源，透過桌面 PKCE callback 連接 Drive；教材下載後存入原 assets，ZIP 壓縮在既有 worker 執行，上傳後核對 SHA-256。`auth.mjs` 只增加顯示資料，不重寫權限身分。已完成正式用戶端真人驗收，細節見 [Drive 文件](TEACHER-GOOGLE-DRIVE.md)。
 
 ## 資料流
 
 ```text
-Electron 本機管理程式 → 啟動 Node 服務（預設 TCP 43110）
+Electron 本機管理程式 → 每環境獨立 CA／裝置信任 → Node HTTPS（預設 TCP 43110）
 教師／學生瀏覽器 → 同源 RPC → 身分及課程權限 → SQLite + files/*.bin
 新北官方 HTTPS 驗證 → /auth/ntpc/callback → 官方驗簽 → 單次 handoff → 本機 session
 ```
@@ -48,6 +48,10 @@ Electron 本機管理程式 → 啟動 Node 服務（預設 TCP 43110）
 
 完整備份使用 VACUUM INTO，移除 session、舊密鑰與端點設定後 secure_delete + VACUUM。匯入拒絕路徑穿越、連結、重複檔案、非預期 schema；全部核對後才可確認。取消不覆寫，確認時原資料目錄另存，失敗可復原。不在程式運作中只複製 SQLite 主檔而忽略 WAL／附件。
 
-本機教學目前使用受信任區網 HTTP，並非端到端加密；新北密碼只輸入官方 HTTPS。選配 TLS 憑證仍可由資訊組配置。派送只包含程式，不含教師資料庫／身分／session。不同 Windows 使用者的資料目錄各自獨立。
+Windows 課堂網站預設 HTTPS；每個 userData/tls 有獨立 CA，私鑰由 safeStorage 加密，TLS 資料不進課程 ZIP。網站憑證隨 IP 變更及到期前續發，保留同根；損毀或根到期明確停止，不降級 HTTP。教師本人確認後加入 CurrentUser Root，學生另行信任公開 `.cer`；可沿用校方提供的外部 TLS 憑證。詳細生命週期與清理邊界見 [HTTPS.md](HTTPS.md)。
+
+新北登入使用服務端 HttpOnly Cookie 及每次請求獨立名稱綁定，HTTPS 下加 Secure。JS 不保存／計算新登入的持有證明；舊 verifier API 保留嚴格驗證且不能兌換新交接。`src/server/login-browser.mjs` 處理 Cookie，`login-diagnostics.mjs` 僅保存無秘密的有限診斷。`tls-manager.cjs` 管理憑證，`tls-trust.cjs` 處理原生同意與精確指紋信任。
+
+派送只包含程式，不含教師資料庫／身分／session 或 TLS 私鑰。不同 Windows 使用者的資料目錄各自獨立。開發 CLI 可使用 HTTP，不能將該模式寫成 Windows 正式入口。
 
 [安裝指南](INSTALL.md) · [資訊組派送](SCHOOL-DEPLOYMENT.md) · [本次驗證](NTPC-ONLY-VALIDATION.md)

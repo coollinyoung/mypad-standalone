@@ -11,6 +11,7 @@ const version = JSON.parse(
   readFileSync(path.join(root, "package.json"), "utf8"),
 ).version;
 const tag = "v" + version;
+if (!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(version)) throw Error("Invalid version");
 // SemVer 的預發行標記決定 GitHub Release 類型，正式版不可沿用 beta 的 prerelease=true。
 const prerelease = version.includes("-");
 const draftOnly = process.argv.includes("--draft-only");
@@ -46,8 +47,21 @@ const headers = {
 };
 const base = "https://api.github.com/repos/coollinyoung/mypad-standalone";
 async function json(url, options = {}) {
+  if (options.headers?.["Content-Type"] === "application/octet-stream") {
+    // curl 以 stdin 設定接收既有授權；不放在命令列、檔案或輸出中。
+    const file = path.join(root,"release",new URL(url).searchParams.get("name"));
+    const config = ["silent", "show-error", "fail-with-body", "connect-timeout = 15", "max-time = 180",
+      "request = \"POST\"", "url = " + JSON.stringify(url), "upload-file = " + JSON.stringify(file),
+      ...Object.entries({...headers,...options.headers}).map(([k,v])=>"header = "+JSON.stringify(k+": "+v))].join("\n");
+    try {
+      return JSON.parse(execFileSync("curl.exe",["--disable","--config","-"],{
+        input:config,encoding:"utf8",maxBuffer:4*1024*1024,timeout:185000,stdio:["pipe","pipe","pipe"]
+      }));
+    } catch { throw Error("Release upload did not complete; inspect draft assets before retrying"); }
+  }
   const response = await fetch(url, {
     ...options,
+    signal: AbortSignal.timeout(30000),
     headers: { ...headers, ...options.headers },
   });
   const value = await response.json();
@@ -78,28 +92,44 @@ if (pageResponse.status === 404) {
   console.log("Enabled GitHub Pages from main/docs.");
 } else if (!pageResponse.ok)
   throw Error("Cannot inspect Pages " + pageResponse.status);
-const existing = await fetch(base + "/releases/tags/" + tag, { headers });
-let release;
-if (existing.ok) {
-  release = await existing.json();
-  if (!release.draft)
-    throw Error("Release already published; will not overwrite assets");
-} else if (existing.status === 404) {
-  release = await json(
-    base + "/releases",
-    body({
-      tag_name: tag,
-      target_commitish: commit,
-      name: "MyPad Standalone " + tag + (prerelease ? "｜Windows 11 教師試用版" : "｜Windows 11 正式版"),
-      draft: true,
-      prerelease,
-      body: readFileSync(
-        path.join(root, "docs/releases/" + tag + ".md"),
-        "utf8",
-      ),
-    }),
-  );
-} else throw Error("Cannot inspect release " + existing.status);
+const candidates = await json(base + "/releases?per_page=20");
+let release = candidates.find(item => item.tag_name === tag);
+if (release && !release.draft) throw Error("Release already published");
+if (release && release.target_commitish !== commit) throw Error("Draft commit differs");
+if (!release) release = await json(base + "/releases", body({
+  tag_name: tag, target_commitish: commit,
+  name: "MyPad Standalone " + tag + (prerelease ? "｜候選版" : "｜Windows HTTPS 正式版"),
+  draft: true, prerelease,
+  body: readFileSync(path.join(root, "docs/releases/" + tag + ".md"), "utf8")
+}));
+async function downloadDigest(asset, size) {
+  const digest = createHash('sha256');
+  const block = 4 * 1024 * 1024;
+  let reported = -1;
+  for(let offset=0;offset<size;offset+=block){
+    const end=Math.min(offset+block,size)-1;
+    let bytes;
+    for(let attempt=0;attempt<3;attempt++){
+      try {
+        const response=await fetch(asset.url,{
+          headers:{...headers,Accept:'application/octet-stream',Range:'bytes='+offset+'-'+end},
+          signal:AbortSignal.timeout(30000)
+        });
+        if(response.status!==206||response.headers.get('content-range')!=='bytes '+offset+'-'+end+'/'+size){
+          await response.body?.cancel();
+          throw Error('Unexpected download range for '+asset.name);
+        }
+        bytes=Buffer.from(await response.arrayBuffer());
+        if(bytes.length!==end-offset+1)throw Error('Truncated download range');
+        break;
+      }catch(error){if(attempt===2)throw error;}
+    }
+    digest.update(bytes);
+    const progress=Math.floor((end+1)/size*4);
+    if(progress>reported){reported=progress;console.log('Download verification '+Math.round((end+1)/size*100)+'%: '+asset.name);}
+  }
+  return digest.digest('hex');
+}
 const assets = [];
 for (const name of names) {
   const bytes = readFileSync(path.join(root, "release", name));
@@ -121,13 +151,7 @@ for (const name of names) {
       },
     );
   }
-  const back = await fetch(asset.url, {
-    headers: { ...headers, Accept: "application/octet-stream" },
-  });
-  if (!back.ok) throw Error("Cannot verify uploaded asset " + back.status);
-  const verified = createHash("sha256")
-    .update(Buffer.from(await back.arrayBuffer()))
-    .digest("hex");
+  const verified = await downloadDigest(asset, bytes.length);
   if (verified !== sha256)
     throw Error("Release asset checksum mismatch: " + name);
   assets.push({
