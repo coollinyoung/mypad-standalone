@@ -1,0 +1,39 @@
+{
+  "version": "1.0.16-beta.1",
+  "date": "2026-12-10",
+  "status": "local-beta-not-published",
+  "tests": {
+    "nonBrowser": 128,
+    "passed": 128,
+    "failed": 0,
+    "browserTestFilesExcluded": 4,
+    "teacherCourseTests": 8
+  },
+  "cua": {
+    "environment": "isolated-loopback-synthetic-accounts",
+    "newTeacherCreates": true,
+    "zipImport": true,
+    "zipExportDownloadedAndParsed": true,
+    "refreshPersistence": true,
+    "attachmentDownloadVerified": true,
+    "teacherAndStudentHomePermissions": true
+  },
+  "packaging": {
+    "format": "NSIS Windows x64",
+    "verifiedSourceFiles": 114,
+    "filename": "MyPad-Standalone-Setup-1.0.16-beta.1-x64.exe",
+    "size": 143284035,
+    "sha256": "22a752b7927f6af9ebfbe1302c29e0f5d16d62f17d61c70d2fade58118a0d06e",
+    "installerExecuted": false,
+    "packagedExeExecuted": false,
+    "driveConfigurationMatches": true
+  },
+  "limits": {
+    "realSecondTeacher": false,
+    "realStudentCrossDevice": false,
+    "secondWindowsInstall": false,
+    "largeCourseLoad": false,
+    "cloudChanged": false,
+    "productionCoursesChanged": false
+  }
+}

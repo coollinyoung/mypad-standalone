@@ -1,0 +1,91 @@
+{
+  "version": "1.0.16",
+  "date": "2026-12-10",
+  "tests": {
+    "nonBrowser": 130,
+    "passed": 130,
+    "failed": 0,
+    "browserTestFilesExcluded": 4,
+    "teacherCourseTests": 10
+  },
+  "realTeacherAcceptance": {
+    "version": "1.0.16",
+    "date": "2026-12-10",
+    "realDistinctTeachers": 2,
+    "sourceBoards": 3,
+    "sourceCoursePosts": 2,
+    "sourceCourseComments": 1,
+    "attachments": 1,
+    "zipSha256": "4f64cd83b5b09bdae78fe367fd416ea1a9c26a5fce9d7900310df97675e6ff5c",
+    "attachmentSha256": [
+      "2408700f33c4ec3819d2e26b261539de2f1b85c64b70054136b8ff748f058c0a"
+    ],
+    "independentCreation": true,
+    "joinBeforeGrantParticipant": true,
+    "grantAndCollaborativePost": true,
+    "revokePreservesPosts": true,
+    "importOwnerSeparated": true,
+    "noInheritedCoTeachers": true,
+    "sourceAndImportedContentEqual": true,
+    "downloadMatches": true,
+    "independentSqliteImport": true,
+    "independentSqliteReopen": true,
+    "unrelatedCourseUnchanged": true,
+    "studentRealCrossDevice": "skipped per prior instruction",
+    "secondPhysicalWindows": "not tested",
+    "environment": "isolated loopback HTTP with official NTPC login",
+    "secondTeacherBrowser": "Chrome Incognito",
+    "browserRefresh": true,
+    "actualServiceRestart": true,
+    "permissionsAfterRestart": true
+  },
+  "packaging": {
+    "format": "NSIS Windows x64",
+    "verifiedSourceFiles": 114,
+    "filename": "MyPad-Standalone-Setup-1.0.16-x64.exe",
+    "size": 143284119,
+    "sha256": "0dab25a5059d83cd1c6f2629a7c81211156058889ffabecc4e879986deb14717",
+    "installerExecuted": false,
+    "packagedExeExecuted": false,
+    "driveConfigurationMatches": true
+  },
+  "limits": {
+    "realStudentCrossDevice": "skipped per user instruction",
+    "secondPhysicalWindowsInstall": false,
+    "realHttpsBrowser": false,
+    "windowsNativeTrust": false,
+    "mobileCertificateTrust": false,
+    "largeCourseLoad": false,
+    "schoolWideDeployment": false,
+    "cloudChanged": false,
+    "productionCoursesChanged": false,
+    "systemTrustChanged": false
+  },
+  "guides": {
+    "slides": 34,
+    "themes": [
+      "blue",
+      "forest"
+    ],
+    "cuaVisualPages": [
+      22,
+      31,
+      32,
+      33,
+      34
+    ],
+    "mobile": {
+      "theme": "blue",
+      "width": 390,
+      "height": 844,
+      "pages": [
+        33,
+        34
+      ],
+      "horizontalOverflow": false
+    },
+    "historicalPagesNotAllVisuallyRechecked": true,
+    "deletedContentNotRestored": true,
+    "offlineValidation": "static ZIP resources and source hashes; not offline browser validation"
+  }
+}

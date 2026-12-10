@@ -30,11 +30,13 @@ const files = [
     "NTPC-ONLY-VALIDATION",
     "POST-PREVIEWS-ZOOM-QR",
     "TEACHER-GOOGLE-DRIVE",
+    "TEACHER-COURSE-TRANSFER",
     "DRIVE-PUBLISHER",
     "ARCHITECTURE",
     "PRIVACY",
   ].map((n) => [`docs/${n}.md`, `docs/${n}.md`]),
   [`docs/releases/v${version}.md`, `docs/releases/v${version}.md`],
+  [`docs/releases/v${version}-validation.json`, `docs/releases/v${version}-validation.json`],
 ];
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 const checksums =

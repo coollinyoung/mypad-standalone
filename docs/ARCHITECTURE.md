@@ -1,8 +1,14 @@
 # MyPad Windows 新北專用版｜架構與中文導讀
 
-適用 v1.0.14 正式版。新北教育帳號是唯一登入方式；Google Drive 僅作教師選用服務，不恢復舊 Google/Firebase 登入。
+適用 v1.0.16 正式版。新北教育帳號是唯一登入方式；Google Drive 僅作教師選用服務，不恢復舊 Google/Firebase 登入。
 
 v1.0.11 新增 `src/server/teacher-drive.mjs`、`drive-client.mjs` 與 `src/web/teacher-drive-client.js`，不恢復 Google 登入。前者驗證教師及本機授權來源，透過桌面 PKCE callback 連接 Drive；教材下載後存入原 assets，ZIP 壓縮在既有 worker 執行，上傳後核對 SHA-256。`auth.mjs` 只增加顯示資料，不重寫權限身分。已完成正式用戶端真人驗收，細節見 [Drive 文件](TEACHER-GOOGLE-DRIVE.md)。
+
+## 多教師與課程轉移
+
+`boards.mjs` 依伺服器保存的 `ntpcVerified` 判斷建立資格，新建／複製／匯入歸實際建立者；每個看板仍獨立判斷主體 ID 的擁有／協同／參與權限。官方 Email 只補足名單顯示，不用來授予管理權。
+
+`teacher-course.mjs` 管理擁有者匯出快照、附件分塊讀取、隱藏暫存匯入、續傳／完成／取消；`teacher-course.js` 定義白名單格式與穩定身分引用，`teacher-course-client.js` 負責瀏覽器選檔與操作。完整課程 ZIP 不含全站設定、登入權杖或 TLS 私鑰，不接收新的全站帳號綁定。目的端產生獨立附件 ID 與新班級代碼；SQLite 結構未改。詳見[操作、限制與原始碼入口](TEACHER-COURSE-TRANSFER.md)。
 
 ## 資料流
 

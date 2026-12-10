@@ -26,7 +26,7 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
 export async function createCourseArchive(
   snapshot,
   read,
-  { check = () => {}, progress = () => {} } = {},
+  { check = () => {}, progress = () => {}, validate = validateCourse } = {},
 ) {
   const manifest = structuredClone(snapshot.manifest),
     chunks = [];
@@ -56,7 +56,7 @@ export async function createCourseArchive(
     f.md5 = hash.digest().toHex();
   }
   check();
-  validateCourse(manifest);
+  validate(manifest);
   const entry = new ZipPassThrough('manifest.json');
   zip.add(entry);
   entry.push(strToU8(JSON.stringify(manifest)), true);
@@ -70,9 +70,9 @@ export async function createCourseArchive(
 /**
  * openCourseArchive — 先限制整體容量及 ZIP 條目，再讀 manifest 並對每個檔案比對摘要；只回傳經驗證的 Blob 切片。
  */
-export async function openCourseArchive(file, { check = () => {}, progress = () => {} } = {}) {
+export async function openCourseArchive(file, { check = () => {}, progress = () => {}, validate = validateCourse } = {}) {
   const invalid = () => {
-    throw Error('這不是有效的 MyPad 課程分享包，請選擇原始 .mypad.zip 檔，不要解壓縮後重新壓縮。');
+    throw Error('這不是有效的 MyPad 課程 ZIP，請選擇原始匯出檔，不要解壓縮後重新壓縮。');
   };
   if (!file || file.size < 22 || file.size > COURSE_MAX_BYTES + 5000000) invalid();
   const read = async (start, length) => {
@@ -162,7 +162,7 @@ export async function openCourseArchive(file, { check = () => {}, progress = () 
   if (!json) invalid();
   let manifest;
   try {
-    manifest = validateCourse(JSON.parse(strFromU8(await read(json.data, json.size))));
+    manifest = validate(JSON.parse(strFromU8(await read(json.data, json.size))));
   } catch (e) {
     throw Error(e.message || '課程資料無法讀取。');
   }

@@ -1,6 +1,6 @@
 /**
  * 【繁體中文註解版】協同教師名單與權限變更規則
- * 以經 Google 驗證的 Email 對應指定看板的共同管理權限；原部署教師仍是資料擁有者。
+ * 本機版由伺服器查核新北教師身分，以 sub 指定該看板的共同管理權限；原授課教師仍是看板擁有者。
  * 名單有獨立版號與重送憑據。移除管理權後更新文字雲版號，讓開啟中的活動也重新取得角色。
  * 閱讀索引：README.md、docs/ARCHITECTURE.md；沿用 MyPad 共用資料規則，Windows 持久化見 src/server。
  */
@@ -11,7 +11,7 @@ import { requireTeacher, isOwner, teacherEmail, fail } from "./core.js";
 export function teacherRevision(b) {
   return b.teacherRevision || 1;
 }
-// profiles 只由伺服器保存的 Google 已驗證登入資料提供；前端表單不能指定教師姓名。
+// profiles 僅相容舊的已驗證資料；本機新名單由伺服器的新北教師紀錄提供，前端不能指定姓名或職稱。
 /**
  * teacherRoster — 只供有管理權限者讀取教師名單，回傳自己的身分旗標與名單版號，供下一次修改使用。
  */

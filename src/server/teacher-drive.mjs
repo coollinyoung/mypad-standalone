@@ -12,7 +12,6 @@ import { Worker } from "node:worker_threads";
 import { randomId, hash, md5, fileHash } from "./database.mjs";
 import { discardStage } from "./backup-archive.mjs";
 import {
-  isTeacher,
   requireTeacher,
   MAX_FILE_BYTES,
   fail,
@@ -131,11 +130,7 @@ export class TeacherDrive {
         fail("FORBIDDEN", "整機備份僅供本機教學空間擁有者使用。");
     } else if (boardId !== null)
       requireTeacher(this.boards.entry(boardId).data, identity);
-    else if (
-      !this.store
-        .boards()
-        .some((r) => r.meta.status === "ready" && isTeacher(r.data, identity))
-    )
+    else if (!this.boards.canCreate(identity))
       fail("FORBIDDEN", "只有授課或協同教師可以連接 Google Drive。");
     return identity;
   }

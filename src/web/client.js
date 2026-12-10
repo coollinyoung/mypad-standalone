@@ -23,6 +23,7 @@ import { createContentTimestamps, formatContentTime } from "./content-time.js";
 import { setupGroups } from "./groups-client.js";
 import { mayPostToSection } from "./group-access.js";
 import { setupCourseSharing } from "./course-client.js";
+import { setupTeacherCourse } from "./teacher-course-client.js";
 import { showAccountIdentity } from "./account-identity-client.js";
 import { setupBlankBoards } from "./board-create-client.js";
 import { setupCoTeachers } from "./co-teachers-client.js";
@@ -581,6 +582,7 @@ function resetLogin() {
   boardCopyUI.reset();
   blankBoardUI.reset();
   courseUI.reset();
+  teacherCourseUI.reset();
   coTeacherUI.reset();
   groupsUI.reset();
   peerReviewUI.reset();
@@ -698,6 +700,7 @@ async function toggleStudentView() {
   boardCopyUI.reset();
   blankBoardUI.reset();
   courseUI.reset();
+  teacherCourseUI.reset();
   coTeacherUI.reset();
   groupsUI.reset();
   peerReviewUI.reset();
@@ -970,6 +973,7 @@ function renderDeletedBoard() {
   boardCopyUI.sync();
   blankBoardUI.sync();
   courseUI.sync();
+  teacherCourseUI.sync();
   coTeacherUI.sync();
   groupsUI.sync();
   peerReviewUI.sync();
@@ -1017,6 +1021,7 @@ function render(force = false) {
   boardCopyUI.sync();
   blankBoardUI.sync();
   courseUI.sync();
+  teacherCourseUI.sync();
   coTeacherUI.sync();
   groupsUI.sync();
   peerReviewUI.sync();
@@ -2266,6 +2271,7 @@ async function init() {
       boardCopyUI.reset();
       blankBoardUI.reset();
       courseUI.reset();
+      teacherCourseUI.reset();
       coTeacherUI.reset();
       groupsUI.reset();
       peerReviewUI.reset();
@@ -2546,6 +2552,10 @@ const courseUI = setupCourseSharing({
   store,
   handle,
 });
+const teacherCourseUI = setupTeacherCourse({
+  api, id, context: homeContext, store, handle,
+  onImported: () => { if (homeUI.active) void homeUI.open(); },
+});
 
 const activityScheduleUI = setupActivitySchedules({
   api,
@@ -2614,7 +2624,7 @@ const homeUI = setupTeacherHome({
   onCreate: () => blankBoardUI.open(),
   onJoined: (url) => enterCourse(url),
   onLogout: () => $("logoutButton").click(),
-  onReady: (teacher) => teacherDriveUI.syncHome(teacher),
+  onReady: (teacher) => { teacherCourseUI.sync(); return teacherDriveUI.syncHome(teacher); },
   handle,
   onIdentity(identity) {
     state.identity = identity;
