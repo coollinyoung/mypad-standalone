@@ -6,9 +6,9 @@
 
 ## 發布狀態
 
-**目前正在追查家中真人首次登入失敗。** v1.0.13 使用者重試約 10 秒即失敗，桌面仍顯示「使用新北帳號建立教學空間」。確切原因未知；不再標成僅等待首次回報。v1.0.14-rc.1 為[診斷測試版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.1)，增加 H01～H04／C01 與本機「複製登入診斷」，不是已確認修復版；正式下載、派送包及簡報仍為 v1.0.13。
+**目前正在追查家中真人首次登入失敗。** v1.0.13 使用者重試約 10 秒即失敗，桌面仍顯示「使用新北帳號建立教學空間」。確切原因未知；不再標成僅等待首次回報。v1.0.14-rc.2 為[診斷測試版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.14-rc.2)，增加 H01～H04／C01 與本機「複製登入診斷」，不是已確認修復版；正式下載、派送包及簡報仍為 v1.0.13。
 
-接手優先讀 [LOGIN-DIAGNOSTICS.md](LOGIN-DIAGNOSTICS.md) 與 [VALIDATION.md](VALIDATION.md)，取得家中實際診斷後再決定修法。107 項非瀏覽器測試通過；私網 HTTP 合成瀏覽器測試通過不等於家中真人通過。不要放寬簽章／state／nonce／verifier，不要為了重試反覆清除唯一課程資料。診斷使用 records，最近 24 小時最多 48 筆，明確白名單，不記錄登入秘密或身分，不進 ZIP，不設網路 API。程式入口 src/server/login-diagnostics.mjs、auth.mjs 與受限桌面 IPC。
+接手優先讀 [LOGIN-DIAGNOSTICS.md](LOGIN-DIAGNOSTICS.md) 與 [VALIDATION.md](VALIDATION.md)，取得家中實際診斷後再決定修法。109 項非瀏覽器測試通過；私網 HTTP 合成瀏覽器測試通過不等於家中真人通過。不要放寬簽章／state／nonce／verifier，不要為了重試反覆清除唯一課程資料。診斷使用 records，最近 24 小時最多 48 筆，明確白名單，不記錄登入秘密或身分，不進 ZIP，不設網路 API。程式入口 src/server/login-diagnostics.mjs、auth.mjs 與受限桌面 IPC。
 
 **v1.0.13 正式版，2026-12-10**。來源、Windows 安裝程式、資訊組派送包、教學網站／雙配色 28 頁、三份離線包與交接文件。[Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13) · [交付清單](FINAL-DELIVERY-v1.0.13.md)。接手仍須核對實際 Release、main 與工作樹，不能只根據文件推論發布成功。
 
@@ -19,6 +19,10 @@
 Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop 用戶端 **MyPad Windows Drive**、Drive／Picker API、唯一 drive.file 與 Production 已設定。非測試名單教育教師真人授權通過；不必再重建或要求每位教師填設定。Google 驗證中心顯示品牌未驗證、非敏感範圍不需資料存取權驗證，不能把 Production 說成品牌驗證通過。原雲端安裝工具的 Testing 專案未改。
 
 新 Desktop JSON 位於 Git 忽略的 resources/drive-desktop.json，由安裝包內建；不得輸出內容、提交 Git 或混用舊 Testing 設定。使用者已授權正式發布，後續工作仍須先核對新任務範圍，保留未提交異動。
+
+## rc.2 安裝阻擋與診斷按鈕位置
+
+使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。先核對左下角 v1.0.14-rc.2，再做真人重試。實機 NSIS 互動與家中登入未確認。
 
 ## 簡報刪除清單（不得自行恢復）
 

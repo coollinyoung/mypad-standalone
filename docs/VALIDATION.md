@@ -1,15 +1,17 @@
-# v1.0.14-rc.1 診斷測試範圍
+# v1.0.14-rc.2 診斷測試範圍
 
 2026-12-10。**家中第二台 Windows 的 v1.0.13 真人重試已回報失敗**：從桌面建立開始約 10 秒，交接錯誤，桌面仍是首次建立。確切原因尚未確認，不能宣稱只是逾時或已修好。
 
-- 107 項非瀏覽器自動測試通過，0 失敗；相較 v1.0.13 新增 5 項診斷測試。驗證四類服務端失敗、原交接仍只可成功一次、過期拒絕、不洩露憑證／身分、48 筆／24 小時上限、SQLite 重開、診斷寫入失敗仍正確驗證、備份排除診斷，以及桌面按鈕成功／失敗訊息。桌面按鈕使用 happy-dom 與 IPC 替身，不是封裝程式真人操作。
+- 109 項非瀏覽器自動測試通過，0 失敗；相較 v1.0.13 新增 5 項診斷與 2 項安裝檢查測試。驗證四類服務端失敗、原交接仍只可成功一次、過期拒絕、不洩露憑證／身分、48 筆／24 小時上限、SQLite 重開、診斷寫入失敗仍正確驗證、備份排除診斷，以及桌面按鈕成功／失敗訊息。桌面按鈕使用 happy-dom 與 IPC 替身，不是封裝程式真人操作。
 - 本次補做私網 HTTP 的獨立 Chromium 合成登入：跨來源 POST 返回、首次教師建立及教師首頁通過。服務端 recordFound、boardMatch、proofMatch 均為 true。這是本機私網測試位址，不是使用者的家中電腦；官方提供者為合成替身，不能代表真人案例已通過。
 - SHA-256 瀏覽器 fallback 與服務端比較 100 組相同；完整打包前端在沒有 subtle 的 happy-dom 情境可產生正確 challenge。僅排除這個測試範圍，不能推論使用者瀏覽器的實際原因。
-- v1.0.14-rc.1 只增加安全診斷及錯誤分類；未修改安裝清理、授課資料、Google Drive 設定或雲端專案。學生真人跨裝置維持略過；未重跑 Google 真人授權、全校派送、250 人測試。
+- v1.0.14-rc.2 增加安全診斷、錯誤分類與安裝失敗提示；未改變資料清理範圍、授課資料、Google Drive 設定或雲端專案。學生真人跨裝置維持略過；未重跑 Google 真人授權、全校派送、250 人測試。
 - 本次未在原資料上執行產品安裝器，也未重試先前被自動審查阻擋的封裝程式啟動。診斷 EXE 的家中安裝／真人重試仍待回報。正常正式版教學及離線包保持 v1.0.13，不把診斷版當作正式修正版。
-- Windows NSIS 診斷安裝檔建置完成（143,267,553 bytes）；ASAR 內登入、桌面、前端與本次來源一致，未含 SQLite、課程或測試替身。SHA-256：a1fff97f0713e5f07bb7e3ecec32f300bc5f37432d53652cac64d3dc29a46310。這是封裝靜態校驗，不等於已在家中安裝驗收。
 
-本機證據：artifacts/login-diagnostic-regression-1210.log、probe-insecure-login.mjs、login-http-browser-harness.mjs。這些測試替身只留 ignored artifacts，不得打包進正式服務。操作見 [LOGIN-DIAGNOSTICS.md](LOGIN-DIAGNOSTICS.md)。
+- 安裝錯誤修正：Windows PowerShell 使用 EncodedCommand 與 UTF-8 JSON；回傳固定代碼，不將原始命令與 stderr 顯示給使用者。純 Node 實際程序驗證自身排除、其他程序占用拒絕與關閉後重試通過；中文路徑回傳、未知錯誤收斂通過。NSIS 加入重試／取消提示，仍保留清理前檢查。未在正式資料上操作安裝器互動。
+- rc.2 Windows NSIS 建置成功，封裝來源校驗一致、無課程資料。安裝檔 143,268,686 bytes；SHA-256 為 db225da491ec7d34f9283686e087b01eac6471d63a806c9a715c00364ad2e30d。這是靜態封裝校驗，不等於家中安裝器與真人登入已驗收。
+
+本機證據：artifacts/login-diagnostic-rc2-regression-1210.log、probe-insecure-login.mjs、login-http-browser-harness.mjs。這些測試替身只留 ignored artifacts，不得打包進正式服務。操作見 [LOGIN-DIAGNOSTICS.md](LOGIN-DIAGNOSTICS.md)。
 
 ## 歷史：v1.0.13 驗證範圍
 

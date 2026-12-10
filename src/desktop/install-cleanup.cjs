@@ -75,23 +75,38 @@ function cleanData(roots, names) {
   return targets.length;
 }
 
-function windowsRoots(scope, metadata) {
+const windowsFailures = {
+  MYPAD_APP_RUNNING: 'MyPad 仍在執行，請先結束所有使用者的 MyPad，再按重試。',
+  MYPAD_ADMIN_REQUIRED: '全機清理需要系統管理員權限。',
+  MYPAD_PROFILE_INVALID: 'Windows 使用者設定檔位置異常，已停止清理。',
+  MYPAD_PROFILE_REDIRECTED: 'AppData 重新導向至設定檔以外，請由資訊組核對後再安裝或移除。',
+  MYPAD_WINDOWS_CHECK_FAILED: '無法完成 Windows 資料位置與程序檢查，已停止清理。',
+};
+function windowsFailure(code) {
+  const safeCode = Object.hasOwn(windowsFailures, code) ? code : 'MYPAD_WINDOWS_CHECK_FAILED';
+  return Object.assign(new Error(windowsFailures[safeCode]), { cleanupCode: safeCode });
+}
+function windowsRoots(scope, metadata, run = execFileSync) {
   if (process.platform !== 'win32' || !['current', 'all'].includes(scope))
     throw Error('只支援 Windows 的 current／all 安裝範圍。');
   productNames(metadata);
   // 下列 PowerShell 只讀取系統目錄、權限及程序，不執行刪除，也不變更執行原則。
+  // 以 Unicode EncodedCommand 傳入、UTF-8 JSON 回傳；錯誤只用固定 ASCII 代碼。
+  // 避免 Windows PowerShell 5.1 的主控台編碼讓中文變亂碼，也不把整段命令當訊息顯示。
   const script = `
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+try {
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if ('${scope}' -eq 'all' -and -not $admin) { throw '全機清理需要系統管理員權限。' }
+if ('${scope}' -eq 'all' -and -not $admin) { throw 'MYPAD_ADMIN_REQUIRED' }
 $running = @(Get-Process -Name '${metadata.productName}' -ErrorAction SilentlyContinue | Where-Object Id -ne ${process.pid})
-if ($running.Count -gt 0) { throw 'MyPad 仍在執行，請先結束所有使用者的 MyPad。' }
+if ($running.Count -gt 0) { throw 'MYPAD_APP_RUNNING' }
 $roots = @([Environment]::GetFolderPath('ApplicationData'), [Environment]::GetFolderPath('LocalApplicationData'))
 if ('${scope}' -eq 'all') {
   foreach ($key in Get-ChildItem -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList') {
     if ($key.PSChildName -notmatch '^S-1-(5-21|12-1)-') { continue }
     $profile = [Environment]::ExpandEnvironmentVariables((Get-ItemProperty -LiteralPath $key.PSPath).ProfileImagePath)
-    if (-not [IO.Path]::IsPathRooted($profile) -or $profile -eq [IO.Path]::GetPathRoot($profile)) { throw '使用者設定檔位置異常。' }
+    if (-not [IO.Path]::IsPathRooted($profile) -or $profile -eq [IO.Path]::GetPathRoot($profile)) { throw 'MYPAD_PROFILE_INVALID' }
     $roaming = Join-Path $profile 'AppData\\Roaming'
     $local = Join-Path $profile 'AppData\\Local'
     $shellKey = 'Registry::HKEY_USERS\\' + $key.PSChildName + '\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders'
@@ -99,7 +114,7 @@ if ('${scope}' -eq 'all') {
       $known = Get-ItemProperty -LiteralPath $shellKey
       foreach ($candidate in @($known.AppData, $known.'Local AppData')) {
         if ($candidate -and -not ([IO.Path]::GetFullPath($candidate).StartsWith([IO.Path]::GetFullPath($profile).TrimEnd('\\') + '\\', [StringComparison]::OrdinalIgnoreCase))) {
-          throw '使用者 AppData 重新導向至設定檔以外，請由資訊組先清理該位置後再安裝／移除。'
+          throw 'MYPAD_PROFILE_REDIRECTED'
         }
       }
       if ($known.AppData) { $roaming = $known.AppData }
@@ -108,13 +123,25 @@ if ('${scope}' -eq 'all') {
     $roots += @($roaming, $local)
   }
 }
-ConvertTo-Json -Compress -InputObject @($roots | Where-Object { $_ } | Select-Object -Unique)
+ConvertTo-Json -Compress -InputObject @{ok=$true; roots=@($roots | Where-Object { $_ } | Select-Object -Unique)}
+} catch {
+  $code = [string]$_.Exception.Message
+  if ($code -notin @('MYPAD_APP_RUNNING','MYPAD_ADMIN_REQUIRED','MYPAD_PROFILE_INVALID','MYPAD_PROFILE_REDIRECTED')) { $code = 'MYPAD_WINDOWS_CHECK_FAILED' }
+  ConvertTo-Json -Compress -InputObject @{ok=$false; code=$code}
+}
 `;
   const executable = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-  const output = execFileSync(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], {
-    encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1024 * 1024,
-  });
-  return JSON.parse(output.replace(/^\uFEFF/, '').trim());
+  let result;
+  try {
+    const output = run(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, timeout: 30000, maxBuffer: 1024 * 1024,
+    });
+    result = JSON.parse(output.replace(/^\uFEFF/, '').trim());
+  } catch { throw windowsFailure('MYPAD_WINDOWS_CHECK_FAILED'); }
+  if (result?.ok !== true) throw windowsFailure(result?.code);
+  if (!Array.isArray(result.roots) || !result.roots.length || result.roots.some(root => typeof root !== 'string'))
+    throw windowsFailure('MYPAD_WINDOWS_CHECK_FAILED');
+  return result.roots;
 }
 
 module.exports = { productNames, planCleanup, cleanData, windowsRoots };
@@ -123,9 +150,10 @@ if (require.main === module) {
     const scope = process.argv[2];
     const metadata = require('../../package.json');
     const count = cleanData(windowsRoots(scope, metadata), productNames(metadata));
-    console.log('MyPad 本機資料清理完成，目錄數：' + count);
+    // nsExec 依 Windows 字碼頁解讀主控台輸出；只輸出 ASCII，中文由 Unicode 安裝器顯示。
+    console.log('MYPAD_CLEANUP_OK ' + count);
   } catch (error) {
-    console.error('MyPad 資料清理未完成。請先結束程式並確認資料目錄權限，再重新執行安裝／移除。\n' + error.message);
-    process.exitCode = 42;
+    console.error(Object.hasOwn(windowsFailures, error.cleanupCode) ? error.cleanupCode : 'MYPAD_CLEANUP_FAILED');
+    process.exitCode = error.cleanupCode === 'MYPAD_APP_RUNNING' ? 43 : 42;
   }
 }
