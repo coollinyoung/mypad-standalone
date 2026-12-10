@@ -98,6 +98,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.2.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。

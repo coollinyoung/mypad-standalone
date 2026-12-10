@@ -22,6 +22,8 @@ v1.0.19 已發布 Windows 安裝程式、資訊組派送包、完整離線指南
 
 文件補記另提供 [v1.0.19 文件修訂 1 完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip)，包含更新後的完整提示詞、交接手冊與發布後公開下載結果。兩份交接文件與 GitHub 同次提交一致；原七項 Release 資產不覆寫。未來文件補記使用新修訂檔名，不重新發布程式或改變更新簽章清單。
 
+最新補正為 [v1.0.19 文件修訂 2 完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.2.zip)及[獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.2.sha256.txt)。修訂 1 與其發布時 GitHub 文件一致，但交接手冊有舊頁數與章節編號殘留；修訂 2 將現行簡報統一為 39 頁、刪除要求指向本提示詞第八節，並明確標示歷史驗收。完整提示詞也對齊對話中的清單空白行。修訂 1 保留為歷史快照；目前請使用修訂 2，兩份交接文件與本次 GitHub 提交一致。程式仍為 v1.0.19，原安裝包及更新清單不變。
+
 二、必讀文件
 
 請依序閱讀：
@@ -81,6 +83,7 @@ main 文件會持續更新；若與這份提示詞不同，先查明後續提交
 - v1.0.18 已公開，保留歷史檔案，不覆寫既有公開 Release 資產。
 
 關鍵程式：
+
 - src/desktop/online-update.cjs
 - src/desktop/update-backup.cjs
 - src/desktop/update-runner.ps1
@@ -114,6 +117,7 @@ Windows PowerShell runner 不使用 detached:true；隱藏啟動並 unref。檔�
 隔離安裝流程使用獨立簽章與傳輸替身交付真正 NSIS 安裝檔，PowerShell、NSIS、SQLite、Windows 加密及 HTTPS 為實際執行；不得描述為發布前已從公開 GitHub 下載尚未發布的版本。
 
 發布後另外完成：
+
 - 從公開 GitHub 取得 v1.0.19 更新清單並驗證正式公鑰簽章。
 - 使用產品下載器下載完整 v1.0.19 EXE，大小及 SHA-256 一致。
 - v1.0.18 能偵測 v1.0.19 更新；v1.0.19 顯示已是最新正式版。
@@ -133,6 +137,7 @@ artifacts/v1.0.19-public-update-validation.json
 第二台實體 Windows、全校多使用者更新派送、手機 HTTPS 憑證信任與 250 人實際負載仍未驗收。
 
 歷史結果：
+
 - v1.0.17：真人教師 Drive 課後分享、匿名下載及停止分享通過；使用者確認手機掃碼、ZIP 下載、解壓縮、PDF 與文字附件成功，但未提供手機系統／瀏覽器。
 - v1.0.16：兩位真人教師（第二位使用無痕模式）獨立使用、協同與撤權、課程 ZIP 轉移通過。
 

@@ -18,7 +18,7 @@ v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入
 
 已將對話中提供的 **完整 v1.0.19 AI 接手提示詞**同步至 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md)，包含九個章節、19 份必讀文件、更新與資料保留規則、發布後公開下載結果及 11 項簡報刪除要求。新 AI 請直接複製該文件的完整區塊；本節與提示詞使用相同的驗收範圍。
 
-正式版的程式提交為 `d788e027abcdb3ffdad4877b396f991189becfbc`，版本仍為 **v1.0.19**。[正式 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.19) 已公開七項資產。程式驗收為 **150／150 非瀏覽器測試通過，0 失敗**，更新測試共 13 項；四份 Playwright UI 檔未執行，不能稱為全部瀏覽器自動化測試通過。封裝核對 129 個來源檔一致。
+正式版的程式提交為 `d788e027abcdb3ffdad4877b396f991189becfbc`，版本仍為 **v1.0.19**。[正式 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.19) 最初公開七項程式與教學資產，文件修訂另增 ZIP 與校驗檔。程式驗收為 **150／150 非瀏覽器測試通過，0 失敗**，更新測試共 13 項；四份 Playwright UI 檔未執行，不能稱為全部瀏覽器自動化測試通過。封裝核對 129 個來源檔一致。
 
 隔離安裝流程與發布後公開下載是兩次不同檢查：前者使用獨立簽章與傳輸替身送入真正 NSIS，後者在正式 Release 公開後使用產品下載器連線公開 GitHub。不得把兩者混寫，也不得將公開 EXE 下載描述為已在原教師資料上安裝。
 
@@ -35,15 +35,17 @@ v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入
 
 本次同步屬於文件補記，不代表重新執行官方真人登入或重新跑完程式測試。原先七項 Release 資產保留發布當時快照，不重建或覆寫安裝包、更新簽章清單與原離線包。
 
-依使用者要求，另新增 [v1.0.19 文件修訂 1 完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip)與[獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.sha256.txt)。本修訂將完整提示詞及本手冊同步收錄，包含上方發布後公開下載驗收結果；兩份 Markdown 以 Git 的 LF 換行保存，不改寫原文。README、安裝指南、教學首頁、雙配色簡報下載入口及交付清單改用修訂包。程式版本仍為 v1.0.19；原個別簡報 ZIP 仍是原發布快照，最新文件與雙色簡報請取完整修訂包。
+先前發布的 [v1.0.19 文件修訂 1 完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip)與其發布時 GitHub 文件逐位元組一致，並包含發布後公開下載結果；本次重新下載 ZIP 及校驗檔確認相符。對話中的完整提示詞與當時文件字句一致，只有三處清單前空白行差異。
 
-維護者從倉庫根目錄執行 `node tools/package-guide.mjs release --docs-revision=1` 可建置修訂包，再以 `node tools/verify-release-content.mjs release --docs-revision=1` 檢查交接文件、39 頁雙配色簡報、離線資源、刪除要求及校驗碼。既有修訂檔不覆寫；未來補記應使用新修訂編號，公開下載後再將包內兩份交接文件與 GitHub 同次提交逐位元組比對。接手時同時核對 main 的後續異動與使用者指示。
+一致性複核發現本手冊共通段落仍寫「目前 37 頁」、「提示詞第六節」及舊版號，現已補正為 v1.0.19、39 頁與第八節；v1.0.11 驗收加上歷史標題，原測試數據不改寫。最新下載為 [v1.0.19 文件修訂 2 完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.2.zip)及[獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.2.sha256.txt)。修訂 2 同步完整提示詞與本手冊，兩份 Markdown 以 Git 的 LF 換行保存，不改寫原文；README、安裝指南、教學首頁、雙配色簡報下載入口及交付清單均改用修訂 2。修訂 1 與原個別簡報 ZIP 保留歷史快照；最新文件與雙色簡報請取修訂 2。程式版本仍為 v1.0.19，沒有重建安裝包或擴張真人驗收範圍。
+
+維護者從倉庫根目錄執行 `node tools/package-guide.mjs release --docs-revision=2` 可建置修訂包，再以 `node tools/verify-release-content.mjs release --docs-revision=2` 檢查交接文件、39 頁雙配色簡報、離線資源、刪除要求及校驗碼。既有修訂檔不覆寫；未來補記應使用新修訂編號，公開下載後再將包內兩份交接文件與 GitHub 同次提交逐位元組比對。接手時同時核對 main 的後續異動與使用者指示。
 
 **學生真人跨裝置登入仍依使用者要求略過。** 第二台實體 Windows、全校多使用者更新、手機 HTTPS 信任及 250 人實際負載未驗收；合成身分、舊 Firebase 或 Drive 手機下載不能替代。雲端版不要改動，ilovecoollin 雲端測試維持停止。
 
 兩色各 39 頁，37–38 新增更新與復原點，39 下載；11 項簡報刪除要求維持。雲端版不改動，ilovecoollin 測試維持停止。
 
-以下均為歷史版本證據，日期相同也不能混作本次重新驗收。
+下方各歷史版本章節保留當時證據，日期相同也不能混作本次重新驗收。共通維護規則以本文件頂部 v1.0.19 與最新提示詞為準。
 
 ## 歷史正式版 v1.0.17：課程簡報與課後分享
 
@@ -119,16 +121,16 @@ Google 專案 **MyPad Standalone Drive**（magnetic-alloy-517217-k7）、Desktop
 
 ## rc.2 安裝阻擋與診斷按鈕位置
 
-使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示，rc.3 沿用；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。現在先核對左下角版本（目前正式版 v1.0.17；此段保留歷史診斷），再做真人重試。rc.2 已收到家中診斷，不應再說尚無資料；rc.3 家中驗收未確認。
+使用者回報安裝器判定 MyPad 仍在執行，卻顯示亂碼與整段 PowerShell；之後 Chrome 仍顯示舊版未分類錯誤，桌面沒有診斷按鈕。rc.2 改固定編碼、JSON／ASCII 代碼與中文重試提示，rc.3 沿用；保留執行中程序與路徑保護。診斷按鈕在新版桌面管理視窗建立按鈕下方，不在 Chrome。接手時先核對左下角版本與本文件頂部的正式版 v1.0.19；本段僅保留歷史診斷，不代表需要重新發起真人重試。rc.2 已收到家中診斷，不應再說尚無資料；rc.3 家中驗收未確認。
 
 ## 簡報刪除清單（不得自行恢復）
 
-以下內容與完整接手提示詞第六節一致，維護時須同步兩份文件。
+以下內容與完整接手提示詞第八節一致，維護時須同步兩份文件。
 
 兩套簡報為「霧藍・光白」與「墨綠・米金」，共用：
 docs/installation/content.js
 
-目前都是 37 頁，第 30 頁保留透明背景，第 31–33 頁為多教師與課程轉移，第 34–36 頁為課程簡報與分享，第 37 頁下載；既有 HTTPS 頁保留。歷史頁數不能當作目前頁數。
+目前 v1.0.19 兩色各 39 頁，第 30 頁保留透明背景，第 31–33 頁為多教師與課程轉移，第 34–36 頁為課程簡報與分享，第 37–38 頁為線上更新與備份，第 39 頁下載；既有 HTTPS 頁保留。v1.0.17 的 37 頁是歷史數據，不能當作目前頁數。
 
 使用者已明確要求刪除以下簡報內容，後續不得自行恢復：
 
@@ -204,9 +206,9 @@ Electron + Node.js/Express + SQLite；前端 HTML/CSS/JavaScript。
 
 Drive 僅要求 drive.file。自動建立／重用實際授權教師擁有且可寫入、帶 MyPad 標記的資料夾；不誤用他人分享同名資料夾。每次新增 ZIP，不搬移或刪除舊根目錄備份。上傳完成核對 parents、大小及 SHA-256；Google 未提供 SHA-256 時讀回計算。分段 308 僅用於續傳 PUT，核對 Range，不追蹤轉址或轉送權杖。匯出過程切換帳號須中止。
 
-## 驗收證據與限制
+## v1.0.11 歷史驗收證據與限制
 
-2026-12-10 完整自動測試 **106／106 通過**，0 失敗、0 跳過；日誌 artifacts/drive-production-full-tests.log。正式用戶端真人證據與合成測試分開記錄：
+以下是 2026-12-10 v1.0.11 當時的驗收，不能當作 v1.0.19 重新執行的結果。當時完整自動測試 **106／106 通過**，0 失敗、0 跳過；日誌 artifacts/drive-production-full-tests.log。正式用戶端真人證據與合成測試分開記錄：
 
 - 本人新北教師登入及正式 Google 授權通過，非測試名單教育 Google 帳號可用。
 - 官方 Picker 原生 Google 文件轉成 27,558 bytes、1 頁 PDF，內容與預覽正常；一般 8,378,467 bytes、32 頁 PDF 另行匯入，與原檔 SHA-256 相同。發布、重整正常。
