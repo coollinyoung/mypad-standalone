@@ -46,6 +46,33 @@ test('truncation, excess data, wrong hash and network errors never produce an in
   const updater = new OnlineUpdate({ directory: temp(t), current: '1.0.17', key: keys.publicKey, fetcher: async () => { throw Error('offline'); } });
   await assert.rejects(updater.check(), /offline/); assert.equal(updater.status.phase, 'error'); assert.throws(() => updater.installer());
 });
+
+test('slow installer body uses a longer deadline than the small version manifest', async t => {
+  const budgets = [], timeout = AbortSignal.timeout.bind(AbortSignal);
+  // 縮短測試時鐘：舊兩分鐘上限相當於 20ms，新三十分鐘相當於 1000ms。
+  t.mock.method(AbortSignal, 'timeout', milliseconds => { budgets.push(milliseconds); return timeout(milliseconds === 120000 ? 20 : 1000); });
+  const updater = new OnlineUpdate({ directory: temp(t), current: '1.0.17', key: keys.publicKey,
+    fetcher: async (url, options) => {
+      if (url.endsWith('.json')) return new Response(JSON.stringify(signed()));
+      return new Response(new ReadableStream({ start(controller) {
+        const timer = setTimeout(() => { controller.enqueue(bytes); controller.close(); options.signal.removeEventListener('abort', abort); }, 60);
+        function abort() { clearTimeout(timer); controller.error(options.signal.reason); }
+        options.signal.addEventListener('abort', abort, { once: true });
+      } }));
+    } });
+  await updater.check(); assert.equal((await updater.download()).phase, 'ready');
+  assert.deepEqual(budgets, [120000, 1800000]);
+  assert.equal(fs.readFileSync(updater.installer()).toString(), bytes.toString());
+});
+
+test('interrupted installer stream cannot become an installable file', async t => {
+  const updater = new OnlineUpdate({ directory: temp(t), current: '1.0.17', key: keys.publicKey,
+    fetcher: async url => url.endsWith('.json') ? new Response(JSON.stringify(signed())) : new Response(new ReadableStream({ start(controller) {
+      controller.enqueue(bytes.subarray(0, 3)); setTimeout(() => controller.error(new DOMException('timeout', 'TimeoutError')), 10);
+    } })) });
+  await updater.check(); await assert.rejects(updater.download(), /timeout/);
+  assert.equal(updater.status.phase, 'error'); assert.throws(() => updater.installer());
+});
 test('update snapshot preserves credentials, database and TLS bytes without recursively copying snapshots', t => {
   const directory = temp(t);
   for (const name of ['data/mypad.sqlite', 'data/files/material.bin', 'tls/authority.json', 'Local State', 'tls-key.pem']) {

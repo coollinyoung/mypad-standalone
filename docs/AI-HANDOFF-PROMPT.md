@@ -1,15 +1,15 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10；正式版本 v1.0.18。可將下方完整區塊複製到新對話。
+更新：2026-12-10；正式版本 v1.0.19。可將下方完整區塊複製到新對話。
 
 ```text
 請接手 MyPad Windows 本機版。先讀必讀文件、核對 main／Release／package.json／git status，保留使用者未提交的異動。
 只修改 mypad-standalone；雲端 mypad、github-workshop-publish、雲端看板及其 OAuth 設定不要改動。ilovecoollin 雲端測試已停止，不可自行恢復。
 
 一、專案與目前版本
-正式版本：v1.0.18，2026-12-10。
+正式版本：v1.0.19，2026-12-10。
 GitHub：https://github.com/coollinyoung/mypad-standalone
-Release：https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.18
+Release：https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.19
 本機工作目錄：C:/Users/user/Desktop/Mypad/mypad-standalone
 教學與雙配色簡報：https://coollinyoung.github.io/mypad-standalone/installation/
 
@@ -23,7 +23,7 @@ https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/HTTPS.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/SCHOOL-DEPLOYMENT.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/VALIDATION.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.18-validation.json
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.19-validation.json
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/NTPC-LOGIN.md
@@ -32,9 +32,10 @@ https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-D
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/DRIVE-PUBLISHER.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-COURSE-TRANSFER.md
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/COURSE-PRESENTATIONS.md
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.18.md
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.19.md
 
-三、v1.0.18 更新與資料規則（優先於所有舊紀錄）
+三、v1.0.19 更新與資料規則（優先於所有舊紀錄）
+v1.0.19 修正公開下載實測發現的慢速連線逾時：小型版本清單仍限兩分鐘，大型安裝包容許三十分鐘。下載失敗不安裝、不變動課程，可重新檢查及下載；不會自動降低簽章或雜湊驗證。 v1.0.18 已公開且保留歷史檔案，不可覆寫。
 v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入設定與 HTTPS 憑證；更新前自動備份。只有明確重設或解除安裝才清除本機資料及內部備份，外部 ZIP／Drive 備份不刪除。
 v1.0.17 首次升級必須用新版安裝檔直接覆蓋，不先解除安裝、不勾重設；v1.0.18 起桌面「軟體更新」檢查、下載，由老師本人選「結束授課並更新」。不在上課中自動安裝、不強制結束程序、不在退出時自動安裝。
 更新前先阻擋新寫入並等待既有工作完成，再正常關閉。NSIS 在取代舊程式前逐檔備份／校驗；程序仍運行回傳 43，備份失敗 44，清理失敗 42。不得把失敗改成略過。
@@ -43,8 +44,8 @@ v1.0.17 首次升級必須用新版安裝檔直接覆蓋，不先解除安裝、
 Windows PowerShell runner 不使用 detached:true（會直接結束），隱藏啟動並 unref；校驗用 .NET，避免 PSModulePath 混用。管理介面就緒時明確 show，避免重新開啟後被隱藏。
 
 四、本次與歷史驗收範圍
-本次以不同 appId／產品名／資料夾進行真實 NSIS v1.0.17 → v1.0.18 升級。兩個合成課程、貼文、附件、有效登入工作階段、Windows 加密設定與 HTTPS 根憑證保留；HTTPS 重複讀取與服務重啟核對。安裝程序占用 43、備份路徑異常 44 皆停止且保留原資料；明確重設／移除清理另測。
-下載器以獨立簽章及傳輸替身送入真正安裝檔，實際 PowerShell／NSIS 執行；不將此描述為發布前已從公開 GitHub 下載新版。精確數字、封裝及發布後檢查以 VALIDATION 與 v1.0.18-validation.json 為準。未在正式教師資料上跑安裝器，未改 OS 憑證信任。
+本次以不同 appId／產品名／資料夾進行真實 NSIS v1.0.17 → v1.0.19 升級。兩個合成課程、貼文、附件、有效登入工作階段、Windows 加密設定與 HTTPS 根憑證保留；HTTPS 重複讀取與服務重啟核對。安裝程序占用 43、備份路徑異常 44 皆停止且保留原資料；明確重設／移除清理另測。
+下載器以獨立簽章及傳輸替身送入真正安裝檔，實際 PowerShell／NSIS 執行；不將此描述為發布前已從公開 GitHub 下載新版。精確數字、封裝及發布後檢查以 VALIDATION 與 v1.0.19-validation.json 為準。未在正式教師資料上跑安裝器，未改 OS 憑證信任。
 v1.0.17 歷史：137 項非瀏覽器測試、真人教師 Drive 分享／匿名下載／撤權通過；使用者確認手機掃碼、ZIP 下載、解壓縮、PDF 與文字附件成功，裝置／瀏覽器未提供。這不是本次重新測試，也不是新北學生跨裝置登入驗收。
 v1.0.16 歷史：兩位真人教師（第二位無痕）獨立使用、協同及撤權、課程 ZIP 轉移通過。
 學生真人跨裝置登入仍依使用者要求略過；第二台實體 Windows、全校多使用者更新派送、手機 HTTPS 信任及 250 人實際負載未驗收。不得用合成身分、舊 Firebase 或 Drive 手機下載冒充通過。PowerPoint 原生視窗開啟仍未完成，PDF 為點陣文字。

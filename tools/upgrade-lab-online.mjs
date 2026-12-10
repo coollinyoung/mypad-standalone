@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), { OnlineUpdate } = require('../src/desktop/online-update.cjs');
 const phase = process.argv[2], name = 'MyPad Update Lab 1210', data = path.join(process.env.APPDATA, name), install = path.resolve('artifacts/update-lab-installed');
+const targetVersion = JSON.parse(fs.readFileSync('package.json')).version;
 const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 if (phase === 'failure') {
   const receipt = JSON.parse(fs.readFileSync('artifacts/update-lab-new/receipt.json')); assert.equal(receipt.appId, 'tw.mypad.updatelab.1210'); assert.equal(hash(receipt.installer), receipt.sha256);
@@ -25,9 +26,9 @@ if (phase === 'failure') {
   fs.writeFileSync('artifacts/update-lab-acceptance.json', JSON.stringify(report, null, 2)); console.log('Backup failure protection passed');
 } else if (phase === 'launch') {
   const receipt = JSON.parse(fs.readFileSync('artifacts/update-lab-new/receipt.json'));
-  assert.equal(receipt.appId, 'tw.mypad.updatelab.1210'); assert.equal(receipt.version, '1.0.18'); assert.equal(hash(receipt.installer), receipt.sha256);
+  assert.equal(receipt.appId, 'tw.mypad.updatelab.1210'); assert.equal(receipt.version, targetVersion); assert.equal(hash(receipt.installer), receipt.sha256);
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
-  const info = { schema: 1, product: 'mypad-standalone', arch: 'x64', version: receipt.version, url: 'https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.18/MyPad-Standalone-Setup-1.0.18-x64.exe', bytes: fs.statSync(receipt.installer).size, sha256: receipt.sha256 };
+  const info = { schema: 1, product: 'mypad-standalone', arch: 'x64', version: receipt.version, url: `https://github.com/coollinyoung/mypad-standalone/releases/download/v${receipt.version}/MyPad-Standalone-Setup-${receipt.version}-x64.exe`, bytes: fs.statSync(receipt.installer).size, sha256: receipt.sha256 };
   const payload = JSON.stringify(info), envelope = { payload, signature: crypto.sign(null, Buffer.from(payload), privateKey).toString('base64') };
   const updater = new OnlineUpdate({ directory: path.join(data, 'updates'), current: '1.0.17', key: publicKey,
     fetcher: async url => url.endsWith('.json') ? new Response(JSON.stringify(envelope)) : new Response(Readable.toWeb(fs.createReadStream(receipt.installer))) });
@@ -44,7 +45,7 @@ if (phase === 'failure') {
   await new Promise((resolve, reject) => { child.once('error', reject); child.once('exit', code => code === 0 ? resolve() : reject(Error('Runner exit ' + code))); });
   fs.closeSync(log);
   const outcome = JSON.parse(fs.readFileSync(result, 'utf8').replace(/^\uFEFF/, '')); assert.equal(outcome.ok, true);
-  const report = JSON.parse(fs.readFileSync('artifacts/update-lab-acceptance.json')); report.signedDownloadAndActualRunnerInstalled18 = true;
+  const report = JSON.parse(fs.readFileSync('artifacts/update-lab-acceptance.json')); report.signedDownloadAndActualRunnerInstalledVersion = receipt.version;
   fs.writeFileSync('artifacts/update-lab-acceptance.json', JSON.stringify(report, null, 2));
   console.log('Verified test download and actual runner installation passed');
   // 留住測試宿主供 CUA 查看重新開啟的桌面視窗；這不是產品的等待行為。

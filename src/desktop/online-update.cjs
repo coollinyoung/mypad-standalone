@@ -26,11 +26,11 @@ function safeDownloadUrl(url) {
   return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
     (u.hostname === 'github.com' || u.hostname === 'release-assets.githubusercontent.com' || u.hostname === 'objects.githubusercontent.com');
 }
-async function request(url, fetcher = fetch) {
+async function request(url, fetcher = fetch, timeoutMs = 120000) {
   // 手動核對每一次重新導向，避免信任不明主機或 HTTP 降級。
   for (let i = 0; i < 6; i++) {
     if (!safeDownloadUrl(url)) throw Error('更新下載來源不被允許。');
-    const r = await fetcher(url, { redirect: 'manual', signal: AbortSignal.timeout(120000), headers: { 'User-Agent': 'MyPad-Standalone-Updater' } });
+    const r = await fetcher(url, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs), headers: { 'User-Agent': 'MyPad-Standalone-Updater' } });
     if ([301, 302, 303, 307, 308].includes(r.status)) {
       const location = r.headers.get('location'); await r.body?.cancel();
       if (!location) throw Error('更新下載網址無效。');
@@ -79,7 +79,9 @@ class OnlineUpdate {
       try {
         this.status = { phase: 'downloading', version: info.version, message: '正在下載，不會中斷課程…' };
         handle = await fs.promises.open(partial, 'wx', 0o600);
-        const r = await request(info.url, this.fetcher); let received = 0, last = 0;
+        // 大型 Windows 安裝包容許較慢校園連線；不能沿用小型清單的兩分鐘期限。
+        // 仍限制整次傳輸最多三十分鐘，失敗保留原程式、不執行半成品。
+        const r = await request(info.url, this.fetcher, 30 * 60 * 1000); let received = 0, last = 0;
         for await (const block of r.body) {
           received += block.length;
           if (received > info.bytes) throw Error('下載大小與簽章清單不符。');
