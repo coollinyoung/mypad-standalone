@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld(
   "desktop",
   Object.freeze({
     state: () => ipcRenderer.invoke("state"),
+    copyLoginDiagnostics: () => ipcRenderer.invoke("copy-login-diagnostics"),
     prepareMigration: (sub) => ipcRenderer.invoke("prepare-migration", sub),
     openMigration: (sub) => ipcRenderer.invoke("open-migration", sub),
     confirmMigration: (id) => ipcRenderer.invoke("confirm-migration", id),

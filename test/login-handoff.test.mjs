@@ -1,11 +1,14 @@
 /** 僅合成新北身分；官方簽章明確以測試替身驗證，不宣稱真人登入。 */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { createHash } from "node:crypto";
 import { Window } from "happy-dom";
 import { createPendingLoginStore } from "../src/web/login-storage.js";
 import { setupLogin } from "../src/web/login-client.js";
-import { Store, randomId } from "../src/server/database.mjs";
+import { Store, randomId, hash } from "../src/server/database.mjs";
+import { LoginDiagnostics } from "../src/server/login-diagnostics.mjs";
 import { BoardService } from "../src/server/boards.mjs";
 import { Authentication } from "../src/server/auth.mjs";
 import { temporary, vault, post } from "./helpers.mjs";
@@ -246,4 +249,110 @@ test("wrong tab verifier and wrong board remain rejected; original handoff still
     () => f.auth.finish("", code, pending.get().verifier),
     /登入交接/,
   );
+});
+
+test("diagnostic codes distinguish all handoff rejections without consuming a valid handoff or creating an owner", async (t) => {
+  const f = fixture(t), verifier = randomId();
+  const setup = new URLSearchParams(new URL(f.auth.prepareNtpcOwner(origin)).hash.slice(1)).get("ntpcSetup");
+  const request = f.auth.beginNtpc("", digest(verifier), origin, "home", null, "login", setup);
+  const reply = await callback(f, request.url);
+  const code = new URLSearchParams(new URL(reply.url).hash.slice(1)).get("login");
+  const denied = (expected, fn) => assert.throws(fn, (e) => e.code === "OAUTH" && e.message.includes(expected));
+  denied("NTPC-H04", () => f.auth.finish("", null, verifier));
+  denied("NTPC-H01", () => f.auth.finish("", randomId(), verifier));
+  denied("NTPC-H02", () => f.auth.finish("another-course", code, verifier));
+  denied("NTPC-H03", () => f.auth.finish("", code, randomId()));
+  assert.equal(f.auth.ready(), false);
+  assert.ok(f.store.record("handoff", hash(code)));
+  const events = f.auth.diagnostics.events().filter((x) => x.stage === "handoff-rejected");
+  assert.deepEqual(events.map((x) => x.reason), ["NTPC-H04", "NTPC-H01", "NTPC-H02", "NTPC-H03"]);
+  assert.equal(events[2].boardMatch, false);
+  assert.equal(events[2].proofMatch, true);
+  assert.equal(events[3].boardMatch, true);
+  assert.equal(events[3].proofMatch, false);
+  const result = f.auth.finish("", code, verifier);
+  assert.equal(f.auth.ready(), true);
+  denied("NTPC-H01", () => f.auth.finish("", code, verifier));
+  const report = f.auth.diagnostics.report("1.0.14-rc.1", true);
+  for (const secret of [verifier, code, hash(code), digest(verifier), setup,
+    result.token, result.identity.sub, result.identity.name, result.identity.email, origin])
+    assert.ok(!report.includes(secret), "diagnostics must not include identity, URL or login secrets");
+  assert.equal(JSON.parse(report).ownerReady, true);
+  assert.equal(JSON.parse(report).events.at(-2).stage, "session-created");
+  const backup = temporary();
+  f.store.backup(backup);
+  const restored = new Store(backup); t.after(() => restored.close());
+  assert.equal(restored.record("login-diagnostics", "recent"), null);
+  assert.equal(restored.setting("owner").sub, result.identity.sub);
+});
+
+test("expired handoff is diagnosed and denied without silently recreating it", (t) => {
+  const f = fixture(t), code = randomId(), verifier = randomId();
+  f.store.put("handoff", hash(code), { boardId: "", verifierHash: digest(verifier), ownerSetup: true }, -1);
+  assert.throws(() => f.auth.finish("", code, verifier), /NTPC-H01/);
+  assert.equal(f.auth.ready(), false);
+  assert.equal(f.auth.diagnostics.events().at(-1).recordFound, false);
+});
+
+test("diagnostics remain bounded, scrub unknown fields on read, survive reopen, and expire", (t) => {
+  const directory = temporary(), first = new Store(directory), now = Date.now();
+  first.put("login-diagnostics", "recent", [
+    { at: now - 86400001, stage: "service-start" },
+    { at: now, stage: "handoff-rejected", reason: "NTPC-H03", proofMatch: false,
+      verifier: "secret-verifier", token: "secret-token", email: "private@example.test" },
+    { at: now, stage: "secret-event" },
+  ], 86400000);
+  const log = new LoginDiagnostics(first);
+  assert.equal(log.events().length, 1);
+  assert.ok(!log.report("1.0.14-rc.1", false).includes("secret"));
+  for (let i = 0; i < 70; i++) log.record("request-created", { ownerSetup: true, token: "secret" });
+  first.close();
+  const reopened = new Store(directory); t.after(() => reopened.close());
+  const recovered = new LoginDiagnostics(reopened);
+  assert.equal(recovered.events().length, 48);
+  assert.deepEqual(recovered.events(Date.now() + 86400001), []);
+  reopened.db.prepare("UPDATE records SET expires=? WHERE kind='login-diagnostics'").run(Date.now() - 1);
+  assert.deepEqual(recovered.events(), []);
+});
+
+test("diagnostic storage failure does not bypass rejection or stop an otherwise valid login", async (t) => {
+  const f = fixture(t), put = f.store.put.bind(f.store), record = f.store.record.bind(f.store);
+  f.store.put = (kind, ...args) => { if (kind === "login-diagnostics") throw Error("private diagnostic failure"); return put(kind, ...args); };
+  f.store.record = (kind, ...args) => { if (kind === "login-diagnostics") throw Error("private diagnostic failure"); return record(kind, ...args); };
+  const verifier = randomId(), setup = new URLSearchParams(new URL(f.auth.prepareNtpcOwner(origin)).hash.slice(1)).get("ntpcSetup");
+  const request = f.auth.beginNtpc("", digest(verifier), origin, "home", null, "login", setup);
+  const reply = await callback(f, request.url), code = new URLSearchParams(new URL(reply.url).hash.slice(1)).get("login");
+  assert.throws(() => f.auth.finish("", code, randomId()), /NTPC-H03/);
+  assert.equal(f.auth.ready(), false);
+  assert.ok(f.auth.finish("", code, verifier).token);
+  const report = f.auth.diagnostics.report("1.0.14-rc.1", f.auth.ready());
+  assert.equal(JSON.parse(report).diagnosticsUnavailable, true);
+  assert.ok(!report.includes("private diagnostic failure"));
+});
+
+test("native panel diagnostic button invokes only the diagnostic IPC and reports copy failure honestly", async (t) => {
+  const win = new Window(); t.after(() => win.happyDOM.abort());
+  win.document.write(readFileSync(new URL("../src/desktop/panel.html", import.meta.url), "utf8"));
+  let copied = 0, deny = false;
+  win.desktop = {
+    state: async () => ({ version: "1.0.14-rc.1", owner: null, ready: false,
+      migrationCandidates: [], migrationPending: [], boards: 0, dataDirectory: "test",
+      shareUrl: origin, localUrl: origin, lanUrls: [], networks: [] }),
+    onBackupProgress() {},
+    copyLoginDiagnostics: async () => { if (deny) throw Error("複製未完成"); copied++; },
+  };
+  runInNewContext(readFileSync(new URL("../src/desktop/panel.js", import.meta.url), "utf8"), {
+    window: win, document: win.document,
+  });
+  await Promise.resolve();
+  const button = win.document.getElementById("copyLoginDiagnostics"), message = win.document.getElementById("message");
+  await button.onclick();
+  assert.equal(copied, 1);
+  assert.match(message.textContent, /已複製登入診斷/);
+  assert.equal(button.disabled, false);
+  deny = true; await button.onclick();
+  assert.equal(copied, 1);
+  assert.equal(message.textContent, "複製未完成");
+  assert.equal(message.classList.contains("error"), true);
+  assert.equal(button.disabled, false);
 });
