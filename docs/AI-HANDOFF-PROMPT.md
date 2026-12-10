@@ -20,6 +20,8 @@
 
 v1.0.19 已發布 Windows 安裝程式、資訊組派送包、完整離線指南、兩色離線簡報、更新簽章清單及 SHA256SUMS.txt。README、安裝教學首頁、雙配色簡報、交付清單與 AI 交接文件均已同步。
 
+文件補記另提供 [v1.0.19 文件修訂 1 完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip)，包含更新後的完整提示詞、交接手冊與發布後公開下載結果。兩份交接文件與 GitHub 同次提交一致；原七項 Release 資產不覆寫。未來文件補記使用新修訂檔名，不重新發布程式或改變更新簽章清單。
+
 二、必讀文件
 
 請依序閱讀：

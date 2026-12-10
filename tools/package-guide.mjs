@@ -5,6 +5,11 @@ import path from "node:path";
 import { zipSync } from "fflate";
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
 const output = path.resolve(process.argv[2] || "release");
+// 已發布版本的文件補記採新檔名，避免覆寫既有安裝包、更新清單及校驗碼。
+const revisionArg = process.argv[3];
+if (revisionArg && !/^--docs-revision=[1-9]\d*$/.test(revisionArg))
+  throw Error("Use --docs-revision=N with a positive integer");
+const revision = revisionArg?.split("=")[1];
 mkdirSync(output, { recursive: true });
 function collect(folder, prefix, files = {}) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
@@ -28,6 +33,11 @@ function collect(folder, prefix, files = {}) {
   return files;
 }
 const files = collect("docs", "MyPad-Standalone-Guide/");
+// Git 儲存 LF；Windows checkout 可能使用 CRLF。交接原文不改寫，讓離線檔與 GitHub 位元組一致。
+for (const name of ["AI-HANDOFF.md", "AI-HANDOFF-PROMPT.md"])
+  files["MyPad-Standalone-Guide/" + name] = new TextEncoder().encode(
+    readFileSync("docs/" + name, "utf8").replaceAll("\r\n", "\n"),
+  );
 // README 在倉庫指向 docs/；離線包已以 docs 為根目錄，調整連結才能找到同包文件。
 files["MyPad-Standalone-Guide/README.md"] = new TextEncoder().encode(
   readFileSync("README.md", "utf8").replaceAll("](docs/", "]("),
@@ -39,8 +49,16 @@ files["MyPad-Standalone-Guide/tools/Deploy-MyPad.ps1"] = new Uint8Array(
 files["MyPad-Standalone-Guide/開始閱讀.txt"] = new TextEncoder().encode(
   "請先解壓縮整個資料夾。雙擊 index.html 開啟安裝網站；installation/index.html 可選擇兩套簡報。\r\n本包不含安裝程式，請使用網站中的 GitHub Release 下載連結。帳號登入與外部網站需要網路。\r\n",
 );
-const guide = path.join(output, `MyPad-Standalone-Guide-${version}.zip`);
-writeFileSync(guide, zipSync(files, { level: 9 }));
+const guide = path.join(output, `MyPad-Standalone-Guide-${version}${revision ? ".docs." + revision : ""}.zip`);
+writeFileSync(guide, zipSync(files, { level: 9 }), revision ? { flag: "wx" } : undefined);
+if (revision) {
+  const checksum = path.basename(guide, ".zip") + ".sha256.txt";
+  writeFileSync(path.join(output, checksum),
+    createHash("sha256").update(readFileSync(guide)).digest("hex") + "  " + path.basename(guide) + "\n",
+    { flag: "wx" });
+  console.log(JSON.stringify({ version, revision, assets: [path.basename(guide), checksum] }));
+  process.exit(0);
+}
 const assets = [
   path.join(output, 'MyPad-Update.json'),
   path.join(output, `MyPad-Standalone-Setup-${version}-x64.exe`),

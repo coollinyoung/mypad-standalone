@@ -23,7 +23,7 @@ Google 原生文件轉 PDF、一般 PDF 匯入與 Drive ZIP 備份沿用 v1.0.11
 | Windows 11 x64 安裝程式 | [下載 EXE](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Setup-1.0.19-x64.exe)                                                           |
 | 資訊組派送包            | [下載 ZIP：EXE、派送腳本、文件與校驗碼](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-NTPC-IT-Deployment-1.0.19.zip)                                |
 | 雙配色 HTML 簡報        | [霧藍・光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠・米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html)                        |
-| 完整離線說明包          | [下載 ZIP，解壓縮後開啟 index.html](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.zip)                                      |
+| 完整離線說明包          | [下載 ZIP，解壓縮後開啟 index.html](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip)                                      |
 | 發行內容與 SHA-256      | [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.19) · [校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/SHA256SUMS.txt) |
 
 2026-12-10：Windows 安裝程式、資訊組派送包、雙配色 39 頁 HTML 簡報、三份離線包與 AI 文件同步 v1.0.19。第 30 頁保留透明背景，第 31–33 頁介紹多教師與課程轉移，第 34–36 頁介紹簡報及課後分享，第 37–38 頁介紹更新與備份，第 39 頁為下載；先前刪除的簡報內容與派送包下載按鈕未加回。

@@ -33,7 +33,11 @@ v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入
 
 發布後下載的原始紀錄位於本機 `artifacts/v1.0.19-public-update-validation.json`；這是本機證據，**未包含在 GitHub 的發布前 [v1.0.19-validation.json](releases/v1.0.19-validation.json)**。本節將其結果整理成公開文字供新 AI 讀取，不上傳整個 artifacts，也不將私人驗收資料納入倉庫。
 
-本次同步屬於文件補記，不代表重新執行官方真人登入或重新跑完程式測試，也不重建或覆寫已公開的安裝包、更新簽章清單與離線 Release 資產。Release 內文件保留發布當時快照；接手時以 GitHub main 的這兩份交接文件及後續使用者指示為準。
+本次同步屬於文件補記，不代表重新執行官方真人登入或重新跑完程式測試。原先七項 Release 資產保留發布當時快照，不重建或覆寫安裝包、更新簽章清單與原離線包。
+
+依使用者要求，另新增 [v1.0.19 文件修訂 1 完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip)與[獨立 SHA-256 校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.sha256.txt)。本修訂將完整提示詞及本手冊同步收錄，包含上方發布後公開下載驗收結果；兩份 Markdown 以 Git 的 LF 換行保存，不改寫原文。README、安裝指南、教學首頁、雙配色簡報下載入口及交付清單改用修訂包。程式版本仍為 v1.0.19；原個別簡報 ZIP 仍是原發布快照，最新文件與雙色簡報請取完整修訂包。
+
+維護者從倉庫根目錄執行 `node tools/package-guide.mjs release --docs-revision=1` 可建置修訂包，再以 `node tools/verify-release-content.mjs release --docs-revision=1` 檢查交接文件、39 頁雙配色簡報、離線資源、刪除要求及校驗碼。既有修訂檔不覆寫；未來補記應使用新修訂編號，公開下載後再將包內兩份交接文件與 GitHub 同次提交逐位元組比對。接手時同時核對 main 的後續異動與使用者指示。
 
 **學生真人跨裝置登入仍依使用者要求略過。** 第二台實體 Windows、全校多使用者更新、手機 HTTPS 信任及 250 人實際負載未驗收；合成身分、舊 Firebase 或 Drive 手機下載不能替代。雲端版不要改動，ilovecoollin 雲端測試維持停止。
 

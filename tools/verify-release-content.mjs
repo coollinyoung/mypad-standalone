@@ -11,6 +11,10 @@ import {Window} from 'happy-dom';
 
 const version=JSON.parse(fs.readFileSync('package.json','utf8')).version;
 const output=path.resolve(process.argv[2]||'release');
+// 文件修訂只檢查新增的完整離線包；原始 Release 資產維持發布當時快照。
+const revisionArg=process.argv[3];
+if(revisionArg&&!/^--docs-revision=[1-9]\d*$/.test(revisionArg))throw Error('Use --docs-revision=N with a positive integer');
+const revision=revisionArg?.split('=')[1];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const source=fs.readFileSync('docs/installation/content.js','utf8');
 const slides=vm.runInNewContext(source+'\nSLIDES;',{}, {timeout:1000});
@@ -32,11 +36,12 @@ function checkHtml(name,html,entries){
   }
 }
 for(const [kind,filename,prefix,deckRoot] of [
-  ['guide',`MyPad-Standalone-Guide-${version}.zip`,'MyPad-Standalone-Guide/','MyPad-Standalone-Guide/installation/'],
+  ['guide',`MyPad-Standalone-Guide-${version}${revision ? '.docs.'+revision : ''}.zip`,'MyPad-Standalone-Guide/','MyPad-Standalone-Guide/installation/'],
   ['blue',`MyPad-Install-Slides-Blue-${version}.zip`,'MyPad-Install-Blue/','MyPad-Install-Blue/'],
   ['forest',`MyPad-Install-Slides-Forest-${version}.zip`,'MyPad-Install-Forest/','MyPad-Install-Forest/'],
   ['it',`MyPad-NTPC-IT-Deployment-${version}.zip`,`MyPad-NTPC-${version}/`,null],
 ]){
+  if(revision&&kind!=='guide')continue;
   const entries=unzipSync(fs.readFileSync(path.join(output,filename)));
   for(const [name,bytes] of Object.entries(entries)){
     assert.ok(name.startsWith(prefix)&&!name.includes('..')&&!name.includes('\\'),name);
@@ -61,12 +66,15 @@ for(const [kind,filename,prefix,deckRoot] of [
     const exe=`MyPad-Standalone-Setup-${version}-x64.exe`;
     assert.equal(hash(entries[prefix+exe]),hash(fs.readFileSync(path.join(output,exe))));
   }
+  if(kind==='guide')for(const file of ['AI-HANDOFF.md','AI-HANDOFF-PROMPT.md'])
+    assert.equal(hash(entries[prefix+file]),hash(Buffer.from(fs.readFileSync('docs/'+file,'utf8').replaceAll('\r\n','\n'))),file);
   reports.push({kind,file:filename,entries:Object.keys(entries).length,sha256:hash(fs.readFileSync(path.join(output,filename)))});
 }
-const sums=fs.readFileSync(path.join(output,'SHA256SUMS.txt'),'utf8').trim().split('\n');
-assert.equal(sums.length,6);
+const checksumFile=revision?`MyPad-Standalone-Guide-${version}.docs.${revision}.sha256.txt`:'SHA256SUMS.txt';
+const sums=fs.readFileSync(path.join(output,checksumFile),'utf8').trim().split('\n');
+assert.equal(sums.length,revision?1:6);
 for(const line of sums){const [,sha,name]=line.match(/^([a-f0-9]{64})  (.+)$/);assert.equal(hash(fs.readFileSync(path.join(output,name))),sha,name);}
 await win.happyDOM.close();
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync('artifacts/release-content-validation.json',JSON.stringify({version,slides:39,staticOnly:true,reports},null,2));
+fs.writeFileSync(revision?`artifacts/v${version}-docs-${revision}-validation.json`:'artifacts/release-content-validation.json',JSON.stringify({version,revision,slides:39,staticOnly:true,reports},null,2));
 console.log(JSON.stringify({version,slides:39,packages:reports.length,checksums:sums.length,staticOnly:true}));

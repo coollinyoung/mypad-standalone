@@ -25,11 +25,13 @@
 | 安裝教學首頁 | [公開觀看與下載入口](https://coollinyoung.github.io/mypad-standalone/installation/) |
 | 霧藍・光白 HTML 簡報 | [線上觀看](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) |
 | 墨綠・米金 HTML 簡報 | [線上觀看](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) |
-| 完整離線說明包 | [下載 ZIP，含雙配色簡報與文件](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.zip) |
+| 完整離線說明包 | [下載 ZIP，含雙配色簡報與文件](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.zip) |
 | 霧藍版簡報離線包 | [下載 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Install-Slides-Blue-1.0.19.zip) |
 | 墨綠版簡報離線包 | [下載 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Install-Slides-Forest-1.0.19.zip) |
 
 完整離線包請先解壓縮，再開啟 `index.html`；個別簡報包解壓縮後開啟「開始簡報.html」。兩套簡報內容相同，共 39 頁；方向鍵換頁、F 全螢幕、Esc 返回。下載、官方帳號登入與外部網站仍需網路。
+
+**完整離線包已補上文件修訂 1（2026-12-10）**：包含最新 AI 接手提示詞、工作交接手冊與發布後公開下載驗收結果，兩份交接文件與 GitHub 同次提交一致。此修訂另有 [SHA-256 校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.1.sha256.txt)。原安裝程式、更新清單、派送包與個別簡報 ZIP 維持原發布快照；最新文件及雙色簡報請下載完整修訂包。
 
 **v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入設定與 HTTPS 憑證；更新前自動備份。只有明確重設或解除安裝才清除本機資料及內部備份，外部 ZIP／Drive 備份不刪除。** v1.0.17 第一次直接覆蓋安裝新版，不先解除安裝、不勾重設；之後可從桌面「軟體更新」操作。
 
