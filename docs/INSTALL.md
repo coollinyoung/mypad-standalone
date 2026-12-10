@@ -1,5 +1,9 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
+## HTTPS 候選版補充（v1.0.14-rc.4）
+
+Windows 預設改用 HTTPS 43110；教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。每次安裝仍清除本機資料及 TLS 憑證，先匯出外部 ZIP；重裝後需重新派送信任。120 項非瀏覽器測試通過，Windows 原生信任與真人 HTTPS 待驗收。以下 v1.0.13 正式操作與 HTTP 描述僅適用舊正式包。
+
 適用 [v1.0.13 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
 安裝包已內建發布者統一的正式 Drive 桌面設定，一般教師不進 Google Cloud、不填 JSON、不需加入測試名單。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。

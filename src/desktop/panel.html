@@ -15,6 +15,7 @@
       <div class="brand">MyPad<span>新北教育帳號專用版</span></div>
       <nav>
         <button data-panel="classroom" class="selected">教學空間</button
+        ><button data-panel="https">HTTPS 連線</button
         ><button data-panel="migration">舊帳號轉換</button
         ><button data-panel="storage">資料與備份</button>
       </nav>
@@ -76,6 +77,24 @@
           <button id="refreshNetwork" class="secondary">
             重新偵測網路與看板數量
           </button>
+        </article>
+      </section>
+      <section id="https" class="panel" hidden>
+        <header><p class="eyebrow">SECURE CLASSROOM</p><h1>安心連線，一次信任。</h1>
+          <p class="lead">每台 MyPad 使用獨立憑證，師生以 HTTPS 存取看板。</p></header>
+        <article class="card">
+          <h2>1 · 教師電腦</h2><p id="httpsStatus"></p>
+          <button id="trustHttps" class="primary">信任此電腦的 HTTPS 憑證</button>
+          <p class="hint">只加入目前 Windows 使用者的信任清單；請核對 Windows 確認視窗。其他 Windows 使用者需各自信任。</p>
+        </article>
+        <article class="card">
+          <h2>2 · 學生電腦與手機</h2>
+          <p>匯出公開憑證，交給資訊組派送，或以 USB／校方管道傳給學生。先核對下方 SHA-256 指紋，再安裝至裝置的受信任根憑證清單。</p>
+          <button id="exportHttps" class="secondary">匯出公開憑證 .cer</button>
+          <p class="hint">Windows：安裝至「目前使用者 → 受信任的根憑證授權單位」。iPhone／iPad：安裝描述檔後，至「設定 → 一般 → 關於本機 → 憑證信任設定」啟用完整信任。Android：由裝置的安全性／憑證設定安裝 CA；路徑依機型與校方管理政策而異。</p>
+          <p class="hint">無法安裝憑證的裝置請洽資訊組；不要略過瀏覽器警告。裝置信任完成後，使用上方教學空間的 HTTPS 網址／QR 碼。</p>
+          <code id="httpsFingerprint" style="overflow-wrap:anywhere"></code>
+          <p class="hint">一般重新啟動與 ZIP 還原保留本機憑證。重新安裝會清除並重建憑證，學生裝置需重新信任；舊憑證請由資訊組或裝置本人移除。</p>
         </article>
       </section>
       <section id="migration" class="panel" hidden>

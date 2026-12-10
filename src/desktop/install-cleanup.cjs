@@ -63,8 +63,10 @@ function planCleanup(roots, names) {
   return [...planned.values()];
 }
 
-function cleanData(roots, names) {
+function cleanData(roots, names, beforeRemove = () => {}) {
   const targets = planCleanup(roots, names);
+  // 全部路徑已完成預檢後，才清除本產品曾加入目前使用者的精確憑證。
+  for (const target of targets) beforeRemove(target);
   for (const target of targets) {
     // 刪除前再次檢查實際絕對路徑；不使用 shell 字串、萬用字元或延後重開機刪除。
     checkAncestors(target);
@@ -149,7 +151,7 @@ if (require.main === module) {
   try {
     const scope = process.argv[2];
     const metadata = require('../../package.json');
-    const count = cleanData(windowsRoots(scope, metadata), productNames(metadata));
+    const count = cleanData(windowsRoots(scope, metadata), productNames(metadata), require('./tls-trust.cjs').removeOwnedTrust);
     // nsExec 依 Windows 字碼頁解讀主控台輸出；只輸出 ASCII，中文由 Unicode 安裝器顯示。
     console.log('MYPAD_CLEANUP_OK ' + count);
   } catch (error) {

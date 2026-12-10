@@ -24,6 +24,9 @@ async function run(button, fn) {
 async function reload() {
   state = await window.desktop.state();
   $("version").textContent = "v" + state.version + " · Windows 11";
+  $("httpsStatus").textContent = state.https?.mode === 'external' ? '使用學校提供的 HTTPS 憑證，信任設定請洽資訊組。' : state.https?.trusted ? '目前 Windows 使用者已信任此 MyPad。' : '尚未信任此 MyPad，請先完成一次憑證確認。';
+  $("httpsFingerprint").textContent = state.https?.fingerprint || '';
+  $("trustHttps").hidden = $("exportHttps").hidden = state.https?.mode === 'external';
   $("teacherLabel").textContent = state.owner
     ? [state.owner.name, state.owner.email, state.owner.googleDriveAccount ? "Google Drive：" + state.owner.googleDriveAccount.email : "新北帳號登入"].filter(Boolean).join(" · ")
     : "首次使用，只需完成新北官方登入。";
@@ -114,7 +117,8 @@ $("openBoard").onclick = () =>
       selectPanel("migration");
       return;
     }
-    await window.desktop.setupNtpc();
+    const result = await window.desktop.setupNtpc();
+    if (result?.canceled) { selectPanel('https'); tell('請先完成 HTTPS 信任，再開始登入。'); return; }
     tell("已開啟瀏覽器，請完成新北本人驗證。");
   });
 $("openMigration").onclick = () =>
@@ -135,6 +139,14 @@ $("copyMigration").onclick = () =>
     tell("已複製 10 分鐘有效的本人驗證連結，請只交給原帳號本人。");
   });
 $("help").onclick = () => window.desktop.openHelp();
+$("trustHttps").onclick = () => run($("trustHttps"), async () => {
+  const result = await window.desktop.trustHttps(); await reload();
+  tell(result.trusted ? '已信任，可回到教學空間開啟看板。' : '已取消信任設定。');
+});
+$("exportHttps").onclick = () => run($("exportHttps"), async () => {
+  const result = await window.desktop.exportHttps();
+  if (result) tell('已匯出公開憑證：' + result.file + '；不含私鑰或課程資料。');
+});
 $("openData").onclick = () => window.desktop.openData();
 $("network").onchange = () =>
   run($("network"), async () => {

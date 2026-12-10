@@ -1,4 +1,4 @@
-/** LAN HTTP 入口。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
+/** LAN 入口（Windows 預設 HTTPS）。僅接受本機網卡 Host、同源 JSON POST 與明確 RPC；不暴露資料目錄。 */
 import express from "express";
 import http from "node:http";
 import https from "node:https";

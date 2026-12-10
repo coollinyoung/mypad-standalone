@@ -4,6 +4,8 @@ contextBridge.exposeInMainWorld(
   "desktop",
   Object.freeze({
     state: () => ipcRenderer.invoke("state"),
+    trustHttps: () => ipcRenderer.invoke("trust-https"),
+    exportHttps: () => ipcRenderer.invoke("export-https"),
     copyLoginDiagnostics: () => ipcRenderer.invoke("copy-login-diagnostics"),
     prepareMigration: (sub) => ipcRenderer.invoke("prepare-migration", sub),
     openMigration: (sub) => ipcRenderer.invoke("open-migration", sub),
