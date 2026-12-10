@@ -1,14 +1,14 @@
 # MyPad Windows 新北專用版｜架構與中文導讀
 
-適用 v1.0.16 正式版。新北教育帳號是唯一登入方式；Google Drive 僅作教師選用服務，不恢復舊 Google/Firebase 登入。
+適用 v1.0.17 正式版。新北教育帳號是唯一登入方式；Google Drive 僅作教師選用服務，不恢復舊 Google/Firebase 登入。
 
-## 開發中：v1.0.17-beta.1 課程簡報
+## v1.0.17 課程簡報
 
 新增 `presentations.mjs`、`presentation-drive.mjs` 及前端 `presentation-client.js`／`presentation-render.js`。擁有者選取教材後，伺服器投影白名單內容、複製附件；瀏覽器產生 PPTX 與 PDF，再以 2 MB 分塊保存。原課程不改寫。既有 `records` 表記錄分享，`presentations/<random-id>/` 保存輸出；不變更 SQLite 結構，不把分享紀錄放進備份。
 
 `/handouts/` 只接受 256-bit 隨機能力碼，重新核對有效期、看板狀態與擁有者；檔案僅能讀取登記的輸出或附件。七天有效，可停止，過期快照清理不觸及原附件。學生與協同教師不能建立分享。原班級 QR 碼仍為選單首項。
 
-教師明確選用 Drive 課後分享時，才上傳獨立教材 ZIP；先校驗大小／雜湊，再開放單一 ZIP 的 anyone/reader 權限，不分享完整備份。Drive 分享不自動到期；不確定的權限請求仍保留可撤權狀態。這條路徑目前只做模擬 API 驗收。詳見 [COURSE-PRESENTATIONS.md](COURSE-PRESENTATIONS.md)。
+教師明確選用 Drive 課後分享時，才上傳獨立教材 ZIP；先校驗大小／雜湊，再開放單一 ZIP 的 anyone/reader 權限，不分享完整備份。Drive 分享不自動到期；不確定的權限請求仍保留可撤權狀態。這條路徑已完成真人 Drive 上傳、匿名下載、手機下載回報及撤權驗收。重新授權使用 Google 官方 permissionId 與用戶端識別核對同一帳號；不以 Email 放行。詳見 [COURSE-PRESENTATIONS.md](COURSE-PRESENTATIONS.md)。
 
 v1.0.11 新增 `src/server/teacher-drive.mjs`、`drive-client.mjs` 與 `src/web/teacher-drive-client.js`，不恢復 Google 登入。前者驗證教師及本機授權來源，透過桌面 PKCE callback 連接 Drive；教材下載後存入原 assets，ZIP 壓縮在既有 worker 執行，上傳後核對 SHA-256。`auth.mjs` 只增加顯示資料，不重寫權限身分。已完成正式用戶端真人驗收，細節見 [Drive 文件](TEACHER-GOOGLE-DRIVE.md)。
 
@@ -26,7 +26,7 @@ Electron 本機管理程式 → 每環境獨立 CA／裝置信任 → Node HTTPS
 新北官方 HTTPS 驗證 → /auth/ntpc/callback → 官方驗簽 → 單次 handoff → 本機 session
 ```
 
-課程與附件預設留在本機，不送往 Firebase 或 GitHub；教師主動按 Drive 完整備份，或在開發版確認課程簡報分享時，才上傳對應 ZIP 至自己的帳號。SQLite 使用 WAL + FULL，同步交易提交後才回覆保存；操作 ID 與摘要防止重試重複寫入。
+課程與附件預設留在本機，不送往 Firebase 或 GitHub；教師主動按 Drive 完整備份，或確認課程簡報分享時，才上傳對應 ZIP 至自己的帳號。SQLite 使用 WAL + FULL，同步交易提交後才回覆保存；操作 ID 與摘要防止重試重複寫入。
 
 ## 主要檔案
 

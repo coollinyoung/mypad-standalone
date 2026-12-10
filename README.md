@@ -1,30 +1,28 @@
 # MyPad Standalone｜新北教育帳號專用版
 
-**開發中：v1.0.17-beta.1 課程簡報與下載 QR 碼。** 本機獨立測試已可匯出 PPTX／PDF，提供下載與停止分享；[操作與限制](docs/COURSE-PRESENTATIONS.md)。尚未發布新版安裝包，公開正式版與下載仍為下列 v1.0.16，Drive 課後分享真人驗收待完成。
-
 Windows 本機共學牆。資訊組安裝或統一派送，教師點桌面捷徑、完成新北官方驗證即可開始教學。學生從同一校園網路用電腦或手機瀏覽器登入自己的新北帳號。
 
-**[v1.0.16｜Windows 11 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.16)**（2026-12-10）。新增多教師獨立建立看板、指定課程協同教學，以及授課教師完整課程 ZIP 匯出／匯入。兩位真人新北教師已完成隔離驗收。詳見[教師課程轉移](docs/TEACHER-COURSE-TRANSFER.md)。沿用透明標題背景、HTTPS、新北登入與教師 Drive 功能。
+**[v1.0.17｜Windows 11 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.17)**（2026-12-10）。新增課程簡報 PPTX／PDF、下載 QR 碼、Google Drive 課後教材 ZIP 與停止分享。[操作與限制](docs/COURSE-PRESENTATIONS.md)。原有多教師、協同教學與課程 ZIP 轉移保留。
 
 **學生裝置首次使用需信任教師電腦的公開憑證。** 詳見 [HTTPS 操作說明](docs/HTTPS.md)。正式發布不代表所有現場環境均已驗收：Windows 原生信任、手機憑證與家中真人 HTTPS 仍待確認，學生真人跨裝置依先前要求略過；校內請先試點。
 
 **v1.0.12 起，每次安裝（含重裝與覆蓋更新）都會重設 MyPad；解除安裝會刪除本機資料庫、課程、附件、背景、登入／Drive 授權及內部備份。** 一般關閉後重開仍保留資料。要保留課程，請事先匯出到外部 ZIP 或 Google Drive，安裝後再主動匯入；不會自動還原。 詳見[安裝與移除政策](docs/INSTALL-LIFECYCLE.md)。
 
-Google 原生文件轉 PDF、一般 PDF 匯入與 Drive ZIP 備份沿用 v1.0.11 功能。一般重啟會沿用有效授權；重新安裝後需重新授權。備份保存到實際授權教師的 **Drive／MyPad** 資料夾。參閱[教師操作](docs/TEACHER-GOOGLE-DRIVE.md)、[驗收結果](docs/VALIDATION.md)與[版本說明](docs/releases/v1.0.16.md)。
+Google 原生文件轉 PDF、一般 PDF 匯入與 Drive ZIP 備份沿用 v1.0.11 功能。一般重啟會沿用有效授權；重新安裝後需重新授權。備份保存到實際授權教師的 **Drive／MyPad** 資料夾。參閱[教師操作](docs/TEACHER-GOOGLE-DRIVE.md)、[驗收結果](docs/VALIDATION.md)與[版本說明](docs/releases/v1.0.17.md)。
 
 ## 下載與教學
 
-[**v1.0.16 最終交付清單**](docs/FINAL-DELIVERY-v1.0.16.md)：集中整理安裝程式、資訊組派送包、安裝說明、雙配色簡報、離線包與 AI 接手文件，方便保存及分享。
+[**v1.0.17 最終交付清單**](docs/FINAL-DELIVERY-v1.0.17.md)：集中整理安裝程式、資訊組派送包、安裝說明、雙配色簡報、離線包與 AI 接手文件，方便保存及分享。
 
 | 項目                    | 連結                                                                                                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows 11 x64 安裝程式 | [下載 EXE](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.16/MyPad-Standalone-Setup-1.0.16-x64.exe)                                                           |
-| 資訊組派送包            | [下載 ZIP：EXE、派送腳本、文件與校驗碼](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.16/MyPad-NTPC-IT-Deployment-1.0.16.zip)                                |
+| Windows 11 x64 安裝程式 | [下載 EXE](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.17/MyPad-Standalone-Setup-1.0.17-x64.exe)                                                           |
+| 資訊組派送包            | [下載 ZIP：EXE、派送腳本、文件與校驗碼](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.17/MyPad-NTPC-IT-Deployment-1.0.17.zip)                                |
 | 雙配色 HTML 簡報        | [霧藍・光白](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [墨綠・米金](https://coollinyoung.github.io/mypad-standalone/installation/forest.html)                        |
-| 完整離線說明包          | [下載 ZIP，解壓縮後開啟 index.html](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.16/MyPad-Standalone-Guide-1.0.16.zip)                                      |
-| 發行內容與 SHA-256      | [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.16) · [校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.16/SHA256SUMS.txt) |
+| 完整離線說明包          | [下載 ZIP，解壓縮後開啟 index.html](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.17/MyPad-Standalone-Guide-1.0.17.zip)                                      |
+| 發行內容與 SHA-256      | [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.17) · [校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.17/SHA256SUMS.txt) |
 
-2026-12-10：Windows 安裝程式、資訊組派送包、雙配色 34 頁 HTML 簡報、三份離線包與 AI 文件同步 v1.0.16。第 30 頁保留透明背景，第 31–33 頁介紹多教師與課程轉移，第 34 頁為下載；先前刪除的簡報內容與派送包下載按鈕未加回。
+2026-12-10：Windows 安裝程式、資訊組派送包、雙配色 37 頁 HTML 簡報、三份離線包與 AI 文件同步 v1.0.17。第 30 頁保留透明背景，第 31–33 頁介紹多教師與課程轉移，第 34–36 頁介紹簡報及課後分享，第 37 頁為下載；先前刪除的簡報內容與派送包下載按鈕未加回。
 
 本版測試、封裝與瀏覽器檢查分別記錄於[驗證紀錄](docs/VALIDATION.md)，不將歷史真人驗收當成本次結果。發布建置不執行產品安裝器、不修改系統信任或原課程。
 
@@ -45,6 +43,10 @@ Google 原生文件轉 PDF、一般 PDF 匯入與 Drive ZIP 備份沿用 v1.0.11
 
 資料路徑維持 `%APPDATA%\MyPad Standalone\data`。重新安裝後是全新環境，需要舊課程時請主動匯入外部 ZIP。完整 ZIP 包含新北身分對應，不含登入狀態或舊服務密鑰。
 
+## 課程簡報與課後分享
+
+看板擁有者按頁首「匯出課程簡報」，選取欄位與配色，產生 PPTX、PDF 及附件下載 QR 碼。預設排除學員作品、姓名與留言。現場連結七天有效；選用 Drive 分享後，老師關機仍可下載，需主動停止公開連結。這是教材快照，不能還原為看板。詳見[課程簡報指南](docs/COURSE-PRESENTATIONS.md)。
+
 ## 教師獨立使用與課程轉移
 
 每位經新北官方驗證的教師都可建立自己的看板。加入另一位教師的課程後，須由該課程管理者明確授予協同權限；教師身分不代表可管理所有看板。
@@ -62,7 +64,7 @@ Google 原生文件轉 PDF、一般 PDF 匯入與 Drive ZIP 備份沿用 v1.0.11
 
 ## 文件
 
-**AI 接手請先讀：[完整接手提示詞](docs/AI-HANDOFF-PROMPT.md) → [工作交接手冊](docs/AI-HANDOFF.md)。** 正式發布 v1.0.16；文件保留 H03 診斷、Cookie 綁定、HTTPS 信任與安裝移除規則。兩色線上／離線簡報均為 34 頁，11 項刪除內容不得加回。學生真人跨裝置測試已略過；雲端版不可改動，ilovecoollin 雲端測試維持停止。
+**AI 接手請先讀：[完整接手提示詞](docs/AI-HANDOFF-PROMPT.md) → [工作交接手冊](docs/AI-HANDOFF.md)。** 正式發布 v1.0.17；文件保留 H03 診斷、Cookie 綁定、HTTPS 信任與安裝移除規則。兩色線上／離線簡報均為 37 頁，11 項刪除內容不得加回。學生真人跨裝置測試已略過；雲端版不可改動，ilovecoollin 雲端測試維持停止。
 
 - [安裝說明](docs/INSTALL.md)與 [HTTPS 憑證操作](docs/HTTPS.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)及 [派送腳本](tools/Deploy-MyPad.ps1)
@@ -75,6 +77,6 @@ Windows 11 x64，預設 TCP 43110。Wi-Fi 須允許互連，防火牆由資訊�
 
 ## 開發
 
-v1.0.16 完成 130 項非瀏覽器測試與兩位真人教師的獨立建立、協同授權／撤權、課程 ZIP 轉移、重整及服務重啟驗收。精確證據與未驗收範圍見[驗證紀錄](docs/VALIDATION.md)。
+v1.0.17 完成 **137／137 非瀏覽器測試**。真人教師 Drive 上傳、匿名下載及停止分享通過；使用者確認手機掃碼、ZIP 下載、PDF 與文字附件成功（裝置／瀏覽器未提供）。原有 8 個看板與 11 個附件雜湊不變。完整範圍與限制見[驗證紀錄](docs/VALIDATION.md)。
 
 執行 `npm ci`、`npm run build`、`npm test`、`npm run pack`。完整安裝包用 `npm run dist`。打包實測使用獨立 `--user-data-dir`。模擬登入不算真人驗收，250 人規則測試不算 250 台實際同時上線。

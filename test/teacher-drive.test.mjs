@@ -192,6 +192,23 @@ test("Changing publisher client keeps courses and old grants but does not displa
   assert.deepEqual(h.store.record("teacher-drive-grant", hash(teacher.sub)), grantBefore);
 });
 
+test("Unreadable saved Drive grant does not appear connected and fresh authorization repairs it", async (t) => {
+  const h = harness(t);
+  h.connect();
+  const before = JSON.stringify(h.store.boards());
+  h.store.put("teacher-drive-grant", hash(teacher.sub), "unreadable-old-grant");
+  assert.equal(h.drive.status(h.token).connected, false);
+  assert.equal(h.auth.session(h.token).identity.googleDriveAccount, null);
+  const r = await h.drive.begin(h.token, { local: true });
+  const authorize = new URL(r.url);
+  const callback = new URL(authorize.searchParams.get("redirect_uri"));
+  callback.search = new URLSearchParams({ state: authorize.searchParams.get("state"), code: "fixture" });
+  assert.equal((await fetch(callback)).status, 200);
+  assert.equal(h.drive.status(h.token).connected, true);
+  assert.equal(h.drive.grant(teacher.sub).refreshToken, "MOCK_REFRESH");
+  assert.equal(JSON.stringify(h.store.boards()), before);
+});
+
 test("Drive desktop PKCE callback rejects wrong state and repeated parameters, then saves only verified account", async (t) => {
   const h = harness(t),
     r = await h.drive.begin(h.token, { local: true, pick: true }),

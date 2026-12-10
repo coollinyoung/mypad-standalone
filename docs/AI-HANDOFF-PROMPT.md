@@ -1,38 +1,28 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10；正式發布 **v1.0.16**。Windows／手機原生信任及真人 HTTPS 仍待現場驗收，學生真人跨裝置已略過。以下可整段複製到新對話。
-
-本機另有 **v1.0.17-beta.1 課程簡報開發版，尚未發布**；下面提示詞已納入此項，請不要把本機版本號當作 GitHub 正式版本。
+更新：2026-12-10；正式發布 **v1.0.17**。以下可整段複製到新對話。
 
 ```text
-請接手 MyPad Windows 本機版，依下列資料繼續工作。
-
-最新工作：2026-12-10 已在獨立環境實作 v1.0.17-beta.1「課程簡報與下載 QR 碼」，尚未發布 GitHub Release／Windows 安裝包。原正式版仍是 v1.0.16。只修改本機版，雲端版不要改動。
-必讀本機文件 docs/COURSE-PRESENTATIONS.md、docs/VALIDATION.md 最新章節與 docs/AI-HANDOFF.md。COURSE-PRESENTATIONS.md 尚未上傳 GitHub，不要向使用者提供尚不存在的遠端連結。
-新增頁首獨立按鈕，可選欄位產生可編輯 PPTX、點陣 PDF、雙配色及下載 QR 碼；預設排除學員作品、作者姓名與留言。原班級 QR 碼仍在功能表第一項。只有看板擁有者可產生／管理。下載是內容快照，不是課程還原 ZIP。
-隔離合成資料已完成 CUA 匯出墨綠 6 頁／霧藍 7 頁、實際下載比對、重整及服務重啟保存、停止連結失效；不是真人學生或實體手機驗收。Drive 課後分享已實作、模擬 API 校驗通過，仍待本人真實上傳／匿名下載／撤權驗收；不能把舊 Drive 完整備份驗收當作此功能已通過。PowerPoint 實際開啟驗收亦未完成。
-只分享新建教材 ZIP，不能公開整機備份或資料夾。本機連結七天到期不會撤除 Drive 分享；安裝清理前需管理遠端連結。不要反覆安裝清掉原課程，不恢復被要求刪除的簡報內容。
+請接手 MyPad Windows 本機版，先閱讀文件、核對 main／Release／package.json／git status，保留使用者未提交異動。只修改 mypad-standalone，雲端版不要改動；ilovecoollin 雲端測試維持停止。
 
 一、專案與目前版本
 
-正式版本：v1.0.16，文件更新日期 2026-12-10。
-本次新增：新北已驗證教師可獨立建立看板；加入其他教師課程後，需明確授予協同管理權。只有看板擁有者能匯出完整課程 ZIP；匯入者取得新看板、新網址與新代碼，保留原作者、學生歷程與附件，不沿用協同管理權、登入或 Drive 授權。
-兩位真人新北教師已完成官方登入（第二位使用 Chrome 無痕）、獨立建立、協同授權／撤權、投稿、實際 ZIP 匯出匯入、附件下載、重新整理與服務重啟驗收。2 篇貼文、1 則留言、1 次按讚、1 個附件及背景一致；另做新 SQLite 匯入與重新開啟驗證。130 項非瀏覽器測試通過。真人環境為本機 loopback HTTP，不代表第二台實體電腦或真人 HTTPS 已驗收。
-雙配色簡報各 34 頁，第 30 頁透明背景，第 31–33 頁多教師與課程轉移，第 34 頁下載。安裝包、資訊組派送包與三份離線包同步 v1.0.16；發布內容仍需核對實際 main、tag、package.json 與工作樹。
-沿用透明標題背景、HTTPS、新北登入及 Drive。SQLite 結構與安裝清理政策未變。完整課程格式採白名單與分塊續傳，不接受 ZIP 建立全站帳號綁定；官方 Email 僅供顯示，不能取代主體身分授權。
-學生真人跨裝置已略過；Windows 原生信任、手機憑證、家中真人 HTTPS 仍待現場驗收。不要反覆安裝清除唯一課程資料，不自行繞過憑證警告或放寬登入驗證。
-GitHub：
-https://github.com/coollinyoung/mypad-standalone
+正式版本：v1.0.17，日期 2026-12-10。
+GitHub：https://github.com/coollinyoung/mypad-standalone
+Release：https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.17
+本機工作目錄：C:/Users/user/Desktop/Mypad/mypad-standalone
 
-正式 Release：
-https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.16
+v1.0.17 新增「匯出課程簡報」獨立按鈕：選取欄位產生可編輯 PPTX、PDF 與教材下載 QR 碼，提供墨綠米金／霧藍光白配色、分享歷史及停止分享。教師可上傳獨立教材 ZIP 至自己的 Google Drive，供學員課後下載。原班級 QR 碼仍在主功能表第一項。
+2026-12-10，在獨立資料副本以真人新北教師登入，沿用正式桌面用戶端完成 Google Drive 授權。新建範例教材產生 4 頁 PPTX／PDF 與 2 份附件，實際上傳至 Drive；瀏覽器與不帶登入憑證下載的 ZIP 均與本機 SHA-256 相符。使用者確認手機掃碼、ZIP 下載、解壓縮、PDF 與文字附件成功；未提供手機系統／瀏覽器。停止分享後，Drive 顯示「僅限我使用」，匿名下載轉到 Google 登入頁，不能取得 ZIP。來源及隔離副本的原有 8 看板、11 附件雜湊皆不變。
+137／137 非瀏覽器測試通過；目前兩色教學各 37 頁。封裝與交付包校驗詳見 docs/releases/v1.0.17-validation.json。
+本次手機是 Google Drive HTTPS 教材下載，不代表新北學生真人登入或本機 HTTPS 憑證信任驗收。學生真人跨裝置仍依先前要求略過；第二台 Windows、全校派送與 250 人負載未驗收。PowerPoint 原生視窗因最小化且操作工具無法恢復，未完成原生開啟目視；PPTX 結構、可編輯文字、圖片及下載雜湊已校驗。PDF 為點陣文字。
 
-本機工作目錄：
-C:/Users/user/Desktop/Mypad/mypad-standalone
-
-開始前，先閱讀交接文件，核對 GitHub main、Release、package.json 與 git status。保留未提交的使用者異動，不要只依提示詞推定目前狀態。
+授權損壞不能顯示已連接，也不能阻止重新授權。Drive 分享同帳號重授權以官方 permissionId 與 clientId 核對，不能只比 Email。只分享獨立教材 ZIP，不公開整機備份；Drive 分享不隨本機期限自動結束。
 
 二、必讀文件
+
+課程簡報與 Drive 課後分享：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/COURSE-PRESENTATIONS.md
 
 多教師與完整課程轉移：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-COURSE-TRANSFER.md
@@ -76,8 +66,8 @@ https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
 隱私與資料處理：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
 
-v1.0.16 最終交付清單：
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.16.md
+v1.0.17 最終交付清單：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.17.md
 
 安裝教學與雙配色簡報：
 https://coollinyoung.github.io/mypad-standalone/installation/
@@ -86,7 +76,7 @@ https://coollinyoung.github.io/mypad-standalone/installation/
 
 1. 本機版使用 Electron、Node.js／Express、SQLite；前端為 HTML、CSS、JavaScript。
 2. 新北市教育帳號是唯一 MyPad 登入方式。不要自行恢復 Google／Firebase 登入或 Classroom。
-3. Google 僅供教師選用的 Drive 教材匯入與完整 ZIP 備份。
+3. Google 僅供教師選用的 Drive 教材匯入、完整 ZIP 備份與課後教材 ZIP 分享；不作 MyPad 登入。
 4. 教師可先從親師生平台進入 Google 服務，再以新北帳號登入 MyPad，按「授權我的 Google Drive」完成本人授權。先登入 Google 不等於已授予 MyPad Drive 權限。
 5. 一般教師不需建立 Google Cloud 專案、填 OAuth JSON、加入測試名單或設定網域。
 6. 頁首顯示官方新北身分與實際授權的 Google Drive Email，不猜測 @apps.ntpc.edu.tw 帳號，不依同名或 Email 自動合併身分。
@@ -117,6 +107,8 @@ v1.0.12 歷史驗收：97／97 非瀏覽器測試通過；實際隔離 NSIS 個�
 artifacts 可能含私人帳號、教材與驗收資料，不可整包上傳 GitHub。
 
 五、本版與歷史驗收結果
+
+v1.0.17：137 項非瀏覽器測試、真人教師 Drive 分享／匿名下載／撤權及手機下載回報通過，詳見 docs/releases/v1.0.17-validation.json。下列 v1.0.16 及更早屬歷史證據。
 
 v1.0.16：130／130 非瀏覽器測試通過；兩位真人教師官方登入、獨立建立、協同管理與撤權、課程 ZIP 轉移及實際服務重啟保存通過。第二位以無痕視窗測試。Windows 封裝、34 頁雙配色簡報與四份 ZIP 校驗，以 docs/VALIDATION.md 及 docs/releases/v1.0.16-validation.json 為準。未執行產品安裝器，不將本機 HTTP 驗收寫成真人 HTTPS／第二台 Windows 驗收。
 
@@ -159,7 +151,7 @@ NSIS 建置及封裝內容校驗通過；封裝 EXE 獨立啟動命令被自動�
 兩套簡報為「霧藍・光白」與「墨綠・米金」，共用：
 docs/installation/content.js
 
-目前都是 34 頁，第 30 頁保留透明背景，第 31–33 頁為多教師與課程轉移，第 34 頁下載；既有 HTTPS 頁保留。歷史頁數不能當作目前頁數。
+目前都是 37 頁，第 30 頁保留透明背景，第 31–33 頁為多教師與課程轉移，第 34–36 頁為簡報／現場下載／Drive 課後分享，第 37 頁下載；既有 HTTPS 頁保留。歷史頁數不能當作目前頁數。
 
 使用者已明確要求刪除以下簡報內容，後續不得自行恢復：
 
