@@ -22,7 +22,7 @@ const names = JSON.parse(
 if (
   !Array.isArray(names) ||
   names.some(
-    (n) => !/^(MyPad-[A-Za-z0-9.-]+\.(exe|zip)|SHA256SUMS\.txt)$/.test(n),
+    (n) => !/^(MyPad-[A-Za-z0-9.-]+\.(exe|zip)|MyPad-Update\.json|SHA256SUMS\.txt)$/.test(n),
   )
 )
   throw Error("Invalid release asset manifest");

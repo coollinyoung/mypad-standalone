@@ -1,15 +1,76 @@
-; 每次安裝均建立全新 MyPad；正常關閉／重開程式不會執行此清理。
-; 清理器驗證固定產品目錄及每個路徑節點，失敗即停止，不假報成功。
+; v1.0.18 起更新保留資料；只有明確重設與解除安裝才清除。
 !include nsDialogs.nsh
+!ifndef BUILD_UNINSTALLER
+  Var MyPadReset
+  Var MyPadResetCheckbox
+!endif
+
+!macro customInit
+  StrCpy $MyPadReset 0
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/MYPADRESET" $1
+  ${IfNot} ${Errors}
+    StrCpy $MyPadReset 1
+  ${EndIf}
+!macroend
+
+; 不沿用上游強制結束程序的預設；其他使用者仍上課時也必須停止安裝。
+!macro customCheckAppRunning
+  ${nsProcess::FindProcess} "${APP_EXECUTABLE_FILENAME}" $0
+  ${If} $0 != 603
+    ${IfNot} ${Silent}
+      MessageBox MB_ICONEXCLAMATION|MB_OK "MyPad 仍在執行，或無法確認程序狀態。請結束授課並關閉桌面管理視窗後再更新。安裝器不會強制中斷課程。"
+    ${EndIf}
+    SetErrorLevel 43
+    Abort
+  ${EndIf}
+  !ifndef BUILD_UNINSTALLER
+    ; 在舊移除器與程式替換之前建立復原點；備份失敗則整次更新停止。
+    IfFileExists "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0 mypad_backup_done
+    InitPluginsDir
+    SetOutPath "$PLUGINSDIR\mypad-backup"
+    File /oname=update-backup.cjs "${PROJECT_DIR}\src\desktop\update-backup.cjs"
+    File /oname=install-cleanup.cjs "${PROJECT_DIR}\src\desktop\install-cleanup.cjs"
+    System::Call 'Kernel32::SetEnvironmentVariableW(w "ELECTRON_RUN_AS_NODE", w "1")'
+    StrCpy $0 "current"
+    ${If} $installMode == "all"
+      StrCpy $0 "all"
+    ${EndIf}
+    nsExec::ExecToStack '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "$PLUGINSDIR\mypad-backup\update-backup.cjs" $0 "$INSTDIR\resources\app.asar\package.json"'
+    Pop $1
+    Pop $2
+    System::Call 'Kernel32::SetEnvironmentVariableW(w "ELECTRON_RUN_AS_NODE", p 0)'
+    ${If} $1 != 0
+      ${IfNot} ${Silent}
+        MessageBox MB_ICONSTOP|MB_OK "更新前備份未完成，原程式與資料仍保留。請檢查磁碟空間、資料夾權限及 MyPad 是否已全部關閉，再重試（代碼 44）。"
+      ${EndIf}
+      SetErrorLevel 44
+      Abort
+    ${EndIf}
+    mypad_backup_done:
+  !endif
+!macroend
 
 !macro customPageAfterChangeDir
-  Page custom MyPadFreshInstallPage
+  Page custom MyPadFreshInstallPage MyPadFreshInstallLeave
   Function MyPadFreshInstallPage
     nsDialogs::Create 1018
     Pop $0
-    ${NSD_CreateLabel} 0 0 100% 96u "這次安裝將建立全新的 MyPad。$\r$\n$\r$\n安裝、重新安裝或覆蓋安裝都會刪除本機 MyPad 課程、資料庫、附件、背景、備份暫存及登入／Drive 授權。全機安裝會清理各 Windows 使用者的 MyPad 資料。$\r$\n$\r$\n需要保留課程，請先取消安裝，匯出完整 ZIP 到其他資料夾或 Google Drive；安裝後可自行匯入。"
+    ${NSD_CreateLabel} 0 0 100% 80u "一般安裝與更新會保留課程、附件、登入設定及 HTTPS 憑證。首次安裝於沒有資料的電腦才是全新 MyPad。$\r$\n$\r$\n更新前會自動建立本機復原點。請結束授課並關閉 MyPad 後再安裝。"
     Pop $0
+    ${NSD_CreateCheckbox} 0 88u 100% 30u "我要重設為全新 MyPad：刪除課程、附件、授權、憑證與內部備份"
+    Pop $MyPadResetCheckbox
+    ${NSD_SetState} $MyPadResetCheckbox $MyPadReset
     nsDialogs::Show
+  FunctionEnd
+  Function MyPadFreshInstallLeave
+    ${NSD_GetState} $MyPadResetCheckbox $MyPadReset
+    ${If} $MyPadReset == 1
+      MessageBox MB_ICONEXCLAMATION|MB_YESNO|MB_DEFBUTTON2 "確定重設並永久刪除 MyPad 本機資料？需要保留的課程請先另存外部 ZIP 或 Drive。全機模式會重設所有 Windows 使用者。" IDYES mypad_reset_confirmed
+      Abort
+      mypad_reset_confirmed:
+    ${EndIf}
   FunctionEnd
 !macroend
 
@@ -49,12 +110,18 @@
 !macroend
 
 !macro customInstall
-  !insertmacro MyPadCleanData
+  ${If} $MyPadReset == 1
+    !insertmacro MyPadCleanData
+  ${EndIf}
+  FileOpen $0 "$INSTDIR\mypad-install-scope.txt" w
+  FileWrite $0 "$installMode"
+  FileClose $0
 !macroend
 
 !macro customUnInstall
-  ; 升級過程的舊移除器先只移除程式；新版本檔案安裝成功後才清資料。
+  ; 更新過程只移除程式，保留資料；一般解除安裝仍明確清除資料。
   ${IfNot} ${isUpdated}
     !insertmacro MyPadCleanData
   ${EndIf}
+  Delete "$INSTDIR\mypad-install-scope.txt"
 !macroend

@@ -2,7 +2,21 @@
 
 更新：2026-12-10。本文件只適用 Windows 本機版 mypad-standalone。
 
-## 最新正式版 v1.0.17：課程簡報與課後分享
+## 最新正式版 v1.0.18：線上更新與資料保留
+
+v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入設定與 HTTPS 憑證；更新前自動備份。只有明確重設或解除安裝才清除本機資料及內部備份，外部 ZIP／Drive 備份不刪除。 此規則優先於下方 v1.0.12～v1.0.17 歷史紀錄；不可恢復「每次安裝都清除」。
+
+先讀 [線上更新與復原](ONLINE-UPDATE.md)、[完整提示詞](AI-HANDOFF-PROMPT.md)、[本次驗收](releases/v1.0.18-validation.json)及[交付清單](FINAL-DELIVERY-v1.0.18.md)。v1.0.17 第一次直接執行 v1.0.18 安裝器；後續由桌面「軟體更新」檢查、下載、下課確認安裝。新備份在程式替換之前完成，不強制結束任何使用者程序。
+
+關鍵程式：src/desktop/online-update.cjs（固定簽章／下載），update-backup.cjs（原機復原點），update-runner.ps1（等正常退出、安裝、重開），src/server/maintenance.mjs（既有工作排空），resources/installer.nsh（保留／重設／移除）。簽章私鑰 resources/update-signing-private.pem 不進 Git 或包，必須離線妥善保管；遺失不能隨意換公鑰。Windows PowerShell 不用 detached:true；避免依賴父程序 PSModulePath，管理畫面就緒需明確 show。
+
+本次真實隔離 NSIS 由 v1.0.17 升級，兩課程／貼文／附件、有效 session、加密設定及 HTTPS 根保留，重複請求與服務重啟通過。以合成教師和授權設定驗證，不冒充官方重新登入。下載傳輸使用替身但安裝器、runner、Windows 加密及 HTTPS 為真實；細節與限制見 VALIDATION。學生真人跨裝置仍略過，未新增第二台 Windows／全校派送／250 人驗收。
+
+兩色各 39 頁，37–38 新增更新與復原點，39 下載；11 項簡報刪除要求維持。雲端版不改動，ilovecoollin 測試維持停止。
+
+以下均為歷史版本證據，日期相同也不能混作本次重新驗收。
+
+## 歷史正式版 v1.0.17：課程簡報與課後分享
 
 v1.0.17 新增「匯出課程簡報」獨立按鈕：選取欄位產生可編輯 PPTX、PDF 與教材下載 QR 碼，提供墨綠米金／霧藍光白配色、分享歷史及停止分享。教師可上傳獨立教材 ZIP 至自己的 Google Drive，供學員課後下載。原班級 QR 碼仍在主功能表第一項。
 
@@ -121,7 +135,7 @@ NSIS 建置及封裝內容校驗通過；封裝 EXE 獨立啟動命令被自動�
 
 ## v1.0.12 安裝／移除改動
 
-最新安裝／移除規則（v1.0.12，優先於舊版保留資料描述）：
+歷史安裝／移除規則（v1.0.12～v1.0.17，已被 v1.0.18 取代）：
 v1.0.12 起，每次安裝（含重裝與覆蓋更新）都會重設 MyPad；解除安裝會刪除本機資料庫、課程、附件、背景、登入／Drive 授權及內部備份。 一般關閉後重開仍保留資料。要保留課程，請事先匯出到外部 ZIP 或 Google Drive，安裝後再主動匯入；不會自動還原。
 個人模式清理當前使用者；全機模式清理已登錄使用者的產品資料。異常路徑、占用或權限不足必須停止，不可吞錯。測試仍需不同 appId、產品名稱及資料目錄；不得在原教師資料上直接跑安裝器。
 必讀：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md
@@ -131,7 +145,7 @@ v1.0.12 歷史驗收：97／97 非瀏覽器測試通過；實際隔離 NSIS 個�
 
 1. 工作目錄 C:/Users/user/Desktop/Mypad/mypad-standalone；先讀 README、INSTALL、TEACHER-GOOGLE-DRIVE、DRIVE-PUBLISHER、VALIDATION、ARCHITECTURE、PRIVACY。
 2. 一般教師不需要 Cloud／JSON／測試名單。維護者統一用戶端已設定，學校第三方應用程式政策仍有效。
-3. 開發驗收不能覆寫原 %APPDATA%/MyPad Standalone/data；正式安裝器則依使用者新要求清除產品資料。現行隔離驗收資料也含使用者新增課程；先取新快照，不回寫舊基準。
+3. 開發驗收不能覆寫原 %APPDATA%/MyPad Standalone/data；正式 v1.0.18 安裝器預設保留，只有明確重設及移除清除。現行隔離驗收資料也含使用者新增課程；先取新快照，不回寫舊基準。
 4. 不得擴大成完整 Drive 權限，不恢復 Google/Firebase 登入或 Classroom。
 5. 依新任務範圍同步必要產物、指南及 AI 文件；純文件修改不需重建 Windows EXE 或資訊組派送包。程式發布須先草稿上傳校驗，確認公開 Release 與 Pages 後才能宣稱完成。
 

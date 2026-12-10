@@ -1,0 +1,74 @@
+{
+  "version": "1.0.18",
+  "date": "2026-12-10",
+  "tests": {
+    "nonBrowser": 148,
+    "passed": 148,
+    "failed": 0,
+    "browserTestFilesExcluded": 4,
+    "newUpdateTests": 11
+  },
+  "isolatedUpgrade": {
+    "from": "1.0.17",
+    "to": "1.0.18",
+    "product": "MyPad Update Lab 1210",
+    "actualNSIS": true,
+    "actualPowerShell": true,
+    "syntheticIdentity": true,
+    "officialLoginRetested": false,
+    "boards": 2,
+    "posts": 1,
+    "attachments": 1,
+    "courseAndAttachmentBytesPreserved": true,
+    "existingSessionPreserved": true,
+    "encryptedSettingsDecryptAfterRestart": true,
+    "httpsRootPreserved": true,
+    "httpsRepeatedRequests": true,
+    "serviceRestart": true,
+    "autoReopenedManagementWindowObserved": true,
+    "preReplacementBackupHashesMatch": true,
+    "signedDownloadTransport": "injected independent signing key and response stream; actual NSIS installer bytes",
+    "runningProcessExit43": true,
+    "backupFailureExit44": true,
+    "explicitResetCleared": true,
+    "uninstallCleared": true,
+    "productionDatabaseUnchanged": true
+  },
+  "packaging": {
+    "version": "1.0.18",
+    "packedSourcesMatch": 129,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.18-x64.exe",
+      "bytes": 143916175,
+      "sha256": "347e4dcd66e3d5bf3062921079deab88d3254a5684a16efe8af764c57c7b7877"
+    }
+  },
+  "ui": {
+    "method": "CUA",
+    "managementPanel": true,
+    "guideThemes": 2,
+    "guideSlides": 39,
+    "viewedPages": [
+      37,
+      38,
+      39
+    ],
+    "mobileViewport": [
+      390,
+      844
+    ],
+    "mobileScope": "desktop browser size simulation",
+    "offlineStaticOnly": true
+  },
+  "limits": [
+    "No new official NTPC or Google authorization",
+    "Student live cross-device login skipped by user",
+    "Second physical Windows and school-wide multi-user update not tested",
+    "No OS trust store change or real mobile HTTPS trust test",
+    "250 concurrent users not tested"
+  ],
+  "cloudRepositoryUnchanged": true
+}

@@ -10,5 +10,6 @@ data/
 oauth-client*.json
 client_secret*.json
 resources/drive-desktop.json
+resources/update-signing-private.pem
 
 release-ntpc-only/

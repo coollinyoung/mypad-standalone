@@ -42,6 +42,7 @@ files["MyPad-Standalone-Guide/開始閱讀.txt"] = new TextEncoder().encode(
 const guide = path.join(output, `MyPad-Standalone-Guide-${version}.zip`);
 writeFileSync(guide, zipSync(files, { level: 9 }));
 const assets = [
+  path.join(output, 'MyPad-Update.json'),
   path.join(output, `MyPad-Standalone-Setup-${version}-x64.exe`),
   path.join(output, `MyPad-NTPC-IT-Deployment-${version}.zip`),
   guide,

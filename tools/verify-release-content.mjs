@@ -14,7 +14,7 @@ const output=path.resolve(process.argv[2]||'release');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const source=fs.readFileSync('docs/installation/content.js','utf8');
 const slides=vm.runInNewContext(source+'\nSLIDES;',{}, {timeout:1000});
-assert.equal(slides.length,37);
+assert.equal(slides.length,39);
 assert.ok(source.includes(`v${version} 正式版`));
 for(const phrase of ['下載派送包','Windows 與派送包','已完成與待驗收，分開記錄','不用 Firebase、OAuth JSON、自有網域或 GitHub 帳號。','GitHub 僅供下載與教學','安裝檔尚未簽章','此流程不重新驗證舊 Google 帳號','Classroom 匯入不提供','有效授權保留；選新教材','正式用戶端已統一設定','INSTALLATION GUIDE / v1.0.11'])assert.ok(!source.includes(phrase),phrase);
 assert.ok(!/docs\/(AI-HANDOFF|INSTALL|SCHOOL-DEPLOYMENT)/.test(slides.at(-1).body));
@@ -51,7 +51,7 @@ for(const [kind,filename,prefix,deckRoot] of [
     for(const file of ['content.js','deck.js','deck.css','blue.html','forest.html'])assert.equal(hash(entries[deckRoot+file]),hash(fs.readFileSync('docs/installation/'+file)),filename+': '+file);
     for(const slide of slides)checkHtml(deckRoot+'blue.html',slide.body,entries);
     const portal=Buffer.from(entries[deckRoot+'index.html']).toString();
-    assert.match(portal,/配色，37\s*頁/);
+    assert.match(portal,/配色，39\s*頁/);
     assert.ok(!portal.includes('1.0.13')&&!portal.includes('候選版'));
   }
   if(kind==='it'){
@@ -64,9 +64,9 @@ for(const [kind,filename,prefix,deckRoot] of [
   reports.push({kind,file:filename,entries:Object.keys(entries).length,sha256:hash(fs.readFileSync(path.join(output,filename)))});
 }
 const sums=fs.readFileSync(path.join(output,'SHA256SUMS.txt'),'utf8').trim().split('\n');
-assert.equal(sums.length,5);
+assert.equal(sums.length,6);
 for(const line of sums){const [,sha,name]=line.match(/^([a-f0-9]{64})  (.+)$/);assert.equal(hash(fs.readFileSync(path.join(output,name))),sha,name);}
 await win.happyDOM.close();
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync('artifacts/release-content-validation.json',JSON.stringify({version,slides:37,staticOnly:true,reports},null,2));
-console.log(JSON.stringify({version,slides:37,packages:reports.length,checksums:sums.length,staticOnly:true}));
+fs.writeFileSync('artifacts/release-content-validation.json',JSON.stringify({version,slides:39,staticOnly:true,reports},null,2));
+console.log(JSON.stringify({version,slides:39,packages:reports.length,checksums:sums.length,staticOnly:true}));
