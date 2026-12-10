@@ -11,11 +11,7 @@ import { createHash } from "node:crypto";
 import { Worker } from "node:worker_threads";
 import { randomId, hash, md5, fileHash } from "./database.mjs";
 import { discardStage } from "./backup-archive.mjs";
-import {
-  requireTeacher,
-  MAX_FILE_BYTES,
-  fail,
-} from "../web/core.js";
+import { requireTeacher, MAX_FILE_BYTES, fail } from "../web/core.js";
 
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const API = "https://www.googleapis.com/drive/v3/";
@@ -290,6 +286,7 @@ export class TeacherDrive {
     }
     if (
       ![200, 201].includes(response.status) &&
+      !(options.method === "DELETE" && response.status === 204) &&
       !(resumable && response.status === 308)
     ) {
       await response.body?.cancel();

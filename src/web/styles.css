@@ -5700,3 +5700,14 @@ body.sticky-viewing {
 .teacher-drive-file button{flex-shrink:0}
 #accountEmail{max-width:420px;overflow-wrap:anywhere}
 @media(max-width:600px){.teacher-drive-file{align-items:stretch;flex-direction:column}.teacher-drive-dialog{padding:18px}}
+/* 課程簡報操作保留觸控間距；QR 與封面依手機寬度縮小，不擠壓既有頁首。 */
+.presentation-dialog { max-width: 820px; width: calc(100vw - 40px); }
+.presentation-sections, .presentation-options { display: grid; gap: 12px; margin: 16px 0; }
+.presentation-dialog label { line-height: 1.7; }
+.presentation-dialog input[type="checkbox"] { width: 20px; height: 20px; margin-right: 8px; vertical-align: middle; }
+.presentation-consent { display: block; padding: 16px; margin: 16px 0; background: var(--panel, #f2f5ef); border-radius: 12px; }
+.presentation-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+#presentationQR { width: min(320px, 100%); height: auto; background: white; }
+#presentationPreview { width: 100%; border-radius: 12px; margin: 12px 0; }
+.presentation-dialog details { margin: 24px 0; }
+.presentation-dialog fieldset { border: 1px solid #c5d7cf; border-radius: 12px; }

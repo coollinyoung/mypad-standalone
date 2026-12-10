@@ -1,7 +1,7 @@
 {
   "name": "mypad-standalone",
   "productName": "MyPad Standalone",
-  "version": "1.0.16",
+  "version": "1.0.17-beta.1",
   "description": "MyPad Windows 11 新北教育帳號專用共學牆：本機 SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
@@ -21,6 +21,7 @@
     "node-forge": "1.4.4",
     "openid": "2.0.19",
     "pdfjs-dist": "6.5.438",
+    "pptxgenjs": "4.0.1",
     "qrcode": "1.5.4",
     "yauzl": "3.4.0",
     "yazl": "3.3.1"
@@ -34,7 +35,10 @@
     "prettier": "3.10.2"
   },
   "overrides": {
-    "tar": "8.1.4"
+    "tar": "8.1.4",
+    "pptxgenjs": {
+      "image-size": "2.3.0"
+    }
   },
   "build": {
     "appId": "tw.mypad.standalone",
