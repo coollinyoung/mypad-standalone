@@ -1,20 +1,20 @@
 # 本機版 AI 接手提示詞
 
-更新：2026-12-10；正式發布 **v1.0.12**。以下提示詞已同步最新安裝／移除要求，可整段複製到新對話。
+更新：2026-12-10；正式發布 **v1.0.13**。以下提示詞已同步最新安裝／移除要求，可整段複製到新對話。
 
 ```text
 請接手 MyPad Windows 本機版，依下列資料繼續工作。
 
 一、專案與目前版本
 
-正式版本：v1.0.12
+正式版本：v1.0.13
 文件更新日期：2026-12-10
-最近變更：全新安裝與完整移除資料；先前簡報刪除要求維持
+最近變更：新北首次登入分頁隔離；沿用全新安裝與完整移除規則；簡報刪除要求維持
 GitHub：
 https://github.com/coollinyoung/mypad-standalone
 
 正式 Release：
-https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12
+https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13
 
 本機工作目錄：
 C:/Users/user/Desktop/Mypad/mypad-standalone
@@ -53,8 +53,8 @@ https://github.com/coollinyoung/mypad-standalone/blob/main/docs/ARCHITECTURE.md
 隱私與資料處理：
 https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
 
-v1.0.12 最終交付清單：
-https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.12.md
+v1.0.13 最終交付清單：
+https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.13.md
 
 安裝教學與雙配色簡報：
 https://coollinyoung.github.io/mypad-standalone/installation/
@@ -77,7 +77,7 @@ https://coollinyoung.github.io/mypad-standalone/installation/
 v1.0.12 起，每次安裝（含重裝與覆蓋更新）都會重設 MyPad；解除安裝會刪除本機資料庫、課程、附件、背景、登入／Drive 授權及內部備份。 一般關閉後重開仍保留資料。要保留課程，請事先匯出到外部 ZIP 或 Google Drive，安裝後再主動匯入；不會自動還原。
 個人模式清理當前使用者；全機模式清理已登錄使用者的產品資料。異常路徑、占用或權限不足必須停止，不可吞錯。測試仍需不同 appId、產品名稱及資料目錄；不得在原教師資料上直接跑安裝器。
 必讀：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL-LIFECYCLE.md
-本次 97／97 非瀏覽器測試通過；實際隔離 NSIS 個人安裝／重裝／移除及全機安裝／移除、異常路徑 42 通過。首次 0 看板，正式資料庫 SHA-256 未變。未重跑 Google 真人或學生跨裝置登入。
+v1.0.12 歷史驗收：97／97 非瀏覽器測試通過；實際隔離 NSIS 個人安裝／重裝／移除及全機安裝／移除、異常路徑 42 通過。首次 0 看板，正式資料庫 SHA-256 未變。未重跑 Google 真人或學生跨裝置登入。
 
 
 原始資料預設位置：
@@ -93,7 +93,14 @@ v1.0.12 起，每次安裝（含重裝與覆蓋更新）都會重設 MyPad；解
 
 artifacts 可能含私人帳號、教材與驗收資料，不可整包上傳 GitHub。
 
-五、既有驗收結果與限制
+五、最新登入修正與既有驗收結果
+
+v1.0.13：修正多分頁首次登入互相覆寫驗證資料；登入資料改按分頁隔離，儲存失敗會在跳轉前提示，逾時／遺失提供桌面重試步驟。
+102 項非瀏覽器自動測試通過（新增 5 項登入回歸）。獨立 Chromium 實測兩個分頁開始建立、第一分頁合成驗證返回、教師首頁、投稿及重新整理保存。官方提供者使用測試替身，不等於家中第二台 Windows 的真人重試已通過；該項待使用者確認。
+必讀：https://github.com/coollinyoung/mypad-standalone/blob/main/docs/NTPC-LOGIN.md
+待登入資料限原分頁 sessionStorage；不可改回 localStorage、不可讀入舊版共用 verifier，也不可放寬伺服器驗證。家中電腦真人重試仍待回報，不得標成通過。
+NSIS 建置及封裝內容校驗通過；封裝 EXE 獨立啟動命令被自動審查阻擋、file:// 簡報預覽被瀏覽器拒絕，兩項不列為通過。本次未重跑安裝／移除流程，不得挪用歷史結果當作本次實測。
+
 
 依 v1.0.11 驗收紀錄：
 - 106／106 自動測試通過。

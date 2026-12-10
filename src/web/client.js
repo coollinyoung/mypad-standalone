@@ -30,6 +30,7 @@ import { enabledFeature } from "./feature-settings.js";
 import { setupStickyBoard } from "./sticky-client.js";
 import { createLoginDestination } from "./login-navigation.js";
 import { setupLogin } from "./login-client.js";
+import { createPendingLoginStore } from "./login-storage.js";
 import { finishLoginRedirect } from "./login-redirect.js";
 import { setupAccountLinks } from "./account-links-client.js";
 import { createHostedStorage } from "./hosted-storage.js";
@@ -86,7 +87,6 @@ const hostedStorage = createHostedStorage(
 );
 const scopedKey = (k) =>
   boardId && k !== "mypad:session" ? k + ":board:" + boardId : k;
-const loginKey = "mypad:pending-login" + (boardId ? ":board:" + boardId : "");
 // 主要頁面狀態集中在 state；切換帳號時需要一起清理，避免前一位使用者的草稿或權限殘留。
 const $ = (id) => document.getElementById(id),
   state = {
@@ -137,34 +137,7 @@ const store = {
     } catch {}
   },
 };
-const loginStore = {
-  get() {
-    try {
-      return JSON.parse(
-        (hostedStorage
-          ? hostedStorage.get("local", loginKey)
-          : localStorage.getItem(loginKey)) || "null",
-      );
-    } catch {
-      return state.pendingLogin || null;
-    }
-  },
-  set(v) {
-    state.pendingLogin = v;
-    try {
-      if (hostedStorage)
-        hostedStorage.set("local", loginKey, JSON.stringify(v));
-      else localStorage.setItem(loginKey, JSON.stringify(v));
-    } catch {}
-  },
-  clear() {
-    state.pendingLogin = null;
-    try {
-      if (hostedStorage) hostedStorage.set("local", loginKey, null);
-      else localStorage.removeItem(loginKey);
-    } catch {}
-  },
-};
+const loginStore = createPendingLoginStore(window, boardId);
 const mediaCache = new Map(),
   mediaSizes = new Map();
 const voting = new Set(),
@@ -2318,15 +2291,17 @@ async function init() {
   try {
     const info = await api("getPublicInfo");
     loginUI.configure(info.loginProviders);
-    if (!info.ready && !loginUI.hasOwnerSetup()) {
+    const hasLoginReturn = new URLSearchParams(location.hash.slice(1)).has("login");
+    // 尚未建立空間也須處理回跳，才能在分頁資料遺失時顯示正確的重試指引。
+    if (!info.ready && !loginUI.hasOwnerSetup() && !hasLoginReturn) {
       loginUI.unavailable();
       syncAccount(null);
-      tell("這個看板尚未完成設定，請老師依安裝指引完成部署。", true);
+      tell("請老師回到桌面 MyPad，按「使用新北帳號建立教學空間」完成首次登入。", true);
       return;
     }
     if (
       loginUI.hasOwnerSetup() &&
-      !new URLSearchParams(location.hash.slice(1)).has("login")
+      !hasLoginReturn
     ) {
       loginUI.showLogin();
       syncAccount(null);

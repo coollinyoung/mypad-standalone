@@ -1,6 +1,6 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
-適用 [v1.0.12 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
+適用 [v1.0.13 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
 安裝包已內建發布者統一的正式 Drive 桌面設定，一般教師不進 Google Cloud、不填 JSON、不需加入測試名單。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
@@ -12,13 +12,24 @@
 
 需要原課程，請先匯出完整 ZIP 到其他資料夾或 Google Drive，確認備份成功後才執行安裝；安裝後由您選擇是否匯入。自行匯出的外部 ZIP 與 Google Drive 備份不會刪除，也不會自動還原。
 
-1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.12) 下載 MyPad-Standalone-Setup-1.0.12-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.13) 下載 MyPad-Standalone-Setup-1.0.13-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面「MyPad 一鍵開啟看板」→「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
 5. 回到「我的看板」，選擇或新增課程。
 
 無 OAuth JSON、API 金鑰、Firebase 或 DNS 欄位。只有原生管理程式能發起首次教師認領，區網使用者無法搶先取得擁有權。
+
+## 首次登入返回後出現「登入交接已過期」
+
+先確認使用 v1.0.13 或更新版本。舊版在同一瀏覽器重複開啟建立教學空間時，分頁會共用並覆寫待登入資料；新版已隔離各分頁。
+
+1. 關閉先前失敗的 MyPad 與新北登入分頁。
+2. 回到桌面 MyPad，重新按「使用新北帳號建立教學空間」，在新開的同一分頁完成官方驗證。
+3. 不要複製帶有 `#` 登入資料的網址到其他分頁；不要在登入中途把區網 IP 改成 localhost 或改換連接埠。
+4. 若停留超過 10 分鐘，從桌面重新開始；若提示無法保存登入資料，檢查瀏覽器是否允許此 MyPad 網址儲存網站資料。
+
+家中與校內都使用桌面程式顯示的 `http://主機IP:43110/`，不需要網域或修改新北平台。安裝新版仍會重設資料；已有課程必須先匯出外部 ZIP，再安裝並匯入。
 
 ## 學生加入
 
@@ -69,6 +80,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.12/MyPad-Standalone-Guide-1.0.12.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.13/MyPad-Standalone-Guide-1.0.13.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
