@@ -1,6 +1,6 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
-## v1.0.19：保留資料的線上更新
+## v1.0.20：保留資料的線上更新
 
 桌面管理視窗新增「軟體更新」：可先檢查及下載，下課後再確認安裝；更新前自動備份，原資料及 HTTPS 憑證保留。[完整步驟](ONLINE-UPDATE.md)。
 
@@ -12,7 +12,7 @@
 
 教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。Windows 原生信任與真人 HTTPS 待現場驗收，正式發布不代表已完成全校驗收。
 
-適用 [v1.0.19 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.19)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
+適用 [v1.0.20 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.20)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
 安裝包已內建發布者統一的正式 Drive 桌面設定，一般教師不進 Google Cloud、不填 JSON、不需加入測試名單。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
@@ -24,7 +24,7 @@ v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入
 
 v1.0.17 首次升級請直接執行新版安裝器，不先移除、不勾重設；以後使用桌面「軟體更新」。詳見 [線上更新與復原](ONLINE-UPDATE.md)。
 
-1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.19) 下載 MyPad-Standalone-Setup-1.0.19-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.20) 下載 MyPad-Standalone-Setup-1.0.20-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面捷徑，到「HTTPS 連線」核對公開憑證指紋，按「信任此電腦的 HTTPS 憑證」，由本人完成 Windows 確認，再按「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
@@ -34,7 +34,7 @@ v1.0.17 首次升級請直接執行新版安裝器，不先移除、不勾重設
 
 ## 首次登入返回後出現「登入交接已過期」
 
-歷史 rc.2 診斷顯示官方驗證成功，但持有證明不一致（NTPC-H03）；使用者沒有重複點擊。v1.0.19 沿用服務端管理、每次請求獨立的 Cookie 綁定，合成驗收通過；家中真人 HTTPS 重試仍待確認。不能把歷史失敗一概歸因於連按或逾時。詳見 [登入診斷](LOGIN-DIAGNOSTICS.md)。
+歷史 rc.2 診斷顯示官方驗證成功，但持有證明不一致（NTPC-H03）；使用者沒有重複點擊。v1.0.20 沿用服務端管理、每次請求獨立的 Cookie 綁定，合成驗收通過；家中真人 HTTPS 重試仍待確認。不能把歷史失敗一概歸因於連按或逾時。詳見 [登入診斷](LOGIN-DIAGNOSTICS.md)。
 
 1. 關閉先前失敗的 MyPad 與新北登入分頁。
 2. 回到桌面 MyPad，重新按「使用新北帳號建立教學空間」，在新開的同一分頁完成官方驗證。
@@ -50,6 +50,8 @@ v1.0.17 首次升級請直接執行新版安裝器，不先移除、不勾重設
 要協同教學，先用代碼加入，再由課程管理者授予協同權限。要帶走完整課程，由擁有者在「班級與資料」匯出教師課程 ZIP；目的端教師從「我的看板」匯入，建立自己的新課程。這與桌面「資料與備份」的整機還原不同，三種 ZIP 不可混用。詳見[轉移步驟與格式差異](TEACHER-COURSE-TRANSFER.md)。
 
 ## 學生加入
+
+學生完成新北登入後先進入「我的看板」，從班級 QR 或課程網址開始登入也相同。按「加入看板」輸入老師提供的六位代碼；已加入的課程直接點卡片進入。按「我的看板」返回後，重新整理仍留在首頁。已登入且正在課程中重新整理，仍留在該課程。[完整行為與驗證](STUDENT-HOME.md)。
 
 先由資訊組依 [HTTPS 指南](HTTPS.md) 協助每台學生裝置信任老師匯出的公開憑證；確認 HTTPS 無憑證警告後再登入。教師從齒輪主功能表最上方「班級 QR 碼」分享網址及六位代碼。學生連同一網路，以電腦或手機瀏覽器開啟，登入自己的新北帳號，第一次輸入代碼。加入資格保存於 SQLite，下次同一身分登入可直接在「我的看板」選課。
 
@@ -98,6 +100,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.19/MyPad-Standalone-Guide-1.0.19.docs.2.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
