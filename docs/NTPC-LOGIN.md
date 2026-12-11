@@ -1,6 +1,8 @@
 # 新北教育帳號專用登入
 
-v1.0.14 正式版僅使用新北 OpenID 2.0 登入，教師免建用戶端、免填密鑰。Google/Firebase 登入與 Classroom 不提供；教師可另行授權 Google Drive 教材與備份，不變更 MyPad 登入身分。
+這次為原本機版 v1.0.20「文件修訂 1」，同步首次設定、教師登入、HTTPS 與重新整理的操作說明。真人驗收實際在板橋國小版 v1.0.2 完成，原本機版這次沒有重新執行真人驗收；不得將跨版本參考改寫成本版通過。詳見[首次設定說明與驗收來源](releases/v1.0.20-first-setup-guide.md)。學生真人跨裝置測試仍略過，雲端版不變更。
+
+v1.0.20 正式版僅使用新北 OpenID 2.0 登入，教師免建用戶端、免填密鑰。Google/Firebase 登入與 Classroom 不提供；教師可另行授權 Google Drive 教材與備份，不變更 MyPad 登入身分。
 
 [安裝與轉換](INSTALL.md) · [資訊組派送](SCHOOL-DEPLOYMENT.md) · [驗證紀錄](NTPC-ONLY-VALIDATION.md)
 
@@ -16,7 +18,7 @@ v1.0.14 正式版僅使用新北 OpenID 2.0 登入，教師免建用戶端、免
 
 2026-12-10：家中 rc.2 診斷確認官方驗證通過、交接存在且看板一致，持有證明不符（NTPC-H03）；使用者未再次操作。[v1.0.14 正式版](LOGIN-DIAGNOSTICS.md)沿用 rc.3 引入的 HttpOnly Cookie 及每次請求專用綁定，JS 不再保存／計算登入持有證明。保留簽章、state、nonce、return_to、看板及一次性使用檢查；舊 verifier API 不可兌換新 Cookie 交接。獨立合成登入通過，家中真人仍待確認，不能宣稱已完全修復。
 
-先確認使用 v1.0.14，並依 [HTTPS 指南](HTTPS.md) 完成裝置信任。新版登入由服務端 HttpOnly Cookie 以每次請求獨立綁定，不依賴前端跨頁儲存證明。
+先確認使用 v1.0.20，並依 [HTTPS 指南](HTTPS.md) 完成裝置信任。新版登入由服務端 HttpOnly Cookie 以每次請求獨立綁定，不依賴前端跨頁儲存證明。
 
 1. 關閉先前失敗的 MyPad 與新北登入分頁。
 2. 回到桌面 MyPad，重新按「使用新北帳號建立教學空間」，在新開的同一分頁完成官方驗證。

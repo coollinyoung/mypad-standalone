@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "product": "MyPad Standalone",
+  "version": "1.0.20",
+  "documentationRevision": 1,
+  "date": "2026-12-11",
+  "changeType": "documentation-only",
+  "reference": {
+    "product": "PCPS MyPad",
+    "version": "1.0.2",
+    "source": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/efee7a6f50df32d9c4824c81adacf8b360f342d6/docs/releases/v1.0.2-first-setup.md",
+    "commit": "efee7a6f50df32d9c4824c81adacf8b360f342d6",
+    "observed": [
+      "first-owner-setup",
+      "official-teacher-login",
+      "windows-current-user-https-trust",
+      "teacher-home-refresh-persistence"
+    ]
+  },
+  "originalEditionRealUserRetested": false,
+  "studentRealCrossDeviceTest": "skipped-by-user",
+  "applicationCodeChanged": false,
+  "installerRebuilt": false,
+  "oauthSettingsChanged": false,
+  "cloudEditionChanged": false,
+  "originalReleaseAssetCountPreserved": 7,
+  "newAssets": [
+    "MyPad-Standalone-Guide-1.0.20.docs.1.zip",
+    "MyPad-Standalone-Guide-1.0.20.docs.1.sha256.txt"
+  ],
+  "notes": [
+    "PCPS results are reference evidence only, not a new acceptance result for MyPad Standalone.",
+    "Original v1.0.20 program validation remains in v1.0.20-validation.json."
+  ]
+}

@@ -1,5 +1,7 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
+這次為原本機版 v1.0.20「文件修訂 1」，同步首次設定、教師登入、HTTPS 與重新整理的操作說明。真人驗收實際在板橋國小版 v1.0.2 完成，原本機版這次沒有重新執行真人驗收；不得將跨版本參考改寫成本版通過。詳見[首次設定說明與驗收來源](releases/v1.0.20-first-setup-guide.md)。學生真人跨裝置測試仍略過，雲端版不變更。
+
 ## v1.0.20：保留資料的線上更新
 
 桌面管理視窗新增「軟體更新」：可先檢查及下載，下課後再確認安裝；更新前自動備份，原資料及 HTTPS 憑證保留。[完整步驟](ONLINE-UPDATE.md)。
@@ -10,7 +12,7 @@
 
 新增[多教師與完整課程轉移](TEACHER-COURSE-TRANSFER.md)，保留透明標題背景。更新時原課程自動保留。
 
-教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。Windows 原生信任與真人 HTTPS 待現場驗收，正式發布不代表已完成全校驗收。
+教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。原本機版這次未重做 Windows 原生信任或真人 HTTPS 驗收；板橋國小版教師實測只作參考，正式發布不代表已完成全校驗收。
 
 適用 [v1.0.20 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.20)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
@@ -31,6 +33,12 @@ v1.0.17 首次升級請直接執行新版安裝器，不先移除、不勾重設
 5. 回到「我的看板」，選擇或新增課程。
 
 無 OAuth JSON、API 金鑰、Firebase 或 DNS 欄位。只有原生管理程式能發起首次教師認領，區網使用者無法搶先取得擁有權。
+
+## 首次啟動與重新整理確認
+
+新的資料目錄若診斷只有 `service-start`、`ownerReady=false`，表示尚未完成第一位教師建立，不能單憑這兩項判定登入失敗。完成上述本人登入後，桌面應顯示教師及「開啟我的看板」；瀏覽器首頁應有預設看板，重新整理仍保留相同教師及看板。
+
+正式安裝與隔離測試使用不同資料目錄時，不會自動合併。找不到原課程先核對 Windows 使用者、產品與資料路徑；不要以重設或解除安裝處理。需要移轉時先備份，再明確匯入課程 ZIP 或完整 ZIP。
 
 ## 首次登入返回後出現「登入交接已過期」
 
@@ -100,6 +108,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
