@@ -1,19 +1,20 @@
 # MyPad Windows 本機版 AI 接手提示詞
 
-更新：2026-12-11，v1.0.20。可完整複製下列區塊。
+更新：2026-12-11，v1.0.20「文件修訂 1」。可完整複製下列區塊。
 
 ```markdown
-請接手MyPad Windows 本機版，先核對 GitHub main、Release、package.json 與 git status，保留既有未提交異動。
+請接手 MyPad Windows 本機版，先核對 GitHub main、Release、package.json 與 git status，保留既有未提交異動。
 
-只修改 mypad-standalone；本次依使用者指示與板橋國小版 v1.0.2同步發布相同修正，但各版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
+只修改 mypad-standalone；目前為 v1.0.20「文件修訂 1」，只同步首次設定說明與跨版本驗收來源，不修改程式或重建安裝器。板橋國小版與原本機版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
 
 一、版本與下載
 
-- 本次正式版本：v1.0.20（2026-12-11），學生登入首頁修正。
+- 程式正式版本：v1.0.20（2026-12-11），學生登入首頁修正；最新文件為「文件修訂 1」。
 - GitHub：https://github.com/coollinyoung/mypad-standalone
 - Release：https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.20
 - Windows 安裝程式：https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Setup-1.0.20-x64.exe
-- 完整離線包：https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.zip
+- 完整離線包（文件修訂 1）：https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.zip
+- 文件修訂 1 SHA-256：https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.sha256.txt
 - 雙配色簡報：https://coollinyoung.github.io/mypad-standalone/installation/
 - 本機目錄：C:/Users/user/Desktop/Mypad/mypad-standalone
 - 舊版 v1.0.19 的安裝包與文件修訂保留歷史快照，不覆寫。是否已正式公開，以 Release 的 draft=false 及本次發布後下載核對為準。
@@ -22,6 +23,8 @@
 
 - https://github.com/coollinyoung/mypad-standalone/blob/main/README.md
 - https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md
+- https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.20-first-setup-guide.md
+- https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.20-first-setup-reference.json
 - https://github.com/coollinyoung/mypad-standalone/blob/main/docs/STUDENT-HOME.md
 - https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF.md
 - https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-HANDOFF-PROMPT.md
@@ -41,7 +44,17 @@
 - https://github.com/coollinyoung/mypad-standalone/blob/main/docs/PRIVACY.md
 - https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.20.md
 
-三、這次修正與驗證
+三、文件修訂 1 與驗收來源
+
+這次為原本機版 v1.0.20「文件修訂 1」，同步首次設定、教師登入、HTTPS 與重新整理的操作說明。真人驗收實際在板橋國小版 v1.0.2 完成，原本機版這次沒有重新執行真人驗收；不得將跨版本參考改寫成本版通過。
+
+參考來源：https://github.com/coollinyoung/pcps-mypad-standalone/blob/efee7a6f50df32d9c4824c81adacf8b360f342d6/docs/releases/v1.0.2-first-setup.md
+
+PCPS 正式安裝版由使用者完成首次教師建立與新北官方登入；管理頁、Windows 根憑證及 HTTPS 連線確認信任，瀏覽器重整後同一教師與一個預設看板保留。該資料當時沒有附件；不可宣稱這次同時驗收附件、Drive、ZIP 還原或程式重啟。不要把 PCPS 的 9 看板／13 附件隔離資料當作原本機版資料。
+
+只有 service-start 且 ownerReady=false 代表尚未完成教師建立，不能直接當作登入失敗。先信任本版 HTTPS 憑證，再由桌面開始官方登入，最後確認教師、我的看板與重整保存。新資料目錄不會自動合併另一版或獨立測試資料，需移轉時先備份再明確匯入，不搬移權杖或 TLS 私鑰。
+
+以下為 v1.0.20 原程式發布時的測試紀錄，文件修訂 1 沒有重跑這些程式或真人測試：
 
 學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。
 
@@ -69,7 +82,7 @@ resources/drive-desktop.json 與 resources/update-signing-private.pem 不進 Git
 
 六、簡報與文件
 
-雙配色 HTML 共用 docs/installation/content.js，維持 39 頁。學生首頁操作已放入原「我的看板」頁。所有公開文件、完整離線包及派送包中的 AI 文字應一致；發布後檢查下載、版本、SHA-256 與更新簽章。後續內容變更另開新版或文件修訂，不覆寫舊公開資產。
+雙配色 HTML 共用 docs/installation/content.js，維持 39 頁。學生首頁操作已放入原「我的看板」頁。GitHub main 與文件修訂 1 完整離線包中的 AI 文字應一致。原安裝程式、資訊組派送包、單獨簡報 ZIP、原指南、MyPad-Update.json 與 SHA256SUMS.txt 共七項資產維持發布快照；其內文件不是修訂 1。最新文件與雙色簡報使用修訂 1 完整包，並核對獨立 SHA-256。後續內容變更另開新版或文件修訂，不覆寫舊公開資產。
 
 先前簡報刪除內容不可再加回：
 1. 舊 v1.0.11 驗收前言與 INSTALLATION GUIDE / v1.0.11。
@@ -87,5 +100,8 @@ resources/drive-desktop.json 與 resources/update-signing-private.pem 不進 Git
 
 七、發布方法
 
+文件修訂不重新建置程式、不換更新公鑰或已公開資產；使用 tools/package-guide.mjs 搭配 --docs-revision=1 產生本次新檔名 ZIP 與獨立校驗檔，核對文件及離線簡報後加入既有 v1.0.20 Release。發布後匿名完整下載比對 SHA-256，核對 GitHub 文件與 ZIP，以及原七項資產未變。若後續再改文件，另開下一修訂，不覆寫文件修訂 1。
+
+下列為未來程式新版的發布方法：
 先測試及 build，再由 electron-builder 產生 Windows x64 NSIS；執行 tools/verify-package.mjs、tools/sign-update.mjs、tools/package-it.mjs、tools/package-guide.mjs、tools/verify-release-content.mjs。tools/publish.mjs 使用既有 Git credential helper，先草稿上傳及下載比對，最後公開。不要輸出憑證；發布前核對 main 與待發布提交一致。安裝說明、README、教學首頁、簡報下載與最終交付清單必須指向同版。
 ```

@@ -1,6 +1,6 @@
 # MyPad Windows 本機版
 
-## v1.0.20 正式版：學生登入後先選課
+## v1.0.20 正式版・文件修訂 1：學生登入後先選課
 
 學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。
 
@@ -8,11 +8,14 @@
 
 appId tw.mypad.standalone；產品 MyPad Standalone；資料 %APPDATA%/MyPad Standalone/data；HTTPS 43110。保持原本機版的 Google Drive 用戶端與更新公鑰，不混入板橋國小版設定。
 
+這次為原本機版 v1.0.20「文件修訂 1」，同步首次設定、教師登入、HTTPS 與重新整理的操作說明。真人驗收實際在板橋國小版 v1.0.2 完成，原本機版這次沒有重新執行真人驗收；不得將跨版本參考改寫成本版通過。[查看說明與驗收來源](docs/releases/v1.0.20-first-setup-guide.md)。本次僅增加完整離線說明包與校驗檔，原安裝程式及更新清單不變。
+
 ## 安裝與操作
 
 - [安裝說明](docs/INSTALL.md)
 - [安裝教學與雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)
-- [完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.zip)
+- [完整離線包（文件修訂 1）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.zip)
+- [文件修訂 1 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.sha256.txt)
 - [學生登入與加入課程](docs/STUDENT-HOME.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)
 - [HTTPS 信任與連線](docs/HTTPS.md)

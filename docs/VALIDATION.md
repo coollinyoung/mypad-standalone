@@ -1,5 +1,17 @@
 # 驗證紀錄
 
+## v1.0.20 文件修訂 1：首次設定說明同步（2026-12-11）
+
+這次為原本機版 v1.0.20「文件修訂 1」，同步首次設定、教師登入、HTTPS 與重新整理的操作說明。真人驗收實際在板橋國小版 v1.0.2 完成，原本機版這次沒有重新執行真人驗收；不得將跨版本參考改寫成本版通過。來源與操作判讀見[首次設定說明與驗收來源](releases/v1.0.20-first-setup-guide.md)、[結構化範圍](releases/v1.0.20-first-setup-reference.json)。
+
+來源確認：板橋國小版正式安裝後由 `ownerReady=false` 完成教師建立；新北官方交接成功，Windows 目前使用者信任與 HTTPS 連線通過，瀏覽器重新整理後同一教師與一個預設看板保留。該正式資料當時沒有附件；不能據此宣稱附件重整驗收。
+
+原本機版應依 `MyPad Standalone`、資料 `%APPDATA%/MyPad Standalone/data` 與 HTTPS 43110 操作；不混用 PCPS 的 43120、Google 設定、更新簽章或資料。僅有 `service-start` 不是登入失敗；新資料目錄不自動帶入隔離測試資料也不是更新清空資料。
+
+本次不改程式或安裝器，新增[文件修訂 1 完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.zip)與[獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.sha256.txt)。原七項 Release 資產維持快照，最新安裝說明與 AI 文件以 GitHub main 及修訂 1 完整包為準。兩色仍各 39 頁，只同步下載入口，先前刪除內容不加回。
+
+學生真人跨裝置仍略過；本次未重做原本機版真人登入／Windows 信任、Drive／ZIP、重啟、更新、NSIS 或其他裝置實測。雲端版不改動，ilovecoollin 測試維持刪除／停止。
+
 ## v1.0.20：學生登入首頁修正（2026-12-11）
 
 學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。

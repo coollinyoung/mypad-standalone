@@ -1,16 +1,28 @@
 # MyPad 本機版 AI 工作交接手冊
 
-## 目前版本 v1.0.20（2026-12-11）
+## v1.0.20 文件修訂 1：首次設定說明同步（2026-12-11）
+
+這次為原本機版 v1.0.20「文件修訂 1」，同步首次設定、教師登入、HTTPS 與重新整理的操作說明。真人驗收實際在板橋國小版 v1.0.2 完成，原本機版這次沒有重新執行真人驗收；不得將跨版本參考改寫成本版通過。來源與操作判讀見[首次設定說明與驗收來源](releases/v1.0.20-first-setup-guide.md)、[結構化範圍](releases/v1.0.20-first-setup-reference.json)。
+
+來源確認：板橋國小版正式安裝後由 `ownerReady=false` 完成教師建立；新北官方交接成功，Windows 目前使用者信任與 HTTPS 連線通過，瀏覽器重新整理後同一教師與一個預設看板保留。該正式資料當時沒有附件；不能據此宣稱附件重整驗收。
+
+原本機版應依 `MyPad Standalone`、資料 `%APPDATA%/MyPad Standalone/data` 與 HTTPS 43110 操作；不混用 PCPS 的 43120、Google 設定、更新簽章或資料。僅有 `service-start` 不是登入失敗；新資料目錄不自動帶入隔離測試資料也不是更新清空資料。
+
+本次不改程式或安裝器，新增[文件修訂 1 完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.zip)與[獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.20/MyPad-Standalone-Guide-1.0.20.docs.1.sha256.txt)。原七項 Release 資產維持快照，最新安裝說明與 AI 文件以 GitHub main 及修訂 1 完整包為準。兩色仍各 39 頁，只同步下載入口，先前刪除內容不加回。
+
+學生真人跨裝置仍略過；本次未重做原本機版真人登入／Windows 信任、Drive／ZIP、重啟、更新、NSIS 或其他裝置實測。雲端版不改動，ilovecoollin 測試維持刪除／停止。
+
+## v1.0.20 程式發布紀錄（2026-12-11，非本次重新驗收）
 
 學生完成新北登入後先進入「我的看板」，從一般課程網址或班級 QR 開始登入也相同。首頁可輸入班級代碼加入課程，或選擇已加入的課程。返回首頁會切換到 /?view=home，重新整理不會回到舊課程。已登入的課程瀏覽、教師指定課程、文字雲與嵌入活動保留原目的地。
 
-只修改 mypad-standalone；本次依使用者指示與板橋國小版 v1.0.2同步發布相同修正，但各版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
+目前只修改 mypad-standalone 文件；先前兩版曾同步學生首頁修正，各版的資料、Google 設定、安裝識別、更新來源與簽章金鑰保持獨立。雲端版 mypad／github-workshop-publish 不要改動，ilovecoollin 雲端測試維持刪除／停止。學生真人跨裝置登入依要求略過，不可把模擬登入、教師驗收或手機 Drive 下載當作學生真人驗收。
 
 一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設及解除安裝才清除該產品內部資料，外部 ZIP／Drive 備份不刪除。不可恢復歷史版本「每次安裝清除資料」規則。
 
 appId tw.mypad.standalone；產品 MyPad Standalone；資料 %APPDATA%/MyPad Standalone/data；HTTPS 43110。保持原本機版的 Google Drive 用戶端與更新公鑰，不混入板橋國小版設定。
 
-完整最新版提示詞見 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md)；[學生首頁修正](STUDENT-HOME.md)、[本版驗證](releases/v1.0.20-validation.json)、[交付清單](FINAL-DELIVERY-v1.0.20.md)。本次重新打包安裝程式、雙配色簡報、派送包及完整離線包；既有公開版本不覆寫。公開狀態以正式 Release 為準。
+完整最新版提示詞見 [AI-HANDOFF-PROMPT.md](AI-HANDOFF-PROMPT.md)；[學生首頁修正](STUDENT-HOME.md)、[本版驗證](releases/v1.0.20-validation.json)、[交付清單](FINAL-DELIVERY-v1.0.20.md)。v1.0.20 程式發布時曾重新打包安裝程式、雙配色簡報、派送包及完整離線包；文件修訂 1 不重建安裝程式或派送包；既有公開版本不覆寫。公開狀態以正式 Release 為準。
 
 本次完整 npm test 共 165 項通過、0 失敗，包含 15 項獨立 Chromium 測試；新北官方回應使用明確測試替身。 詳細來源與限制見本版驗證 JSON。
 
