@@ -1,5 +1,17 @@
 # 驗證紀錄
 
+## v1.0.24 文件修訂 1：正式線上更新與測試殘留處理（2026-12-11）
+
+程式維持 v1.0.24。本台正式本機版已從 v1.0.23 經桌面按鈕完成 GitHub 下載 100%、校驗、安裝 exit 0 及自動重啟至 v1.0.24。3 個看板、6 筆設定與 4 個 HTTPS 檔案一致；附件 0 個，本次沒有實際附件內容可驗收。records 的差異只有清理一筆原已過期的登入請求與更新診斷事件，不能宣稱整個資料庫完全不變。安裝器自動備份 6 檔逐檔 SHA-256 通過。
+
+先前舊版畫面是 AI 遺留的 `MyPad Footer Lab 1.0.24 NTPC` 失敗測試視窗，安裝退出碼 44；該 r2 測試 EXE 與快取安裝器已改名為 .exe.disabled，證據仍保留。新 AI 不得重新啟用它；啟動前必須核對完整執行檔、產品識別、捷徑及資料目錄，不能僅看視窗標題或版本。本台正式入口為 `C:\Program Files\MyPad Standalone\MyPad Standalone.exe`，資料為 `%APPDATA%\MyPad Standalone`。
+
+[完整處理紀錄與避免誤開規則](releases/v1.0.24-formal-update.md)／[驗收摘要](releases/v1.0.24-formal-update.json)／[完整離線包（文件修訂 1）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.24/MyPad-Standalone-Guide-1.0.24.docs.1.zip)／[獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.24/MyPad-Standalone-Guide-1.0.24.docs.1.sha256.txt)。
+
+本次只更新文件及指南下載入口，原始 7 項 Release 資產、安裝程式及更新簽章清單不覆寫，文件修訂不需重裝。全機安裝是在已提升權限的環境完成，不能宣稱另驗證了 UAC 同意流程；未重做真人授權。學生真人跨裝置測試仍略過，雲端版及板橋國小版均不改動。
+
+以下為發布時與歷史紀錄；涉及「未在正式教師資料安裝」的舊敘述，只描述當時的隔離驗證，本節為其後新增的正式安裝實測。
+
 ## v1.0.24：底列透明（2026-12-11）
 
 本版完整自動測試 177 項通過、0 失敗；正式封裝 132 個來源檔一致，Google 用戶端及更新公鑰維持原設定。底列以建置後樣式與實際標記，在 1920 與 390 寬度、預設／漸層／深色／照片共 8 組隔離畫面通過透明與文字對比檢查。
