@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "date": "2026-12-11",
+  "timezone": "Asia/Taipei",
+  "version": "1.0.24",
+  "documentationRevision": 1,
+  "evidenceType": "Published installer, formal installed application, existing local teacher data",
+  "fromVersion": "1.0.23",
+  "toVersion": "1.0.24",
+  "installedPath": "C:\\Program Files\\MyPad Standalone\\MyPad Standalone.exe",
+  "productName": "MyPad Standalone",
+  "appId": "tw.mypad.standalone",
+  "dataDirectory": "%APPDATA%\\MyPad Standalone\\data",
+  "download": {
+    "source": "GitHub public stable release through the installed application",
+    "percent": 100,
+    "signatureAndSizeAndSha256Verified": true,
+    "installerSha256": "6abaccd070e850cb1bfbc4a4f60fe0a57fd0c32830aef6cc007f447c49bfeeac"
+  },
+  "installation": {
+    "scope": "all",
+    "alreadyElevatedWindowsContext": true,
+    "newUacConsentDialogTested": false,
+    "launchedThroughDesktopUpdateButtons": true,
+    "manualRunnerExecution": false,
+    "manualOverwriteInstall": false,
+    "nsisExitCode": 0,
+    "automaticRelaunch": true,
+    "installedPackageAndRegistryAndVisibleVersion": "1.0.24",
+    "events": [
+      {
+        "at": "2026-12-11T13:50:27.6444112Z",
+        "stage": "waiting-for-app-exit"
+      },
+      {
+        "at": "2026-12-11T13:50:28.1771253Z",
+        "stage": "verifying-installer"
+      },
+      {
+        "at": "2026-12-11T13:50:28.3542378Z",
+        "stage": "installing"
+      },
+      {
+        "at": "2026-12-11T13:50:40.6488737Z",
+        "stage": "installer-exited"
+      },
+      {
+        "at": "2026-12-11T13:50:40.6525200Z",
+        "stage": "relaunching"
+      }
+    ]
+  },
+  "automaticBackup": {
+    "created": "2026-12-11T13:50:30.875Z",
+    "beforeVersion": "1.0.23",
+    "files": 6,
+    "completeManifestPresent": true,
+    "allFileHashesVerified": true
+  },
+  "data": {
+    "boards": {
+      "before": 3,
+      "after": 3,
+      "identical": true
+    },
+    "attachments": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "settings": {
+      "before": 6,
+      "after": 6,
+      "identical": true
+    },
+    "tlsFiles": {
+      "count": 4,
+      "allBytesIdentical": true
+    },
+    "records": {
+      "before": 7,
+      "after": 6,
+      "allRowsIdentical": false,
+      "removed": [
+        {
+          "kind": "ntpc-request",
+          "alreadyExpiredBeforeUpdate": true
+        }
+      ],
+      "changed": [
+        {
+          "kind": "login-diagnostics",
+          "reason": "service restart diagnostic events"
+        }
+      ],
+      "otherRowsUnchanged": true
+    },
+    "attachmentContentPreservationTestedInThisFormalRun": false
+  },
+  "incident": {
+    "observedVersion": "1.0.23",
+    "observedProduct": "MyPad Footer Lab 1.0.24 NTPC",
+    "workspaceRelativeExecutable": "artifacts/footer-upgrade-1.0.24-r2/installed/MyPad Footer Lab 1.0.24 NTPC.exe",
+    "installerExitCode": 44,
+    "cause": "A previous failed isolated test window was left open. Its dotted test product name was rejected by backup path validation. This was not the formal product path.",
+    "actions": [
+      "Closed the exact leftover test processes after verifying executable path",
+      "Renamed the failed lab executable to .exe.disabled",
+      "Renamed that lab cached MyPad-Setup.exe to MyPad-Setup.exe.disabled",
+      "Retained diagnostic evidence and isolated data; did not uninstall the formal product",
+      "Opened the real installed application and completed its normal signed online update"
+    ],
+    "allHistoricalTestProgramsRemoved": false,
+    "productionRuntimeFixNeeded": false
+  },
+  "limits": {
+    "singleExistingWindowsComputer": true,
+    "realGoogleOrNtpcAuthorizationRetested": false,
+    "studentHumanCrossDevice": "skipped",
+    "newUacConsentDialogTested": false,
+    "secondPhysicalWindowsTested": false,
+    "cloudChanged": false,
+    "pcpsChanged": false,
+    "documentationOnly": true
+  }
+}

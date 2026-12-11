@@ -8,10 +8,12 @@
 
 **[最終交付清單](docs/FINAL-DELIVERY-v1.0.24.md)**　[下載 Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.24/MyPad-Standalone-Setup-1.0.24-x64.exe)　[正式 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.24)
 
+**文件修訂 1（2026-12-11）**：本台正式安裝已由 v1.0.23 線上更新至 v1.0.24，3 個看板、登入設定與 HTTPS 憑證保留。先前誤開的 Footer Lab 測試入口已停用；請從正式桌面捷徑啟動。[正式更新與測試殘留處理](docs/releases/v1.0.24-formal-update.md)。程式版號及安裝檔不變。
+
 ## 安裝、教學與維護
 
 - [安裝說明](docs/INSTALL.md)／[線上更新與復原](docs/ONLINE-UPDATE.md)
-- [安裝教學與雙配色簡報](https://coollinyoung.github.io/mypad-standalone/installation/)／[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.24/MyPad-Standalone-Guide-1.0.24.zip)
+- [安裝教學與雙配色簡報](https://coollinyoung.github.io/mypad-standalone/installation/)／[完整離線包（文件修訂 1）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.24/MyPad-Standalone-Guide-1.0.24.docs.1.zip)
 - [學生首頁與加入課程](docs/STUDENT-HOME.md)／[HTTPS 信任](docs/HTTPS.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
 - [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
@@ -24,7 +26,7 @@ appId `tw.mypad.standalone`；產品 `MyPad Standalone`；資料 `%APPDATA%/MyPa
 
 新北教育帳號負責登入，Google Drive 只供教師自選教材、備份與課後分享。學生登入先到「我的看板」，可加入或選擇自己的課程。
 
-真人首次設定、教師登入、Windows HTTPS 信任與首頁重整來源為板橋國小版 v1.0.2；只能作參考，不得改寫成原本機版此次真人驗收。學生真人跨裝置登入測試仍維持略過。本次未重做新北／Google 真人授權、手機信任、第二台實體 Windows、全校派送或 250 人負載；沒有在正式教師資料上執行安裝器、重設或移除。雲端版不要改動，ilovecoollin 測試維持停止。舊版 Release 與文件修訂保留歷史快照，不覆寫。
+真人首次設定、教師登入、Windows HTTPS 信任與首頁重整來源為板橋國小版 v1.0.2；只能作參考，不得改寫成原本機版此次真人驗收。學生真人跨裝置登入測試仍維持略過。本次未重做新北／Google 真人授權、手機信任、第二台實體 Windows、全校派送或 250 人負載；本次新增本台正式安裝線上更新及既有資料核對；沒有重設或解除安裝，未另驗證一般權限起始的 UAC 同意流程。雲端版不要改動，ilovecoollin 測試維持停止。舊版 Release 與文件修訂保留歷史快照，不覆寫。
 
 開發：Node.js／Electron、JavaScript、HTML／CSS、SQLite；`npm run build` 建置，`npm test` 驗證，發布程序見交接文件。
 

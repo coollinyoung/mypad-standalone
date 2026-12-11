@@ -1,5 +1,9 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
+## 文件修訂 1：正式更新已完成
+
+**文件修訂 1（2026-12-11）**：本台正式安裝已由 v1.0.23 線上更新至 v1.0.24，3 個看板、登入設定與 HTTPS 憑證保留。先前誤開的 Footer Lab 測試入口已停用；請從正式桌面捷徑啟動。[正式更新與測試殘留處理](releases/v1.0.24-formal-update.md)。程式版號及安裝檔不變。
+
 ## v1.0.24：底列透明修正
 
 底部「MyPad · 老師的資料，保存在老師的 Windows 電腦。」整列改為透明，移除自訂背景上的米白色底色。文字沿用看板深淺配色，照片背景保留文字陰影；不更動底部操作按鈕的預留空間。
@@ -130,6 +134,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.24/MyPad-Standalone-Guide-1.0.24.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.24/MyPad-Standalone-Guide-1.0.24.docs.1.zip)解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。
