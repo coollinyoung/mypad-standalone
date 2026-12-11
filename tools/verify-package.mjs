@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { extractFile, listPackage } from '@electron/asar';
 const version = JSON.parse(fs.readFileSync('package.json')).version;
-const archive = path.resolve('release/win-unpacked/resources/app.asar');
+const resources = path.resolve(process.argv[2] || 'release/win-unpacked', 'resources');
+const archive = path.join(resources, 'app.asar');
 assert.equal(JSON.parse(extractFile(archive, 'package.json')).version, version);
 const files = listPackage(archive).map(p => p.split(path.sep).join('/')).filter(p => !p.startsWith('/node_modules/'));
 assert.ok(!files.some(p => /\.(sqlite|db)(-|$)|^\/(artifacts|data|release|test)\/|\/(authority|server)\.json$|\.cer$|private\.pem$/.test(p)));
 assert.deepEqual(extractFile(archive, path.normalize('src/desktop/update-public.pem')), fs.readFileSync('src/desktop/update-public.pem'));
-assert.deepEqual(fs.readFileSync('release/win-unpacked/resources/drive-desktop.json'), fs.readFileSync('resources/drive-desktop.json'));
+assert.deepEqual(fs.readFileSync(path.join(resources, 'drive-desktop.json')), fs.readFileSync('resources/drive-desktop.json'));
 let checked = 0;
 for (const file of files.filter(p => /^\/(src|dist)\//.test(p))) {
   const local = file.slice(1);
