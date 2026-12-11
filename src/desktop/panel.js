@@ -38,6 +38,7 @@ async function reload() {
   $("setupHint").textContent = state.migrationCandidates.some((x) => x.owner)
     ? "原教師尚未轉換，請先到「舊帳號轉換」核對身分。原課程仍完整保留。"
     : "教師與學生都使用新北市教育帳號，無需填寫應用程式設定。";
+  $("updateDirectory").textContent = state.updateDirectory || '';
   $("boardCount").textContent = state.boards;
   $("dataDirectory").textContent = state.dataDirectory;
   $("shareUrl").textContent = state.shareUrl;
@@ -223,5 +224,6 @@ for (const id of ['checkUpdate', 'downloadUpdate', 'installUpdate']) $(id).oncli
     showUpdate(await window.desktop.updateState());
   }
 });
+$('updateFolder').onclick = () => run($('updateFolder'), () => window.desktop.updateFolder());
 $('updateBackups').onclick = () => run($('updateBackups'), () => window.desktop.updateBackups());
 window.addEventListener("focus", () => reload().catch(() => {}));
