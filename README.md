@@ -1,21 +1,21 @@
 # MyPad Windows 本機版
 
-## v1.0.21 正式版：更新進度清楚顯示完成
+## v1.0.22 正式版：從看板開啟更新
 
-修正下載已校驗後，底部仍停在 98%／99% 的顯示。更新改用獨立狀態與進度列：下載中 → 校驗中 → 完成 100%；延遲的舊進度不會蓋掉完成狀態。下載連線連續 60 秒沒有新資料會停止等待，提供「重試下載」，只有大小與 SHA-256 校驗通過才可安裝。
+新增「我的看板」與課程主功能表的「軟體更新」。管理教師可在授課電腦開啟桌面更新頁並檢查新版，下載時繼續上課，下課後再確認安裝。修正個人安裝範圍的格式不一致，並等待 Windows 更新程序確認啟動後才關閉授課服務。
 
-**[最終交付清單](docs/FINAL-DELIVERY-v1.0.21.md)**　[下載 Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.21/MyPad-Standalone-Setup-1.0.21-x64.exe)　[正式 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.21)
+**[最終交付清單](docs/FINAL-DELIVERY-v1.0.22.md)**　[下載 Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.22/MyPad-Standalone-Setup-1.0.22-x64.exe)　[正式 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.22)
 
-舊版畫面若已顯示「下載已校驗」與「結束授課並更新」，可在下課後按更新。若下載中斷，可直接下載本版覆蓋安裝；不先解除安裝、不勾重設。
+舊版若顯示「無法確認安裝範圍」，請下載新版 EXE，完全關閉 MyPad 後覆蓋安裝一次，不先解除安裝、不勾選重設。這是舊版更新程式本身的限制，僅發布新版檔案無法修好正在執行的舊程式。
 
 ## 安裝、教學與維護
 
 - [安裝說明](docs/INSTALL.md)／[線上更新與復原](docs/ONLINE-UPDATE.md)
-- [安裝教學與雙配色簡報](https://coollinyoung.github.io/mypad-standalone/installation/)／[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.21/MyPad-Standalone-Guide-1.0.21.zip)
+- [安裝教學與雙配色簡報](https://coollinyoung.github.io/mypad-standalone/installation/)／[完整離線包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.22/MyPad-Standalone-Guide-1.0.22.zip)
 - [學生首頁與加入課程](docs/STUDENT-HOME.md)／[HTTPS 信任](docs/HTTPS.md)
 - [資訊組派送](docs/SCHOOL-DEPLOYMENT.md)／[課程 ZIP 轉移](docs/TEACHER-COURSE-TRANSFER.md)
 - [教師 Drive](docs/TEACHER-GOOGLE-DRIVE.md)／[課程簡報與課後下載](docs/COURSE-PRESENTATIONS.md)
-- [本版驗證](docs/releases/v1.0.21-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
+- [本版驗證](docs/releases/v1.0.22-validation.json)／[歷史驗收與限制](docs/VALIDATION.md)
 - [AI 工作交接](docs/AI-HANDOFF.md)／[完整 AI 接手提示詞](docs/AI-HANDOFF-PROMPT.md)
 
 一般安裝、同版重裝與更新保留課程、附件、登入設定及 HTTPS 憑證；更新前自動備份，備份失敗停止更新，不在上課中強制重啟。只有明確重設或解除安裝才清除本產品內部資料；外部 ZIP／Drive 備份不刪除。
