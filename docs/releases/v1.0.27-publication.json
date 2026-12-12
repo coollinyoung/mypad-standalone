@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "tag": "v1.0.27",
+  "commit": "b57f020712b3acc6f1ca77f200a295118b1dd162",
+  "release": "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.27",
+  "assets": [
+    {
+      "name": "MyPad-Update.json",
+      "bytes": 466,
+      "sha256": "d374cf5ae694b0b8ab9a26d63878057596ee6213396ef12aeed6422c1a0b3f57",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.27/MyPad-Update.json"
+    },
+    {
+      "name": "MyPad-Standalone-Setup-1.0.27-x64.exe",
+      "bytes": 145089627,
+      "sha256": "297192eb11983569efc68bdbb644ac7c84a7d9c1e809abacc85f913aa484d6ee",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.27/MyPad-Standalone-Setup-1.0.27-x64.exe"
+    },
+    {
+      "name": "MyPad-NTPC-IT-Deployment-1.0.27.zip",
+      "bytes": 145237987,
+      "sha256": "1c1bcb49e90093ef0ff93328c7ef562079304b83ae9fe065aed8ee47d1b42fb3",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.27/MyPad-NTPC-IT-Deployment-1.0.27.zip"
+    },
+    {
+      "name": "MyPad-Standalone-Guide-1.0.27.zip",
+      "bytes": 5998320,
+      "sha256": "559f26fe78b45e0aa591250bdafdd7b3f727bd1fc2ae6e201f881b028261dab4",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.27/MyPad-Standalone-Guide-1.0.27.zip"
+    },
+    {
+      "name": "MyPad-Install-Slides-Blue-1.0.27.zip",
+      "bytes": 3148327,
+      "sha256": "874a6fc84d588fb6f3fb89d633e7dde521812a8e0d012f89c3143951a71fac58",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.27/MyPad-Install-Slides-Blue-1.0.27.zip"
+    },
+    {
+      "name": "MyPad-Install-Slides-Forest-1.0.27.zip",
+      "bytes": 3148430,
+      "sha256": "3da6e8ea60adf97b890c3fbecdfd0697886f0d9efdefcf90deb3433ff0be9032",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.27/MyPad-Install-Slides-Forest-1.0.27.zip"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 598,
+      "sha256": "69de783d641db11b016c0aeab320c3186212dc2b4769303c8369d0954d0cc653",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.27/SHA256SUMS.txt"
+    }
+  ],
+  "verifiedBy": "Anonymous GitHub Release downloads checked against local SHA-256 and file sizes",
+  "tests": {
+    "realStudentCrossDevice": "skipped",
+    "ilovecoollin": "stopped",
+    "windowsInstallerExecutedOnTeacherPC": false
+  },
+  "update": {
+    "priorVersion": "1.0.26",
+    "phases": [
+      "checking",
+      "available",
+      "downloading",
+      "verifying",
+      "ready"
+    ],
+    "latestChannel": true,
+    "signed": true,
+    "hashVerified": true,
+    "cacheReload": true,
+    "currentRecognized": true
+  },
+  "offlineGuide": {
+    "name": "MyPad-Standalone-Guide-1.0.27.zip",
+    "entries": 150,
+    "checkedAgainstGit": [
+      "SECTION-VISIBILITY.md",
+      "POST-TIME.md",
+      "BACKGROUND-GALLERY.md",
+      "FINAL-DELIVERY-v1.0.27.md"
+    ]
+  },
+  "gallery": {
+    "total": 110,
+    "uniqueEmbeddedPhotosVerified": 20,
+    "publishedSlideImageDecoded": true,
+    "publishedSlides": [
+      "https://coollinyoung.github.io/mypad-standalone/installation/blue.html#42",
+      "https://coollinyoung.github.io/mypad-standalone/installation/forest.html#42"
+    ]
+  }
+}
