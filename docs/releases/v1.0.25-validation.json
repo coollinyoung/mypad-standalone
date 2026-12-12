@@ -1,0 +1,63 @@
+{
+  "version": "1.0.25",
+  "date": "2026-12-12",
+  "feature": "section-visibility",
+  "tests": {
+    "passed": 182,
+    "failed": 0
+  },
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "summary": "182 項自動測試通過。以隔離的教師、學生模擬身分在瀏覽器驗證隱藏、同步、重整、再顯示及附件存取。安裝包校驗比對 132 個程式來源檔。封裝程式以獨立資料啟動兩次，課程、名單、附件位元組、登入狀態與 HTTPS 憑證均保留。兩套 40 頁簡報已檢查桌面與窄螢幕。未在使用中的授課電腦覆蓋安裝或重做真人登入。",
+  "package": {
+    "version": "1.0.25",
+    "packedSourcesMatch": 132,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.25-x64.exe",
+      "bytes": 143922815,
+      "sha256": "219e3e972fcab92f903bc75efe2a674b4f960fe41ac4982ab2bb234b0e54d751"
+    }
+  },
+  "isolatedSmoke": {
+    "version": "1.0.25",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  }
+}
