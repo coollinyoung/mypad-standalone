@@ -16,6 +16,7 @@ const files = [
   [path.join(output, installer), installer],
   ["src/desktop/help.html", "先讀我.html"],
   ["README.md", "README.md"],
+  ["docs/BOARD-LAYOUTS.md", "docs/BOARD-LAYOUTS.md"],
   ["docs/BACKGROUND-GALLERY.md", "docs/BACKGROUND-GALLERY.md"],
   ["docs/POST-TIME.md", "docs/POST-TIME.md"],
   [`docs/FINAL-DELIVERY-v${version}.md`, `docs/FINAL-DELIVERY-v${version}.md`],
