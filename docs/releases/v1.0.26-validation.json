@@ -1,0 +1,72 @@
+{
+  "version": "1.0.26",
+  "date": "2026-12-12",
+  "feature": "post-time-and-appearance",
+  "tests": {
+    "passed": 192,
+    "failed": 0
+  },
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "package": {
+    "version": "1.0.26",
+    "packedSourcesMatch": 134,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.26-x64.exe",
+      "bytes": 143933075,
+      "sha256": "1950c082d8ec0627e4653c41d5de87a6b931fecc3813924cedbe45680b54b32b"
+    }
+  },
+  "isolatedSmoke": {
+    "version": "1.0.26",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "slides": {
+    "count": 42,
+    "themes": [
+      "blue",
+      "forest"
+    ],
+    "desktop": true,
+    "mobile": true
+  },
+  "summary": "192 項自動測試通過。以隔離的模擬師生身分驗證排程生效、到期撤下、重整後清除排程及外觀同步。安裝包校驗比對 134 個來源檔。封裝程式使用獨立資料啟動兩次，課程、名單、附件、登入狀態與 HTTPS 憑證均保留。兩套 42 頁簡報通過桌面與窄螢幕檢查。未在使用中的授課電腦覆蓋安裝或重做真人登入。"
+}
