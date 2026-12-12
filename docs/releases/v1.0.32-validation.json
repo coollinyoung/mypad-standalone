@@ -1,0 +1,84 @@
+{
+  "version": "1.0.32",
+  "date": "2026-12-13",
+  "feature": "map-post-list",
+  "tests": {
+    "passed": 215,
+    "failed": 0
+  },
+  "browser": {
+    "groupedListAndThumbnail": true,
+    "markerAndListSync": true,
+    "sharedCoordinates": true,
+    "unplacedDock": true,
+    "studentPreviewReadOnly": true,
+    "viewportWidths": [
+      320,
+      390,
+      820,
+      1024,
+      2523
+    ],
+    "desktop": true,
+    "mobileWidth": 390,
+    "simulatedIdentity": true,
+    "openFreeMap": "live",
+    "addressRegression": "recorded Photon response",
+    "schoolRoadAndAddress": true,
+    "saveAndReload": true,
+    "cancelAndOfflineFallback": true
+  },
+  "package": {
+    "version": "1.0.32",
+    "packedSourcesMatch": 146,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.32-x64.exe",
+      "bytes": 147656797,
+      "sha256": "2cc4d7c9244b647b09160ecf806b69e4f3d51afc45c69a8b0eb8697b1fc3aea2"
+    }
+  },
+  "isolatedSmoke": {
+    "version": "1.0.32",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  },
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped"
+}
