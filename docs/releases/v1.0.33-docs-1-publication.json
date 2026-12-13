@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "repository": "https://github.com/coollinyoung/mypad-standalone",
+  "version": "1.0.33",
+  "documentationRevision": 1,
+  "materialsCommit": "b248779a6e1963823bd816c71b3bccc03d279c57",
+  "originalPublication": "docs/releases/v1.0.33-publication.json",
+  "verification": "每個列出的新附件均以匿名方式重新下載並核對長度和 SHA-256。解壓公開 ZIP，逐位元組核對 Git 中的提示詞、工作交接手冊、版面及地圖說明。既有附件的識別碼、名稱、大小及 GitHub 提供的摘要均未更動。",
+  "latest": "v1.0.33",
+  "releases": [
+    {
+      "tag": "v1.0.33",
+      "release": "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.33",
+      "previousAssetsRetained": 7,
+      "totalAssets": 9,
+      "assets": [
+        {
+          "name": "MyPad-Standalone-Guide-1.0.33.docs.1.zip",
+          "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.33/MyPad-Standalone-Guide-1.0.33.docs.1.zip",
+          "bytes": 6442989,
+          "sha256": "546470fec12fb2b7436139a6b7e4b265306d53c53215a77612f06b8027a8f410"
+        },
+        {
+          "name": "MyPad-Standalone-Guide-1.0.33.docs.1.sha256.txt",
+          "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.33/MyPad-Standalone-Guide-1.0.33.docs.1.sha256.txt",
+          "bytes": 107,
+          "sha256": "9e789a9dfb9c44927411b2666ee580bc59a36ce83950a5fb0fe435b7d31d3569"
+        }
+      ]
+    }
+  ],
+  "archiveVerification": {
+    "archive": "MyPad-Standalone-Guide-1.0.33.docs.1.zip",
+    "bytes": 6442989,
+    "sha256": "546470fec12fb2b7436139a6b7e4b265306d53c53215a77612f06b8027a8f410",
+    "entries": 182,
+    "handOffSHA256": {
+      "BOARD-LAYOUTS.md": "32f4a14648c7044191b9efff90ebed40f4079e539d84872963afd607cf707abf",
+      "MAP.md": "4658e6c92bf771a8e235f339ea518a91a05ca1966416119d3591b06f54e3406a",
+      "releases/v1.0.33-publication.json": "b7d6634ed4bf20f787b27eba3bac10eb270b363ae60117e2d38ccf089ec78fbc",
+      "FINAL-DELIVERY-v1.0.33.md": "329a887a3276febf54e8443a5a6a46c639f6e354635277e7018fe5ad4be51da8"
+    },
+    "manifestEntries": 0,
+    "sourceMatches": 178,
+    "adjustedLocalLinks": 3,
+    "generated": [
+      "開始閱讀.txt"
+    ],
+    "slidesPerTheme": 46,
+    "promptSections": 13,
+    "requiredReading": 22,
+    "originalPromptURLsPreserved": true
+  },
+  "offlineSlides": {
+    "themes": [
+      "blue",
+      "forest"
+    ],
+    "slidesPerTheme": 46,
+    "viewportWidths": [
+      1440,
+      390
+    ],
+    "checkedPages": "1–46",
+    "mapPage": 44,
+    "aiPage": 45,
+    "scriptErrors": 0
+  },
+  "scope": {
+    "applicationCodeChanged": false,
+    "installerReissued": false,
+    "updatesChanged": false,
+    "productionDeployment": false,
+    "courseDataChanged": false,
+    "paidModelTest": false,
+    "externalChatSignIn": false,
+    "studentCrossDevice": "skipped",
+    "ilovecoollin": "stopped"
+  }
+}
