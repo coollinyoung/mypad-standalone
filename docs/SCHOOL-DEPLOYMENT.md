@@ -1,6 +1,6 @@
 # 資訊組統一派送｜新北專用版
 
-開啟「設定」→「看板工具」→「AI 助教」。先選「匯入」→「載入範例」→「預覽貼文」。每批可編輯 1 至 20 篇，調整欄位、顏色、排程、圖釘與連結，再按「確認發布」。
+在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。免金鑰練習可選「匯入」→「欄位與貼文範例」→「預覽貼文」。先改欄名、調整貼文歸屬，再按「確認發布」或「確認建立」。
 
 使用 ChatGPT 或 Gemini 網頁可先複製提示詞，再匯入 JSON。直接生成需自備模型 API 金鑰，可能產生費用。請勿輸入學生個資。外部串接預設先送審，看板金鑰限七天，可隨時撤銷，請勿貼入 AI 對話。
 
@@ -12,23 +12,23 @@
 
 [地圖貼文教學](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/MAP.md) · [霧藍版第 44 頁](https://coollinyoung.github.io/mypad-standalone/installation/blue.html#44) · [墨綠版第 44 頁](https://coollinyoung.github.io/mypad-standalone/installation/forest.html#44)
 
-目前派送使用 v1.0.35，已加入桌面 Google Drive 授權與 ZIP 匯入、匯出，沿用更新下載校驗、備份與安裝接續。歷史文件修訂紀錄不代表本次重新真人驗收；本版派送包已包含同版文件。
+目前派送使用 v1.0.36，已加入桌面 Google Drive 授權與 ZIP 匯入、匯出，沿用更新下載校驗、備份與安裝接續。歷史文件修訂紀錄不代表本次重新真人驗收；本版派送包已包含同版文件。
 
 歷史首次設定真人驗收來源為板橋國小版 v1.0.2，原本機版未重新真人驗收。學生真人跨裝置仍略過。
 
 
-## v1.0.35：保留資料的線上更新
+## v1.0.36：保留資料的線上更新
 
 教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留 HTTPS 根憑證，不需重新派送信任。Windows 原生信任與真人 HTTPS 待現場驗收，正式發布不代表已完成全校驗收。
 
-[v1.0.35 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.35)，尚未完成校方派送系統及第二台實體 Windows 靜默安裝驗收。打包啟動測試不等於全校派送通過。
+[v1.0.36 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.36)，尚未完成校方派送系統及第二台實體 Windows 靜默安裝驗收。打包啟動測試不等於全校派送通過。
 
 只派送一致版本的 EXE，不派送教師資料庫、登入狀態或憑證。沿用 `tw.mypad.standalone` 與原資料路徑。
 
 NSIS 支援以下參數，已核對本專案 electron-builder 範本：
 
 ```powershell
-& '.\MyPad-Standalone-Setup-1.0.35-x64.exe' /S /allusers
+& '.\MyPad-Standalone-Setup-1.0.36-x64.exe' /S /allusers
 ```
 
 以系統管理員或 SYSTEM 執行，`/S` 大寫。安裝結束不啟動 MyPad，不在 SYSTEM 帳號建立教師資料。教師日後點桌面捷徑，先在「HTTPS 連線」由本人核對並信任憑證，再完成新北官方驗證。
@@ -36,7 +36,7 @@ NSIS 支援以下參數，已核對本專案 electron-builder 範本：
 也可用 [Deploy-MyPad.ps1](../tools/Deploy-MyPad.ps1)，提供安裝檔及實際 SHA-256。使用中時腳本停止派送，避免中斷授課；請安排維護時段、先備份並結束程式。
 
 ```powershell
-.\tools\Deploy-MyPad.ps1 -InstallerPath '.\MyPad-Standalone-Setup-1.0.35-x64.exe' -ExpectedSha256 'SHA256SUMS.txt 中安裝檔的64位校驗值'
+.\tools\Deploy-MyPad.ps1 -InstallerPath '.\MyPad-Standalone-Setup-1.0.36-x64.exe' -ExpectedSha256 'SHA256SUMS.txt 中安裝檔的64位校驗值'
 ```
 
 腳本不修改防火牆。資訊組用既有 GPO／MDM 原則建立僅限授課網段的 TCP 43110 入站規則，不開放公網。Wi-Fi 必須允許裝置互連。安裝檔未簽章，須符合校方軟體信任政策。
@@ -55,7 +55,7 @@ v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入
 
 ## 派送包內容
 
-[下載資訊組派送 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.35/MyPad-NTPC-IT-Deployment-1.0.35.zip)，解壓縮後先讀「先讀我.html」。包含同版 EXE、tools/Deploy-MyPad.ps1、安裝／派送／轉換／驗證及內部 SHA256SUMS.txt。Release 外層 SHA256SUMS.txt 另列整個 ZIP 校驗碼。
+[下載資訊組派送 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.36/MyPad-NTPC-IT-Deployment-1.0.36.zip)，解壓縮後先讀「先讀我.html」。包含同版 EXE、tools/Deploy-MyPad.ps1、安裝／派送／轉換／驗證及內部 SHA256SUMS.txt。Release 外層 SHA256SUMS.txt 另列整個 ZIP 校驗碼。
 
 先在一台校內測試電腦執行，再以教師 Windows 帳號開啟、完成官方驗證，並從另一台學生裝置加入及投稿。實際校內驗收通過後再擴大派送；不要把使用者資料目錄一併派送。
 

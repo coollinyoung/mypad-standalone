@@ -1,6 +1,6 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-適用 MyPad Windows 本機版 v1.0.35（2026-12-14）。[Google Drive 操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md) · [霧藍版第 28–29 頁](https://coollinyoung.github.io/mypad-standalone/installation/blue.html#28) · [墨綠版第 28–29 頁](https://coollinyoung.github.io/mypad-standalone/installation/forest.html#28)
+適用 MyPad Windows 本機版 v1.0.36（2026-12-14）。[Google Drive 操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md) · [霧藍版第 28–29 頁](https://coollinyoung.github.io/mypad-standalone/installation/blue.html#28) · [墨綠版第 28–29 頁](https://coollinyoung.github.io/mypad-standalone/installation/forest.html#28)
 
 以下為歷史驗收，與本次模擬授權測試分開記錄。2026-12-10 適用 **v1.0.11 正式版**。專用 Production 桌面用戶端已完成非測試名單教師的真人授權；教材匯入、原生文件轉 PDF、ZIP 備份與獨立還原通過。雲端版未改動。
 
