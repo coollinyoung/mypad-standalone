@@ -18,7 +18,9 @@ const revision=revisionArg?.split('=')[1];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const source=fs.readFileSync('docs/installation/content.js','utf8');
 const slides=vm.runInNewContext(source+'\nSLIDES;',{}, {timeout:1000});
-assert.equal(slides.length,45);
+assert.equal(slides.length,46);
+assert.match(slides[44].body,/ai-preview\.png/);
+assert.match(slides[44].body,/確認發布/);
 assert.match(slides[38].body,/欄位顯示設定/);
 assert.match(slides[39].body,/排程發布/);
 assert.match(slides[40].body,/340/);
@@ -64,7 +66,7 @@ for(const [kind,filename,prefix,deckRoot] of [
     for(const file of ['content.js','deck.js','deck.css','blue.html','forest.html'])assert.equal(hash(entries[deckRoot+file]),hash(fs.readFileSync('docs/installation/'+file)),filename+': '+file);
     for(const slide of slides)checkHtml(deckRoot+'blue.html',slide.body,entries);
     const portal=Buffer.from(entries[deckRoot+'index.html']).toString();
-    assert.match(portal,/配色，45\s*頁/);
+    assert.match(portal,/配色，46\s*頁/);
     assert.ok(!portal.includes('1.0.13')&&!portal.includes('候選版'));
   }
   if(kind==='it'){
@@ -83,5 +85,5 @@ assert.equal(sums.length,revision?1:6);
 for(const line of sums){const [,sha,name]=line.match(/^([a-f0-9]{64})  (.+)$/);assert.equal(hash(fs.readFileSync(path.join(output,name))),sha,name);}
 await win.happyDOM.close();
 fs.mkdirSync('artifacts',{recursive:true});
-fs.writeFileSync(revision?`artifacts/v${version}-docs-${revision}-validation.json`:'artifacts/release-content-validation.json',JSON.stringify({version,revision,slides:45,staticOnly:true,reports},null,2));
-console.log(JSON.stringify({version,slides:45,packages:reports.length,checksums:sums.length,staticOnly:true}));
+fs.writeFileSync(revision?`artifacts/v${version}-docs-${revision}-validation.json`:'artifacts/release-content-validation.json',JSON.stringify({version,revision,slides:46,staticOnly:true,reports},null,2));
+console.log(JSON.stringify({version,slides:46,packages:reports.length,checksums:sums.length,staticOnly:true}));
