@@ -692,7 +692,7 @@ const SLIDES = [
           "button",
         ) +
         external(
-          DOWNLOAD + "MyPad-Standalone-Guide-1.0.33.zip",
+          DOWNLOAD + "MyPad-Standalone-Guide-1.0.33.docs.1.zip",
           "完整離線指南 ↓",
           "button secondary",
         ) +
