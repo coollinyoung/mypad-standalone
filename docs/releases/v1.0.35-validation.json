@@ -1,0 +1,136 @@
+{
+  "version": "1.0.35",
+  "date": "2026-12-14",
+  "feature": "desktop-and-board-google-drive-authorization-and-zip-backup",
+  "tests": {
+    "passed": 230,
+    "failed": 0
+  },
+  "desktopDrive": {
+    "passed": true,
+    "test": "node tools/desktop-drive-smoke.mjs",
+    "isolatedElectron": true,
+    "syntheticTeacher": true,
+    "googleResponses": "simulated",
+    "realGoogleConsent": false,
+    "loopbackCallback": true,
+    "authorizationCancelRetry": true,
+    "deniedAccountSwitchPreservesGrant": true,
+    "accountVisible": true,
+    "folder": "MyPad",
+    "naming": "MyPad-YYYYMMDD-N.zip",
+    "zone": "Asia/Taipei",
+    "sequencesVerified": [
+      1,
+      2
+    ],
+    "chooserAndManualPicker": true,
+    "zipRoundTrip": true,
+    "nativeDialog": "simulated cancel and confirm",
+    "cancelKeptOriginal": true,
+    "previousDataPreserved": true,
+    "smallWindow": [
+      820,
+      620
+    ]
+  },
+  "package": {
+    "version": "1.0.35",
+    "packedSourcesMatch": 154,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.35-x64.exe",
+      "bytes": 147686388,
+      "sha256": "9dd276d2f6e2de378bf950eb1f79041eee24b6d049cd41458f5aadeef4fd17cc"
+    }
+  },
+  "isolatedUpgrade": {
+    "version": "1.0.35",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "version": "1.0.34",
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.35",
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.35",
+        "round": 3,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ],
+    "priorInstallerSha256": "7e8edbf00fffcf0d73c95825a73c66756aa0f04a61bf902e8ab5c773e703056e",
+    "installerContentsExtracted": true,
+    "driveAuthorizeEnabledBeforeConsent": true,
+    "importExportHiddenBeforeConsent": true,
+    "driveClientBytesMatchPrevious": true
+  },
+  "slides": [
+    {
+      "theme": "blue",
+      "slides": 46,
+      "desktop": true,
+      "mobile": true,
+      "offline": true,
+      "navigation": true,
+      "dialogs": true,
+      "fullscreen": true,
+      "reload": true,
+      "themeSwitch": true,
+      "errors": []
+    },
+    {
+      "theme": "forest",
+      "slides": 46,
+      "desktop": true,
+      "mobile": true,
+      "offline": true,
+      "navigation": true,
+      "dialogs": true,
+      "fullscreen": true,
+      "reload": true,
+      "themeSwitch": true,
+      "errors": []
+    }
+  ],
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped"
+}
