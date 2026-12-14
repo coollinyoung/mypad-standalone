@@ -1,0 +1,607 @@
+{
+  "tag": "v1.0.44",
+  "commit": "9729b12f0191a1503df932329f8aee1ebbcc81a9",
+  "release": "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.44",
+  "latest": true,
+  "prerelease": false,
+  "assets": [
+    {
+      "name": "MyPad-Update.json",
+      "bytes": 466,
+      "sha256": "017737d6b633b607e652f8784cf05f7315c36709909376117253c86037e88dd1",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Update.json"
+    },
+    {
+      "name": "MyPad-Standalone-Setup-1.0.44-x64.exe",
+      "bytes": 147702858,
+      "sha256": "e9b8f881c5bc9af4ebfa541bad39489dd661c49462e6dd14f6ef0afe527698ca",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Setup-1.0.44-x64.exe"
+    },
+    {
+      "name": "MyPad-NTPC-IT-Deployment-1.0.44.zip",
+      "bytes": 147926470,
+      "sha256": "f8fa1bd35eadd8cfeb379b48b3abbf86bf11b8f4814c832dd34a121365f09b5a",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-NTPC-IT-Deployment-1.0.44.zip"
+    },
+    {
+      "name": "MyPad-Standalone-Guide-1.0.44.zip",
+      "bytes": 7274195,
+      "sha256": "f54d06f35c7874c38c90b53ec9085e6aa0b4bdf595da600ea00dc7e138211846",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.zip"
+    },
+    {
+      "name": "MyPad-Install-Slides-Blue-1.0.44.zip",
+      "bytes": 3632145,
+      "sha256": "0595e4d743bc94aad20475cda294ff08900f2663a9f964e9b402ffdde6597ca2",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Install-Slides-Blue-1.0.44.zip"
+    },
+    {
+      "name": "MyPad-Install-Slides-Forest-1.0.44.zip",
+      "bytes": 3632272,
+      "sha256": "ade11a1cb6a80dd672ac5b5836ab21567d9c5888b51a76885756b4129d747874",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Install-Slides-Forest-1.0.44.zip"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 598,
+      "sha256": "71210327378498ee1e0ccac965d6eb3f5e04e6761641548af4f533e5a9243cdf",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/SHA256SUMS.txt"
+    }
+  ],
+  "offlineGuide": {
+    "name": "MyPad-Standalone-Guide-1.0.44.zip",
+    "entries": 250,
+    "comparedToGit": [
+      "docs/SAFARI.md",
+      "docs/FINAL-DELIVERY-ALL.md",
+      "docs/TEACHER-DELETION.md",
+      "docs/COMMENT-LINKS.md",
+      "docs/POST-PINNING.md",
+      "docs/TEACHER-GOOGLE-DRIVE.md",
+      "docs/PRIVACY.md",
+      "docs/AI-ASSISTANT.md",
+      "docs/FINAL-DELIVERY-v1.0.44.md",
+      "docs/releases/v1.0.44-validation.json",
+      "docs/releases/v1.0.44.md",
+      "docs/installation/content.js",
+      "docs/installation/assets/drive-backup.png",
+      "docs/installation/assets/drive-authorize.png"
+    ],
+    "normalizedOfflineToolLinks": true
+  },
+  "feature": "帳號按鈕間距與防重疊檢查",
+  "verifiedAt": "2026-12-14T16:07:15.792Z",
+  "releaseCommit": "9729b12f0191a1503df932329f8aee1ebbcc81a9",
+  "mainAtVerification": "9729b12f0191a1503df932329f8aee1ebbcc81a9",
+  "publicAssetDownloads": 7,
+  "publicDownloadSha256AndSizeMatch": true,
+  "publicTagsMatchReleaseCommit": true,
+  "releaseBodiesMatchGit": true,
+  "publicPagesAndSources": [
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/",
+      "bytes": 23688,
+      "sha256": "eae7880a6041c6c154792002a5bea7bb0b49948391ad662fee37fe5edeb47408"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/delivery/",
+      "bytes": 46862,
+      "sha256": "351f8acb3300506777329fc3938f0e7fd9c4fb92fbb44ac7b5c0216430719c7a"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.html",
+      "bytes": 46274,
+      "sha256": "6462cbed926ffa39f60633bb6d8e534f2ca300f583602922e0105f98881b5db6"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.pdf",
+      "bytes": 284871,
+      "sha256": "a9e57290da1d01d5cd6d77b4b4fb463a690a765b7dc7efdf8643f7d3eaeebdb4"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.txt",
+      "bytes": 8878,
+      "sha256": "ebc08fbb86d53582a25a38d6a4eed4fe8d8668e752c09d57c8aef8e325fa8aa1"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261214.zip",
+      "bytes": 241985,
+      "sha256": "d443c119453663946664aee2a8d8f18499fc5fc9e22c447268a1e6713ce807f8"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/",
+      "bytes": 14388,
+      "sha256": "cd9890696b98928775229b3ed6def94261016ee332c3ca4f01ceba483951ff48"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/blue.html",
+      "bytes": 2852,
+      "sha256": "d5f1ef411f05912082812efd88f213dcd5ff9896ac2507858a549889555ff103"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/content.js",
+      "bytes": 37137,
+      "sha256": "858e5116cca2445f41d21f0e6587e304f6458d0d55fd9845e18ff8cfdf0b7cfc"
+    },
+    {
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/forest.html",
+      "bytes": 2852,
+      "sha256": "7615f0482aaf84b8ec19b3dc9758348a612621feca1e9f0a5d34946f550894cb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/AI-ASSISTANT.md",
+      "bytes": 11379,
+      "sha256": "a14820c71c6653bbfd92079e9ce37851102ffaef05b07dc1f5810ab4bcb62b5f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/FINAL-DELIVERY-ALL.md",
+      "bytes": 15091,
+      "sha256": "74d550a39399f355cc93029205e6afa7c2a4709adc7bf774d2f2ab367bcd7425"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/FINAL-DELIVERY-v1.0.44.md",
+      "bytes": 5321,
+      "sha256": "35d7b3c9816b08fda504df8483697759b32bad74f0c256a9e501dab572d7f0a3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/INSTALL.md",
+      "bytes": 27581,
+      "sha256": "f884823f51dbe58b54a1fbc2d1ddb8bf76086a810ded3b71c82f1b645b6ac342"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/releases/v1.0.44-validation.json",
+      "bytes": 6186,
+      "sha256": "f2eb152ae70c3ac1577d11362033a437a3ac674c90d7e42b14590e9767562a1a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/releases/v1.0.44.md",
+      "bytes": 2251,
+      "sha256": "11922e88acc692ed23a457c8f072f43c6c47a9462de10cadb9d434ae38eb6e6e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/SAFARI.md",
+      "bytes": 2568,
+      "sha256": "46557adb2ff7d14a8f7ac474a8fc83f57aa07f6958c2e17c2b3242dbb0ba023b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/TEACHER-DELETION.md",
+      "bytes": 1519,
+      "sha256": "beea6c67167e0b1232d4cd38fe7b1dfd98ca94a7a2e24cdf5113c29ca6147853"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/VALIDATION.md",
+      "bytes": 118239,
+      "sha256": "0c22f321932b6ab169d6850abd6312a9c9efc981ede3d9f468a7a6c37b5d71d8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/package-lock.json",
+      "bytes": 192010,
+      "sha256": "474659464ba7c71144ab614ad3885b5b40d87d99541b80659dd754ab02443667"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/package.json",
+      "bytes": 2549,
+      "sha256": "5fab026bcf7f397c31bf679323c7d35ead98131cd518c70176e91f2783b17c22"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/README.md",
+      "bytes": 19927,
+      "sha256": "7c11aed596dc73b4fced49e6e34403f1e907d0e583883f69fff7b4db1e1aebfe"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/desktop/help.html",
+      "bytes": 16966,
+      "sha256": "2eac678f94b62c020091fb723332db604e6f83540042b6fee8312044f9ad7585"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/server/boards.mjs",
+      "bytes": 35332,
+      "sha256": "1dbb755dbbb7573cd9446621a64c3a8e8bf72dbdf7e07b04eb270f9b530672e6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/server/server.mjs",
+      "bytes": 21206,
+      "sha256": "aa13d17e78a271f89faa59bf48ba531c67bee94e80b2d50614cdb263ee8a1fec"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/account-identity-client.js",
+      "bytes": 4149,
+      "sha256": "7f821fb354cfe057f5a2fb8a3b772df0a11ed85c35311cfec2272871e71307d8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/album-photo.js",
+      "bytes": 2785,
+      "sha256": "24f95644b575394da2824fdc670b520b361354622590f544fbd5baa09be8e4bf"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/client.js",
+      "bytes": 94647,
+      "sha256": "1f3f0f69cb103b0833fc11be52a4b7e99910dcc4649b438f2fc38e49fcc7f46a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/core.js",
+      "bytes": 70589,
+      "sha256": "3c51867a95f4b7641a30aa08c94c4ffa09a68ab8fbc78d73e25f33f30a37e776"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/delete-client.js",
+      "bytes": 3350,
+      "sha256": "74df010965cb21ca647f1519c9d9ebc5c7bd2bfb8cff0459d17196aa9370a416"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/Index.html",
+      "bytes": 117374,
+      "sha256": "51067fc6834cadee452545e738fd42ffcd2b928658dc464fdad304a2640ad9aa"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/login-client.js",
+      "bytes": 8550,
+      "sha256": "86bfe98d0f0d048810d1f652beec56452a86ba485cbb0d84559d5b7a187779a9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/menu-client.js",
+      "bytes": 9925,
+      "sha256": "d97353f8e4051feb4fa6c952ed3145eefce3afd6cb0b5fddfa9180b411decfa0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/post-time.js",
+      "bytes": 1935,
+      "sha256": "fefb25b81bbf6e212de4ebe29837492433e4bb8070238b7ecbe63dbdbf0ed273"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/styles.css",
+      "bytes": 157075,
+      "sha256": "f8e13e85a40632e5b40696a86c337d60168fdba09230f898d1888b935b4dc23e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/teacher-home-client.js",
+      "bytes": 13260,
+      "sha256": "6b8b26ce8f60973e0db88de01019d4c1b0fa1d35b1507748ce38fc9c934aa33a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/teacher-home.css",
+      "bytes": 10262,
+      "sha256": "8a534fbea02193a5756edc98bf22c3857c349d1cfabaff010e5fa3fe57d9e0ec"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/test/account-layout-ui.test.mjs",
+      "bytes": 3964,
+      "sha256": "efc5a262c666981643499ff62cfcbcc7f452167cbddabd548cc3cf24c76706e3"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/test/teacher-deletion.test.mjs",
+      "bytes": 9337,
+      "sha256": "ca88c7848c947bd3223cf143ec699605f3a99a7cdea3d26d5e8eb21c927f9b2c"
+    }
+  ],
+  "offlinePackage": {
+    "file": "MyPad-Standalone-Guide-1.0.44.zip",
+    "entries": 250,
+    "sha256": "f54d06f35c7874c38c90b53ec9085e6aa0b4bdf595da600ea00dc7e138211846",
+    "exactGitBlobMatches": [
+      "docs/SAFARI.md",
+      "docs/TEACHER-DELETION.md"
+    ]
+  },
+  "signedOnlineUpdate": {
+    "priorVersion": "1.0.43",
+    "phases": [
+      "checking",
+      "available",
+      "downloading",
+      "verifying",
+      "ready"
+    ],
+    "latestChannel": true,
+    "signed": true,
+    "hashVerified": true,
+    "cacheReload": true,
+    "currentRecognized": true,
+    "priorUpdaterMatchesAsar": true,
+    "installerExecuted": false
+  },
+  "installerExecutedOnTeacherComputer": false,
+  "signatureScope": "Signed update manifest. No Windows Authenticode certificate.",
+  "accountLayout": [
+    {
+      "i": 1,
+      "type": "chrome",
+      "layout": {
+        "overflow": 0,
+        "visible": true
+      },
+      "results": [
+        {
+          "width": 320,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            273,
+            273
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 375,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            328,
+            328
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 680,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            633,
+            633
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 681,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            376.75,
+            376.75
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 820,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            510.1875,
+            510.1875
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 1440,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            623,
+            623
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        }
+      ],
+      "student": true,
+      "save": true,
+      "reload": true,
+      "invalid": true,
+      "reset": true,
+      "menu": true,
+      "cancel": true
+    },
+    {
+      "i": 1,
+      "type": "webkit",
+      "layout": {
+        "overflow": 0,
+        "visible": true
+      },
+      "results": [
+        {
+          "width": 320,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            288,
+            288
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 375,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            343,
+            343
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 680,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            648,
+            648
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 681,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            391.75,
+            391.75
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 820,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            525.1875,
+            525.1875
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 1440,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            638,
+            638
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        }
+      ],
+      "student": true,
+      "save": true,
+      "reload": true,
+      "invalid": true,
+      "reset": true,
+      "menu": true,
+      "cancel": true
+    }
+  ],
+  "appleDeviceAcceptance": false,
+  "automatedTestsPassed": 258,
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "limitations": "瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "documentationRevision": 1,
+  "version": "1.0.44",
+  "archive": "MyPad-Standalone-Guide-1.0.44.zip",
+  "sha256": "f54d06f35c7874c38c90b53ec9085e6aa0b4bdf595da600ea00dc7e138211846",
+  "packagedUI": {
+    "isolated": true,
+    "installedViaNsis": false,
+    "results": [
+      {
+        "version": "1.0.43",
+        "verifiedVersionLabel": "1.0.44",
+        "phase": "ready",
+        "cached": false,
+        "sha256": "e9b8f881c5bc9af4ebfa541bad39489dd661c49462e6dd14f6ef0afe527698ca",
+        "installEnabled": true
+      },
+      {
+        "version": "1.0.43",
+        "verifiedVersionLabel": "1.0.44",
+        "phase": "ready",
+        "cached": true,
+        "sha256": "e9b8f881c5bc9af4ebfa541bad39489dd661c49462e6dd14f6ef0afe527698ca",
+        "installEnabled": true
+      },
+      {
+        "version": "1.0.44",
+        "verifiedVersionLabel": "1.0.44",
+        "phase": "current",
+        "cached": false,
+        "installEnabled": false
+      }
+    ]
+  }
+}
