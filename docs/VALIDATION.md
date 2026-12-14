@@ -1,5 +1,33 @@
 # MyPad Windows 本機版 驗收紀錄
 
+## MyPad Windows 本機版 v1.0.44 · 文件修訂 1｜2026-12-15
+
+在「我的看板」或「功能表」→「我的帳號」按「更改顯示名稱」，輸入 1 至 20 個字後儲存，也可恢復原名。
+
+帳號資料與操作按鈕分行排列，按鈕之間保留 14 像素。長姓名及信箱可換行，登入資料、名冊與原有權限不變。「更改顯示名稱」與「登入帳號資訊」上下等寬，分別開啟更名和登入資訊視窗。
+
+用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
+
+[三版本最終交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [安裝與教學](https://coollinyoung.github.io/mypad-standalone/) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Setup-1.0.44-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.zip) · [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/SHA256SUMS.txt) · [本版交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.44.md) · [發布後公開驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.44-publication.json)
+
+[AI 助教與 API 教學](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/AI-ASSISTANT.md) · [四種格式交付清單](https://coollinyoung.github.io/mypad-standalone/delivery/)
+
+每次修改介面與發布前執行 node --test test/account-layout-ui.test.mjs，並執行完整 npm test。使用 Chrome 實測首頁帳號區、目前帳號、更名視窗與看板工具在 320、375、680、681、820、1440 像素的排版，含長姓名、長信箱及放大字級。可見按鈕間距不足 8 像素、互相重疊或超出邊界時須先修正。新增按鈕時一併擴充檢查。
+
+看板自動測試 258 項通過。使用隔離帳號在 Chrome 與 WebKit 各驗證 6 種寬度，確認按鈕沒有相碰或溢出，涵蓋更名、取消、儲存、重新整理、恢復原名及開啟登入帳號資訊。
+
+從 Windows 安裝檔解出封裝程式，核對 155 個來源檔案。隔離資料從 v1.0.43 更新至 v1.0.44，未在教師電腦執行安裝或改寫正式資料。
+
+瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+Windows 安裝程式 SHA-256
+
+e9b8f881c5bc9af4ebfa541bad39489dd661c49462e6dd14f6ef0afe527698ca
+
+更新清單已簽章。安裝程式未加 Windows Authenticode 簽章。
+
+## 歷史紀錄
+
 ## MyPad Windows 本機版 v1.0.43 · 文件修訂 5｜2026-12-14
 
 

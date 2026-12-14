@@ -1,0 +1,295 @@
+{
+  "version": "1.0.44",
+  "feature": "帳號按鈕間距與防重疊檢查",
+  "documentationRevision": 1,
+  "date": "2026-12-15",
+  "automatedTestsPassed": 258,
+  "failed": 0,
+  "accountLayout": [
+    {
+      "i": 1,
+      "type": "chrome",
+      "layout": {
+        "overflow": 0,
+        "visible": true
+      },
+      "results": [
+        {
+          "width": 320,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            273,
+            273
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 375,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            328,
+            328
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 680,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            633,
+            633
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 681,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            376.75,
+            376.75
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 820,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            510.1875,
+            510.1875
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 1440,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            623,
+            623
+          ],
+          "gaps": [
+            18.8125,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        }
+      ],
+      "student": true,
+      "save": true,
+      "reload": true,
+      "invalid": true,
+      "reset": true,
+      "menu": true,
+      "cancel": true
+    },
+    {
+      "i": 1,
+      "type": "webkit",
+      "layout": {
+        "overflow": 0,
+        "visible": true
+      },
+      "results": [
+        {
+          "width": 320,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            288,
+            288
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 375,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            343,
+            343
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 680,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            648,
+            648
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 681,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            391.75,
+            391.75
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 820,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            525.1875,
+            525.1875
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        },
+        {
+          "width": 1440,
+          "ids": [
+            "logoutButton",
+            "drawerDisplayName",
+            "accountLinksButton"
+          ],
+          "widths": [
+            52,
+            638,
+            638
+          ],
+          "gaps": [
+            18.796875,
+            14
+          ],
+          "overflow": 0,
+          "hit": true
+        }
+      ],
+      "student": true,
+      "save": true,
+      "reload": true,
+      "invalid": true,
+      "reset": true,
+      "menu": true,
+      "cancel": true
+    }
+  ],
+  "installer": {
+    "name": "MyPad-Standalone-Setup-1.0.44-x64.exe",
+    "bytes": 147702858,
+    "sha256": "e9b8f881c5bc9af4ebfa541bad39489dd661c49462e6dd14f6ef0afe527698ca"
+  },
+  "studentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "limits": "瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "packaged": {
+    "version": "1.0.44",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.44-x64.exe",
+      "bytes": 147702858,
+      "sha256": "e9b8f881c5bc9af4ebfa541bad39489dd661c49462e6dd14f6ef0afe527698ca"
+    },
+    "upgradeFrom": "1.0.43",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}
