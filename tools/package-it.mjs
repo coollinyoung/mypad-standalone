@@ -43,6 +43,7 @@ const files = [
     "DRIVE-PUBLISHER",
     "ARCHITECTURE",
     "PRIVACY",
+    "TEACHER-DELETION",
   ].map((n) => [`docs/${n}.md`, `docs/${n}.md`]),
   [`docs/releases/v${version}.md`, `docs/releases/v${version}.md`],
   [`docs/releases/v${version}-validation.json`, `docs/releases/v${version}-validation.json`],

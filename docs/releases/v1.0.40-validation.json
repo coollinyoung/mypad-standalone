@@ -1,0 +1,95 @@
+{
+  "version": "1.0.40",
+  "date": "2026-12-14",
+  "feature": "教師刪除學生貼文、留言與回覆",
+  "automatedTests": {
+    "passed": 252,
+    "failed": 0
+  },
+  "layouts": [
+    "columns",
+    "wall",
+    "table",
+    "timeline",
+    "map"
+  ],
+  "tested": [
+    "teacher",
+    "co-teacher",
+    "permission revocation",
+    "student isolation",
+    "cancel",
+    "post, comment and reply",
+    "reload",
+    "mobile width"
+  ],
+  "realStudentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "authenticode": false,
+  "installedViaNsis": false,
+  "extractedAsarMatched": true,
+  "packaged": {
+    "version": "1.0.40",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.40-x64.exe",
+      "bytes": 147697993,
+      "sha256": "adda2501eda7ee1ccf98df67b8e5b977acd28d55cedf28dd6d3e01eb96a078a5"
+    }
+  },
+  "upgrade": {
+    "version": "1.0.40",
+    "passed": true,
+    "syntheticIdentity": true,
+    "realStudentLogin": false,
+    "productionDataTouched": false,
+    "installedViaNsis": false,
+    "packagedExecutable": true,
+    "security": {
+      "packaged": true,
+      "contextIsolation": true,
+      "sandbox": true,
+      "nodeIntegration": false,
+      "encryptionRoundtrip": true
+    },
+    "httpsAuthorityPreserved": true,
+    "reports": [
+      {
+        "version": "1.0.39",
+        "round": 1,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.40",
+        "round": 2,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      },
+      {
+        "version": "1.0.40",
+        "round": 3,
+        "studentDashboard": 2,
+        "homeReload": true,
+        "courseReload": true,
+        "originalCourseAndMembershipUnchanged": true,
+        "attachmentBytesUnchanged": true,
+        "sessionAndOwnerPreserved": true,
+        "httpsHealthWithOwnCa": true
+      }
+    ]
+  }
+}

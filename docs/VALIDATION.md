@@ -1,5 +1,37 @@
 # MyPad Windows 本機版 驗收紀錄
 
+## MyPad Windows 本機版 v1.0.40｜2026-12-14
+
+### 教師刪除學生貼文、留言與回覆
+
+授課教師與協同教師可按學生貼文上方的垃圾桶，或展開留言，按姓名旁的「刪除留言」或「刪除回覆」。請先核對作者和內容，再按確認視窗中的刪除按鈕。
+
+貼文移到原作者的回收區，只有原作者能還原，附件和討論會保留。刪除單則留言會保留下方的回覆。老師與原留言者可在「已刪留言」還原，仍須符合活動時間設定。
+
+學生只能刪除自己的內容。老師不能代改學生的文字，也不能刪除另一位老師的貼文。學生檢視維持唯讀。
+
+[操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-DELETION.md) · [本版交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.40.md) · [三版本交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md)
+
+[Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.40/MyPad-Standalone-Setup-1.0.40-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.40/MyPad-Standalone-Guide-1.0.40.zip) · [公開下載驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.40-publication.json)
+
+請在「軟體更新」檢查並下載，下課後再按「結束授課並更新」。不支援線上更新的舊版，請用同一個 Windows 帳號覆蓋安裝，保留課程、附件、登入設定與 HTTPS 憑證。請勿重設或先解除安裝。
+
+### 驗收範圍
+
+252 項自動測試通過。已解開安裝檔，核對 155 個封裝檔案，並以合成帳號從 v1.0.39 升級至 v1.0.40。重新開啟後，原有兩門測試課程、成員、附件內容、登入狀態和 HTTPS 連線均正常。 在欄位、電子牆、表格、時間軸與地圖驗證貼文、留言及回覆的刪除入口、取消與操作結果。
+
+保留原有資料與連線設定。版號、releaseLabel 與更新清單須一致。
+
+已核對 Windows 安裝檔和封裝程式，未在教師日用電腦執行覆蓋安裝。更新清單已簽章，Windows 安裝檔未做 Authenticode 簽章。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。
+
+雙配色各 46 頁，請看協同教師與刪除權限。 [建置驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.40-validation.json) · [公開下載驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.40-publication.json)
+
+正式發布後，請用下列公開下載驗收紀錄核對安裝程式、部署包、雙配色簡報、離線包與線上更新。紀錄另外保存在 GitHub，避免把離線包自己的雜湊寫回包內。
+
+## 歷史紀錄
+
+以下內容僅適用於各自標示的舊版本。
+
 ## MyPad Windows 本機版 v1.0.39 · 文件修訂 1 · 2026-12-14
 
 ### 留言網址與縮圖
@@ -55,7 +87,6 @@ Windows 安裝精靈未在使用者電腦執行。本次不包含學生真人跨
 [完整離線說明包（文件修訂 1）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.39/MyPad-Standalone-Guide-1.0.39.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.39/MyPad-Standalone-Guide-1.0.39.docs.1.sha256.txt) · [文件下載驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.39-docs-1-publication.json)
 
 
-## 歷史紀錄
 
 以下紀錄僅適用於所列舊版本。
 
