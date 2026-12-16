@@ -1,6 +1,29 @@
 # MyPad Windows｜新北教育帳號專用安裝指南
 
-## v1.0.44｜帳號按鈕間距與防重疊檢查
+## v1.0.45｜自動分組、學生總表與欄位投稿權限
+
+在「功能表」的「班級與資料」中開啟「學生分組與欄位投稿權限」。等學生登入並加入看板，輸入組數，選「順序分組」或「亂數分組」，按「自動分組」。
+
+36 人分 6 組時，每組 6 人。順序分組依首次加入看板的先後排列。學生總表在姓名旁顯示組別，可手動調整。預設補齊各組專屬欄位。學生只能在自己組和全班共用欄位新增貼文，其他組看不到「＋」。教師仍可在各組投稿。
+
+用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
+
+[三版本最終交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [安裝與教學](https://coollinyoung.github.io/mypad-standalone/) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/MyPad-Standalone-Setup-1.0.45-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/MyPad-Standalone-Guide-1.0.45.zip) · [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/SHA256SUMS.txt) · [本版交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.45.md) · [發布後公開驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.45-publication.json)
+
+每次修改介面與發布前執行 node --test test/account-layout-ui.test.mjs，並執行完整 npm test。使用 Chrome 實測首頁帳號區、目前帳號、更名視窗與看板工具在 320、375、680、681、820、1440 像素的排版，含長姓名、長信箱及放大字級。可見按鈕間距不足 8 像素、互相重疊或超出邊界時須先修正。新增按鈕時一併擴充檢查。
+
+## 以 36 位學生為例
+
+1. 老師開啟「功能表」→「班級與資料」→「學生分組與欄位投稿權限」。學生須登入並加入本看板，總表會在姓名旁顯示組別或「未分組」。教師不列入分組。
+2. 輸入 6 組。選「順序分組」時，第 1 到 6 位加入的學生為第一組，第 7 到 12 位為第二組，依此類推。以首次加入本看板為準，重新登入不會改變順序。「亂數分組」會先打亂名單。兩種方式的人數差最多 1 人。
+3. 保留「補齊各組專屬欄位」並按「自動分組」。已有分組時請先確認。若只想調整幾人，可勾選學生後手動套用。重新分組保留舊貼文與欄位。
+4. 核對各欄的投稿權限。學生可以在自己組和全班共用欄位投稿。別組的「＋」會消失，新增和移動貼文時也不能選擇別組。若原有欄位明確設為全班共用，請依需求改為指定組別。教師仍可跨組投稿。
+
+組數上限為已加入的學生人數，最多 50 組。
+
+## 先前功能
+
+## v1.0.45｜帳號按鈕間距與防重疊檢查
 
 在「我的看板」或「功能表」→「我的帳號」按「更改顯示名稱」，輸入 1 至 20 個字後儲存，也可恢復原名。
 
@@ -8,13 +31,13 @@
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-[三版本最終交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [安裝與教學](https://coollinyoung.github.io/mypad-standalone/) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Setup-1.0.44-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.docs.3.zip) · [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.docs.3.sha256.txt) · [本版交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.44.md) · [發布後公開驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.44-publication.json)
+[三版本最終交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-ALL.md) · [安裝與教學](https://coollinyoung.github.io/mypad-standalone/) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/MyPad-Standalone-Setup-1.0.45-x64.exe) · [完整離線說明包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/MyPad-Standalone-Guide-1.0.45.zip) · [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/SHA256SUMS.txt) · [本版交付清單](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/FINAL-DELIVERY-v1.0.45.md) · [發布後公開驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.45-publication.json)
 
 每次修改介面與發布前執行 node --test test/account-layout-ui.test.mjs，並執行完整 npm test。使用 Chrome 實測首頁帳號區、目前帳號、更名視窗與看板工具在 320、375、680、681、820、1440 像素的排版，含長姓名、長信箱及放大字級。可見按鈕間距不足 8 像素、互相重疊或超出邊界時須先修正。新增按鈕時一併擴充檢查。
 
-[完整離線包（文件修訂 3）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.docs.3.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.docs.3.sha256.txt) · [正式程式發布後驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.44-publication.json)
+[完整離線包（文件修訂 1）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/MyPad-Standalone-Guide-1.0.45.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/SHA256SUMS.txt) · [正式程式發布後驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.45-publication.json)
 
-## MyPad Windows 本機版 v1.0.44｜自訂顯示名稱
+## MyPad Windows 本機版 v1.0.45｜自訂顯示名稱
 
 在「我的看板」或「功能表」→「我的帳號」選「更改顯示名稱」，輸入 1 至 20 個字後按「儲存」。選「恢復原名」可改回登入姓名。
 
@@ -22,7 +45,7 @@
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-## MyPad Windows 本機版 v1.0.44｜看板工具
+## MyPad Windows 本機版 v1.0.45｜看板工具
 
 開啟「功能表」→「看板工具」。九個選項使用等寬圖示欄，同一欄的圖示和文字起點一致。窄畫面自動排成單欄。
 
@@ -30,7 +53,7 @@
 
 用「軟體更新」檢查並下載，下課後按「結束授課並更新」。舊版可用同一 Windows 帳號覆蓋安裝。保留課程、附件、登入設定與 HTTPS 憑證，不要先解除安裝或重設。
 
-## MyPad Windows 本機版 v1.0.44｜Safari 上課
+## MyPad Windows 本機版 v1.0.45｜Safari 上課
 
 學生使用 iPad 或 MacBook 的 Safari，免安裝 Windows 程式。老師在 Windows 主機開啟教學空間。學生用 iPad 掃描班級 QR 碼或在 MacBook 開啟校園網址，以 Safari 登入新北市教育帳號。第一次加入時輸入老師的六位數代碼。請資訊組先確認網路可連到主機並核對 HTTPS 憑證。
 
@@ -69,7 +92,7 @@
 
 欄位和表格各欄置頂，電子牆將各欄的置頂貼文集中排在前面。時間軸各欄先列出置頂貼文，其餘依建立時間排列。地圖調整清單順序，保留地點座標。置頂不會改變隱藏、排程或審核規則。
 
-[操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/POST-PINNING.md) · [本版驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.44-publication.json)
+[操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/POST-PINNING.md) · [本版驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.45-publication.json)
 
 
 在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。免金鑰練習可選「匯入」→「欄位與貼文範例」→「預覽貼文」。先改欄名、調整貼文歸屬，再按「確認發布」或「確認建立」。
@@ -86,7 +109,7 @@
 
 變更設定、發布貼文、留言或按讚時，看板上方不再出現白色長條，貼文位置也不會被往下推。一般結果仍可用螢幕閱讀器聽取。操作失敗或需要手動處理時，請查看左下角的提示。按「×」即可關閉。
 
-## v1.0.44 正式版｜貼文置頂與 AI 助教
+## v1.0.45 正式版｜貼文置頂與 AI 助教
 
 在「設定」→「看板工具」→「AI 助教」選「欄位與貼文」，輸入欄位數、貼文總篇數及教學需求。也可選「只建欄位」或「只寫貼文」。
 
@@ -110,7 +133,7 @@
 
 ## AI 助教與批次發文
 
-**[最終交付清單](FINAL-DELIVERY-v1.0.44.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Setup-1.0.44-x64.exe) · [正式 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.44)
+**[最終交付清單](FINAL-DELIVERY-v1.0.45.md)** · [下載 Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/MyPad-Standalone-Setup-1.0.45-x64.exe) · [正式 Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.45)
 
 按右上角齒輪，選「看板外觀」→「版面配置」。點選版面即可預覽，等「已保存」出現，全班就會套用同一種版面。
 
@@ -160,7 +183,7 @@
 
 舊版如已顯示「下載已校驗」，請在下課後按「結束授課並更新」。無法線上更新時，下載本版 EXE，結束 MyPad 後覆蓋安裝；不先移除、不勾重設。[完整更新與復原步驟](ONLINE-UPDATE.md)。
 
-## v1.0.44：保留資料的線上更新
+## v1.0.45：保留資料的線上更新
 
 桌面管理視窗新增「軟體更新」：可先檢查及下載，下課後再確認安裝；更新前自動備份，原資料及 HTTPS 憑證保留。[完整步驟](ONLINE-UPDATE.md)。
 
@@ -172,7 +195,7 @@
 
 教師需確認一次 Windows 憑證信任，學生每台裝置也需信任老師的公開憑證。請先閱讀 [HTTPS 操作與派送說明](HTTPS.md)。一般更新保留原 HTTPS 憑證；只有重設或換機後需重新派送信任。原本機版這次未重做 Windows 原生信任或真人 HTTPS 驗收；板橋國小版教師實測只作參考，正式發布不代表已完成全校驗收。
 
-適用 [v1.0.44 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.44)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
+適用 [v1.0.45 正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.45)。舊 Google/Firebase 登入指南僅供歷史參考，不適用本版。
 
 安裝包已內建發布者統一的正式 Drive 桌面設定，一般教師不進 Google Cloud、不填 JSON、不需加入測試名單。新北登入不變；Google 僅作教師選用的教材與備份。先從親師生平台進入 Google 服務 → 用新北帳號進 MyPad → 首次在首頁按「授權我的 Google Drive」並允許。詳細[教師 Drive 步驟](TEACHER-GOOGLE-DRIVE.md)與[驗收結果](VALIDATION.md)。
 
@@ -184,7 +207,7 @@ v1.0.18 起，一般安裝、同版重裝及更新保留課程、附件、登入
 
 v1.0.17 首次升級請直接執行新版安裝器，不先移除、不勾重設；以後使用桌面「軟體更新」。詳見 [線上更新與復原](ONLINE-UPDATE.md)。
 
-1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.44) 下載 MyPad-Standalone-Setup-1.0.44-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
+1. 從 [Release](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.45) 下載 MyPad-Standalone-Setup-1.0.45-x64.exe 與 SHA256SUMS.txt，核對 SHA-256。
 2. 執行安裝或由資訊組[統一派送](SCHOOL-DEPLOYMENT.md)。程式包含 Node.js、Electron、SQLite 與 PDF 資源，不需開發工具。
 3. 點桌面捷徑，到「HTTPS 連線」核對公開憑證指紋，按「信任此電腦的 HTTPS 憑證」，由本人完成 Windows 確認，再按「使用新北帳號建立教學空間」。
 4. 本人在 `https://openid.ntpc.edu.tw/` 完成教師帳號登入及資料授權。程式收到官方簽署的教師職稱後建立第一個空間。
@@ -266,6 +289,6 @@ Google/Firebase 登入及 Classroom 匯入不提供；已匯入本機的附件�
 
 ## 教學與驗收
 
-[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包（文件修訂 3）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.docs.3.zip)（[獨立校驗碼](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.44/MyPad-Standalone-Guide-1.0.44.docs.3.sha256.txt)）解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
+[雙配色 HTML 簡報](https://coollinyoung.github.io/mypad-standalone/installation/)可公開觀看；[完整離線包（文件修訂 1）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/MyPad-Standalone-Guide-1.0.45.zip)（[獨立校驗碼](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.45/SHA256SUMS.txt)）解壓縮後雙擊 index.html。官方帳號驗證及下載仍需網路。
 
 本版學生真人跨裝置驗收依使用者要求略過；校內投入課堂前，請用自己的師生帳號檢查加入、投稿、重新整理及附件，參閱[驗證範圍](VALIDATION.md)。

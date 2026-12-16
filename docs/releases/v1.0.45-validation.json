@@ -1,0 +1,39 @@
+{
+  "version": "1.0.45",
+  "feature": "自動分組、學生總表與欄位投稿權限",
+  "documentationRevision": 1,
+  "date": "2026-12-16",
+  "automatedTestsPassed": 263,
+  "failed": 0,
+  "studentGrouping": {
+    "firstJoinOrder": true,
+    "randomBalanced": true,
+    "groupBadges": true,
+    "serverEnforced": true,
+    "students": 36,
+    "groups": 6
+  },
+  "installer": {
+    "name": "MyPad-Standalone-Setup-1.0.45-x64.exe",
+    "bytes": 147707951,
+    "sha256": "249f7bbe93291ac3aced93b04a3b30b11e1d12c5e4a85970acaa593b4dd57ecc"
+  },
+  "studentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "limits": "瀏覽器尺寸測試不代表實體 iPad 或 Mac 驗收。學生真人跨裝置測試維持略過，ilovecoollin 測試維持停止。",
+  "packaged": {
+    "version": "1.0.45",
+    "packedSourcesMatch": 155,
+    "noCourseDataOrTlsPrivateKeys": true,
+    "noUpdateSigningPrivateKey": true,
+    "formalDriveConfigurationUnchanged": true,
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.45-x64.exe",
+      "bytes": 147707951,
+      "sha256": "249f7bbe93291ac3aced93b04a3b30b11e1d12c5e4a85970acaa593b4dd57ecc"
+    },
+    "upgradeFrom": "1.0.44",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}
