@@ -1,0 +1,31 @@
+{
+  "version": "1.0.46",
+  "feature": "12 位測試學生與一鍵返回授課教師",
+  "documentationRevision": 1,
+  "date": "2026-12-16",
+  "automatedTestsPassed": 271,
+  "failed": 0,
+  "installer": {
+    "name": "MyPad-Standalone-Setup-1.0.46-x64.exe",
+    "bytes": 147729524,
+    "sha256": "5e624a73a3bb4ffe51a99f64c3d320fa27377ea660ec443fc734550411459097"
+  },
+  "studentCrossDevice": "skipped",
+  "ilovecoollin": "stopped",
+  "practice": {
+    "students": 12,
+    "separateRoster": true,
+    "tabOnly": true,
+    "teacherReturn": true
+  },
+  "packaged": {
+    "installer": {
+      "name": "MyPad-Standalone-Setup-1.0.46-x64.exe",
+      "bytes": 147729524,
+      "sha256": "5e624a73a3bb4ffe51a99f64c3d320fa27377ea660ec443fc734550411459097"
+    },
+    "upgradeFrom": "1.0.45",
+    "syntheticIdentity": true,
+    "installedViaNsis": false
+  }
+}

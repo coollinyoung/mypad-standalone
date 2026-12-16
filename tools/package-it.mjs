@@ -44,6 +44,7 @@ const files = [
     "ARCHITECTURE",
     "PRIVACY",
     "TEACHER-DELETION",
+    "TEST-STUDENTS",
     "SAFARI",
   ].map((n) => [`docs/${n}.md`, `docs/${n}.md`]),
   [`docs/releases/v${version}.md`, `docs/releases/v${version}.md`],
