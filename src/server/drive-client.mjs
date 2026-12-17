@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 /** 發布者把桌面用戶端設定隨安裝包提供；網頁用戶端 JSON 絕不可分送。 */
 export function loadDriveClient(resourceRoot) {
+  // 本機版從自己的設定來源取得用戶端。請勿將其他學校的設定或教師的個人權杖當成預設值。
   const file = path.join(resourceRoot, "drive-desktop.json");
   if (!fs.existsSync(file)) return { clientId: "" };
   const config = JSON.parse(fs.readFileSync(file, "utf8"));
