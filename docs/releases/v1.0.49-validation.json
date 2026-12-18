@@ -1,0 +1,26 @@
+{
+  "release": "v1.0.49",
+  "edition": "本機版",
+  "date": "2026-12-18",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 282
+  },
+  "passed": 282,
+  "failed": 0,
+  "drive": {
+    "v": "1.0.49",
+    "enabled": true,
+    "googleAuthorized": true,
+    "buttonsReady": true,
+    "driveListRead": true,
+    "unchanged": true
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.49/MyPad-Standalone-Setup-1.0.49-x64.exe",
+    "sha256": "d3cb6c0f47d67916a08dfbbf1d51777b0e1bc32c03bcfcf0244f0d19521c1273"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}

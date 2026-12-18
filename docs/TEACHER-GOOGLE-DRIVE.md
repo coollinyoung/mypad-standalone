@@ -1,5 +1,15 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.49/MyPad-Standalone-Offline-v1.0.49.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.49/MyPad-Standalone-Offline-v1.0.49.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 核對協同看板與授權 Google Drive
+
+在「我的看板」開啟課程，選「功能表 → 班級與資料 → 協同教師」。在名單和新增或移除的確認視窗中核對「目前看板」及教師帳號，再按確認。
+
+在教師電腦開啟「資料與備份」。首次使用請先選「新北教師登入」，舊教室請先選「前往舊帳號轉換」並核對原授課教師。完成後按「授權 Google Drive」，在瀏覽器選擇存放教材的 Google 帳號。
+
+等待中可取消授權，讀取失敗可按「重新讀取」。連接後即可匯入或匯出備份 ZIP。全機還原只限教學空間擁有者在原主機操作。
+
 適用 MyPad Windows 本機版 v1.0.40（2026-12-14）。[Google Drive 操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/TEACHER-GOOGLE-DRIVE.md) · [霧藍版第 28–29 頁](https://coollinyoung.github.io/mypad-standalone/installation/blue.html#28) · [墨綠版第 28–29 頁](https://coollinyoung.github.io/mypad-standalone/installation/forest.html#28)
 
 以下為歷史驗收，與本次模擬授權測試分開記錄。2026-12-10 適用 **v1.0.11 正式版**。專用 Production 桌面用戶端已完成非測試名單教師的真人授權；教材匯入、原生文件轉 PDF、ZIP 備份與獨立還原通過。雲端版未改動。

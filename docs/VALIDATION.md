@@ -1,3 +1,11 @@
+# MyPad 本機版 v1.0.49 · 文件修訂 1
+
+282 項自動測試通過。隔離教室以成人帳號完成 Google Drive 授權並讀取備份清單，確認匯入、匯出入口及原擁有者與看板名稱。未還原或覆寫正式課程。 本次未安排真人學生跨裝置測試。
+
+[公開下載和線上更新驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.49-docs-r1-publication.json)
+
+## 歷次驗收紀錄
+
 # MyPad Windows 本機版 驗收紀錄 · MyPad Windows 本機版 v1.0.48 · 文件修訂 3
 
 ## 便利貼多人共貼與分組權限
