@@ -8,8 +8,8 @@
   "reference": {
     "product": "PCPS MyPad",
     "version": "1.0.2",
-    "source": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/efee7a6f50df32d9c4824c81adacf8b360f342d6/docs/releases/v1.0.2-first-setup.md",
-    "commit": "efee7a6f50df32d9c4824c81adacf8b360f342d6",
+    "source": "https://github.com/coollinyoung/pcps-mypad-standalone/blob/65e9e5a39ed10ac4cafbdd72bd85feb95ec407b1/docs/releases/v1.0.2-first-setup.md",
+    "commit": "65e9e5a39ed10ac4cafbdd72bd85feb95ec407b1",
     "observed": [
       "first-owner-setup",
       "official-teacher-login",
