@@ -1,0 +1,22 @@
+{
+  "release": "v1.0.50",
+  "edition": "本機版",
+  "date": "2026-12-18",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 283
+  },
+  "passed": 283,
+  "failed": 0,
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "本版為欄寬更新，僅做離線與模擬回歸，不進行帳號授權或還原。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.50/MyPad-Standalone-Setup-1.0.50-x64.exe",
+    "sha256": "6c1dc3f03650db852fad664659c789a481555a8371e7e3585a7d17765408d00c"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
