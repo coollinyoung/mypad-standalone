@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.54",
+  "edition": "本機版",
+  "date": "2026-12-19",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 287
+  },
+  "passed": 287,
+  "failed": 0,
+  "media": "用 Chrome 及合成 MP4、MP3 在隔離看板驗證發文前預覽、發布後播放、快轉、調速、全螢幕與分段讀取，並確認未登入請求遭拒。本機版另以三個各 1 GiB 的測試影片分段上傳，達 3 GiB 後再新增 1 位元組遭拒。完整 ZIP 還原後，逐檔核對 SHA-256 及看板資料相符。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.54/MyPad-Standalone-Setup-1.0.54-x64.exe",
+    "sha256": "9f824b1bc92c0ad234371dc94fa899e0986e4ae6ecc50aa6fbc2064087143884"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
