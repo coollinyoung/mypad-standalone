@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.59",
+  "edition": "本機版",
+  "date": "2026-12-21",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 303
+  },
+  "passed": 303,
+  "failed": 0,
+  "vividColors": "以測試課程建立六色貼文與便利貼，匯出 ZIP 再匯入，核對鮮豔漸層及六色作品。檢查新布景文字對比及舊色相容性。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.59/MyPad-Standalone-Setup-1.0.59-x64.exe",
+    "sha256": "e81a00e79be9901c288270956dc190e713f0d762c138f8a565e087631d83a765"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
