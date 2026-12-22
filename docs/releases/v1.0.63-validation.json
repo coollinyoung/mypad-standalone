@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.63",
+  "edition": "本機版",
+  "date": "2026-12-22",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 319
+  },
+  "passed": 319,
+  "failed": 0,
+  "stickyBoardRemoval": "驗證授課教師直接從自己的貼文卡片取消及確認整區刪除、保留原文、單張操作、學生權限與版本衝突。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.63/MyPad-Standalone-Setup-1.0.63-x64.exe",
+    "sha256": "a7644622c866308633604265b18133e84151b08b8a587fbc778397c2fc349ef0"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
