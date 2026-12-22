@@ -1,0 +1,250 @@
+{
+  "edition": "本機版",
+  "release": "v1.0.64",
+  "documentationRevision": 1,
+  "source": "ded709abb9aae6ae3d9d7feb7c05f50bd1b0c44a",
+  "releases": [
+    "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.64"
+  ],
+  "date": "2026-12-22",
+  "tests": {
+    "windows": 319
+  },
+  "passed": 319,
+  "failed": 0,
+  "iphoneSafari": {
+    "engine": "Playwright WebKit",
+    "devices": [
+      "iPhone SE",
+      "iPhone 13 Mini",
+      "iPhone 15",
+      "iPhone 15 Pro Max",
+      "iPhone 15 landscape"
+    ],
+    "passed": 55,
+    "failed": 0,
+    "providers": [
+      "NTPC"
+    ],
+    "mockIdentity": true,
+    "realCamera": false,
+    "physicalDevice": false
+  },
+  "isolatedChecks": [
+    "以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。",
+    "瀏覽器驗證教師在本人及他人貼文的兩個刪除按鈕、窄欄、取消、確認及重新載入。",
+    "隔離教室完成本機完整 ZIP 匯出及還原，逐項比對原始資料。"
+  ],
+  "physicalPencilTest": false,
+  "onlineUpdate": {
+    "prior": "1.0.63",
+    "current": "1.0.64",
+    "signature": true,
+    "downloadAndDigest": true,
+    "cache": true,
+    "noReoffer": true
+  },
+  "installationScope": "解開 Windows 安裝程式核對內容，檢查更新、下載及驗證快取。未覆蓋教師電腦或部署到正式教室。",
+  "liveStudentTesting": false,
+  "productionDataChanged": false,
+  "publicDownloads": 15,
+  "bytes": 538775003,
+  "workshopSlides": [
+    {
+      "file": "blue.html",
+      "total": 51,
+      "updatedSlide": 13,
+      "stickySlide": 50
+    },
+    {
+      "file": "forest.html",
+      "total": 51,
+      "updatedSlide": 13,
+      "stickySlide": 50
+    }
+  ],
+  "offline": {
+    "name": "MyPad-Standalone-Offline-v1.0.64.zip",
+    "sha256": "0bedd1c5e3993a27037690d8a67e5750534e2ebcb9501f865cadfaa85923b3ca",
+    "externalSha256Verified": true,
+    "internalChecksums": 7,
+    "instructionsMatch": true,
+    "checksum": "MyPad-Standalone-Offline-v1.0.64.zip.sha256"
+  },
+  "verifiedPublicFiles": 16,
+  "publicReads": [
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/README.md",
+      "bytes": 40936,
+      "sha256": "3498addd942fd95fbde466e83e11e6db2270a80cc22598b56b39ea6e4e57d1f2"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/package.json",
+      "bytes": 2644,
+      "sha256": "eb5d5a0679c81b7206a76cebeebb584359cc30041cd9ccda8f430c670edfa14d"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/releases/v1.0.64.md",
+      "bytes": 3170,
+      "sha256": "e00eca497fea7c3cae5a93e6bf11dc28def30e87f3e216f02f21c400107c1004"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/releases/v1.0.64-validation.json",
+      "bytes": 839,
+      "sha256": "7bb23d5a38d5020981020c1bd49eed18b4a86bb3e2fe28ad9126f869b0eb376d"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/INSTALL.md",
+      "bytes": 56125,
+      "sha256": "c1a0cdd394a3b9945e85cd8377f11cb7fee642d94e1f4e62d522e2201c4b0e66"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/FINAL-DELIVERY.md",
+      "bytes": 3170,
+      "sha256": "e00eca497fea7c3cae5a93e6bf11dc28def30e87f3e216f02f21c400107c1004"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/tools/verify-iphone.mjs",
+      "bytes": 1163,
+      "sha256": "3197b4381b2c34e1c5a110e423687bbe7ca99927bb26facb05467c5789f8933f"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/client.js",
+      "bytes": 105943,
+      "sha256": "29f99d4372c6f1f37b04064727ebd6c6262a7976ba700e9e662e19697a4db27c"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/styles.css",
+      "bytes": 175567,
+      "sha256": "0cff7a0a8b50c226568d694ae9637f1ce61f91053c5ec5cd61a435e6414792d6"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/test/ntpc-ui.test.mjs",
+      "bytes": 12616,
+      "sha256": "0218fdb4075b1e21bb2d40decd56b21fa3a27062c71eba44bf631e6f38890688"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/index.html",
+      "bytes": 35533,
+      "sha256": "94405fdaa198897699374ebb85d95003a4bd2d6af8b9c068b53b90147682dd62"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/installation/blue.html",
+      "bytes": 5560568,
+      "sha256": "b217cabd845f559c69518993fee0ca49d702f297c4ad4a3508a5cac49230a851"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/blue.html",
+      "bytes": 5560568,
+      "sha256": "b217cabd845f559c69518993fee0ca49d702f297c4ad4a3508a5cac49230a851"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/installation/forest.html",
+      "bytes": 5560568,
+      "sha256": "45bdfdc0ca5f218c20d3dbe8d8779917c0efceb83d760a8419e95d9eeb8a87bd"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/forest.html",
+      "bytes": 5560568,
+      "sha256": "45bdfdc0ca5f218c20d3dbe8d8779917c0efceb83d760a8419e95d9eeb8a87bd"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/mypad-standalone/index.html",
+      "bytes": 35533,
+      "sha256": "94405fdaa198897699374ebb85d95003a4bd2d6af8b9c068b53b90147682dd62"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Standalone-Setup-1.0.64-x64.exe",
+      "bytes": 147823952,
+      "sha256": "cf32ad6f01dad1d341c1b9ded7f6e6aa24fdbd0e6b633cfaa2d68e9f22a697b5"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/blue.html",
+      "bytes": 5560568,
+      "sha256": "b217cabd845f559c69518993fee0ca49d702f297c4ad4a3508a5cac49230a851"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/forest.html",
+      "bytes": 5560568,
+      "sha256": "45bdfdc0ca5f218c20d3dbe8d8779917c0efceb83d760a8419e95d9eeb8a87bd"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Standalone-Guide-1.0.64.docs.1.zip",
+      "bytes": 17957555,
+      "sha256": "cf12b1441fbec3583cf5bedd7aaaf72bce8da0f6cdf452978bf335a68a077be5"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-NTPC-IT-Deployment-1.0.64.docs.1.zip",
+      "bytes": 148026220,
+      "sha256": "389826ddb83204d93c69485e5b37e18d143364149ed1a1be7ee7c249b9fb1bd8"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Update.json",
+      "bytes": 466,
+      "sha256": "6c0491250f806e60fcf8748fdeebd4451bec86f92120234db4b5a48b6e4c8a1d"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Install-Slides-Blue-1.0.64.zip",
+      "bytes": 15971645,
+      "sha256": "c9d4a84a9b029d85eaacac0fbed6895484babe054bb77b5130dfa17931993cdb"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Install-Slides-Forest-1.0.64.zip",
+      "bytes": 15971775,
+      "sha256": "cc31c3fdf4b00320e91be8f39f982bc97e4fbf13fd41d6e73c16a6f86f5fb06e"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Standalone-Guide-1.0.64.docs.1.sha256.txt",
+      "bytes": 107,
+      "sha256": "1b4451e1b9fdf383a11ff85c5aebf854fd4065f2dc8f82f2142e20ef809a84d8"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-NTPC-IT-Deployment-1.0.64.docs.1.sha256.txt",
+      "bytes": 109,
+      "sha256": "7edca16807ebf9772d45a90094810d00436c6b71e2f98c86e633eef75d12b94f"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-NTPC-Workshop-v1.0.64-docs-r1.zip",
+      "bytes": 8052402,
+      "sha256": "30e3bc8f8196660d53fc2265661b88dfb2e89cbbe5a76c4e9777248deb788e1e"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-NTPC-Workshop-v1.0.64-docs-r1.zip.sha256",
+      "bytes": 106,
+      "sha256": "24494bb59eccd0c0219113092b6b2b22c308b39f0d67647eaf0fea54eb6953ba"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Standalone-Offline-v1.0.64.zip",
+      "bytes": 173847999,
+      "sha256": "0bedd1c5e3993a27037690d8a67e5750534e2ebcb9501f865cadfaa85923b3ca"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/MyPad-Standalone-Offline-v1.0.64.zip.sha256",
+      "bytes": 103,
+      "sha256": "541455080ed858334ca39f65f1b5cafb55aae3dc6a3b93c872b69ea7edd662c6"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.64/SHA256SUMS.txt",
+      "bytes": 1428,
+      "sha256": "0b3b8609d43b2e70a599d575ffa15ca29f2c9ff4e87d4ed5253b8d80b81f6b4a"
+    }
+  ]
+}
