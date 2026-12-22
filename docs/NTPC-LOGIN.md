@@ -4,6 +4,8 @@
 
 v1.0.65 起，在「教學空間 → 學生連線網址」選校內實體網卡，閱讀訂戶協議並同意啟用專屬網址。驗證成功後，iPad 用 Safari 掃本次班級 QR 碼，以新北市教育帳號登入，免安裝憑證。重開後請重掃。詳見[校內 HTTPS 操作指南](HTTPS.md)。
 
+[查看 MyPad 登入資料流向圖](installation/assets/login-flow.png) · [霧藍版第 6 頁](https://coollinyoung.github.io/mypad-standalone/installation/blue.html#6) · [墨綠版第 6 頁](https://coollinyoung.github.io/mypad-standalone/installation/forest.html#6)
+
 ## 既有模式與歷史驗收
 
 這次為原本機版 v1.0.20「文件修訂 1」，同步首次設定、教師登入、HTTPS 與重新整理的操作說明。真人驗收實際在板橋國小版 v1.0.2 完成，原本機版這次沒有重新執行真人驗收；不得將跨版本參考改寫成本版通過。詳見[首次設定說明與驗收來源](releases/v1.0.20-first-setup-guide.md)。學生真人跨裝置測試仍略過，雲端版不變更。
