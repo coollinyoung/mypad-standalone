@@ -1,3 +1,11 @@
+# MyPad 本機版 v1.0.64 · 文件修訂 1
+
+319 項自動測試通過。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。 本次未安排真人學生跨裝置測試。
+
+[公開下載和線上更新驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.64-docs-r1-publication.json)
+
+## 歷次驗收紀錄
+
 # MyPad 本機版 v1.0.63 · 文件修訂 1
 
 319 項自動測試通過。驗證授課教師直接從自己的貼文卡片取消及確認整區刪除、保留原文、單張操作、學生權限與版本衝突。 本次未安排真人學生跨裝置測試。

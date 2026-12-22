@@ -1,18 +1,19 @@
 {
   "name": "mypad-standalone",
   "productName": "MyPad Standalone",
-  "version": "1.0.63",
+  "version": "1.0.64",
   "description": "MyPad Windows 11 新北教育帳號專用共學牆：本機 SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
   "type": "module",
   "main": "src/desktop/main.cjs",
   "scripts": {
+    "test:iphone": "node tools/verify-iphone.mjs",
     "build": "node tools/build.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "start": "electron .",
     "server": "node src/server/cli.mjs",
-    "dist": "node tools/check-drive-client.mjs && npm run build && npm test && electron-builder --win nsis --x64",
+    "dist": "node tools/check-drive-client.mjs && npm run build && npm test && npm run test:iphone && electron-builder --win nsis --x64",
     "pack": "node tools/check-drive-client.mjs && npm run build && electron-builder --dir --win --x64"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
+    "jsqr": "1.4.0",
     "playwright": "1.65.2",
     "prettier": "3.10.2"
   },
@@ -92,5 +94,5 @@
       "shortcutName": "MyPad 一鍵開啟看板"
     }
   },
-  "releaseLabel": "1.0.63"
+  "releaseLabel": "1.0.64"
 }
