@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.70",
+  "edition": "本機版",
+  "date": "2026-12-23",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 340
+  },
+  "passed": 340,
+  "failed": 0,
+  "iphoneSafari": "隔離驗證文字雲 QR 碼在桌機、投影、手機直橫向及縮放時完整顯示，畫面與下載圖均解碼至同一活動。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.70/MyPad-Standalone-Setup-1.0.70-x64.exe",
+    "sha256": "b1f8758c8c27bf595461d242cb93ce7b705b5a77dcc343b2328b47fc07183ac0"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
