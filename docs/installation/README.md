@@ -1,6 +1,14 @@
 # 雙配色 HTML 安裝簡報
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Offline-v1.0.78.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Offline-v1.0.78.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Offline-v1.0.79.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Offline-v1.0.79.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+
+## 登入帳號與 Google Drive 分列對齊
+
+看板上方顯示姓名。連接 Google Drive 後，「登入帳號」與「Google Drive」上下分列，標籤與信箱起點各自對齊。
+
+長信箱可從功能表查看完整內容。切換身分或中斷連接時會更新顯示，原有登入與授權方式不變。
+
+網頁只備份單板 MyPad/Pad。整機由啟動程式或雲端工具操作，保留 MyPad/Server、612-MyPad-YYYYMMDD-1 及舊備份。本機 ZIP 與已授權的 Drive 同結構，換機請匯入整機 ZIP。
 
 ## 畫筆與共作白板直線及框選擦除
 
@@ -247,28 +255,28 @@ iPad 可用 Apple Pencil。開啟「只用觸控筆書寫」後用手指捲動�
 
 關閉單篇共貼後，僅教師和仍有投稿權的原作者可貼。關閉看板的「多人共貼便利貼」會套用到所有貼文。兩項預設開啟，仍受便利貼白板總開關、活動時間、欄位與投稿權限限制。
 
-[專案](https://github.com/coollinyoung/mypad-standalone) · [正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.78) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Setup-1.0.78-x64.exe) · [安裝檔校驗](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/SHA256SUMS.txt) · [教師部署包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-IT-Deployment-1.0.78.docs.1.zip) · [部署包校驗](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-IT-Deployment-1.0.78.docs.1.sha256.txt) · [離線教學包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Guide-1.0.78.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Guide-1.0.78.docs.1.sha256.txt) · [研習網站](https://coollinyoung.github.io/mypad-standalone/installation/) · [藍色簡報](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [綠色簡報](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) · [雙配色 HTML 下載](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-Workshop-v1.0.78-docs-r1.zip) · [簡報校驗](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-Workshop-v1.0.78-docs-r1.zip.sha256) · [操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md) · [共貼教學](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/STICKY-SHARING.md) · [公開驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.78-docs-r1-publication.json)
+[專案](https://github.com/coollinyoung/mypad-standalone) · [正式版](https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.79) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Setup-1.0.79-x64.exe) · [安裝檔校驗](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/SHA256SUMS.txt) · [教師部署包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-IT-Deployment-1.0.79.docs.1.zip) · [部署包校驗](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-IT-Deployment-1.0.79.docs.1.sha256.txt) · [離線教學包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Guide-1.0.79.docs.1.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Guide-1.0.79.docs.1.sha256.txt) · [研習網站](https://coollinyoung.github.io/mypad-standalone/installation/) · [藍色簡報](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [綠色簡報](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) · [雙配色 HTML 下載](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-Workshop-v1.0.79-docs-r1.zip) · [簡報校驗](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-Workshop-v1.0.79-docs-r1.zip.sha256) · [操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md) · [共貼教學](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/STICKY-SHARING.md) · [公開驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.79-docs-r1-publication.json)
 
-[本版驗收範圍](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.78.md) · [前一版原文](https://github.com/coollinyoung/mypad-standalone/blob/d444a76/docs/installation/README.md)
+[本版驗收範圍](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.79.md) · [前一版原文](https://github.com/coollinyoung/mypad-standalone/blob/d444a76/docs/installation/README.md)
 
-## MyPad 本機版 v1.0.78 教師研習 · 文件修訂 1
+## MyPad 本機版 v1.0.79 教師研習 · 文件修訂 1
 
-[研習首頁](https://coollinyoung.github.io/mypad-standalone/installation/) · [播放霧藍版](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [播放墨綠版](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) · [程式下載區](https://coollinyoung.github.io/mypad-standalone/installation/#download) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Setup-1.0.78-x64.exe)
+[研習首頁](https://coollinyoung.github.io/mypad-standalone/installation/) · [播放霧藍版](https://coollinyoung.github.io/mypad-standalone/installation/blue.html) · [播放墨綠版](https://coollinyoung.github.io/mypad-standalone/installation/forest.html) · [程式下載區](https://coollinyoung.github.io/mypad-standalone/installation/#download) · [Windows 安裝程式](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Setup-1.0.79-x64.exe)
 
 兩色各 51 頁。封面可直接下載本版的 Windows x64 安裝程式。按「開始研習」進入目錄，按「安裝教學」跳到第 4 頁。用新北市教育帳號登入，帶學生加入看板、分組發文，再把課程備份到 Google Drive。
 
 | 教材 | 下載 | 校驗 |
 |---|---|---|
-| 單檔 HTML | [霧藍版](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/blue.html) · [墨綠版](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/forest.html) | [發布驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.78-docs-r1-publication.json) |
-| 雙配色簡報 | [簡報 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-Workshop-v1.0.78-docs-r1.zip) | [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-Workshop-v1.0.78-docs-r1.zip.sha256) |
-| 完整離線部署包 | [離線 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Guide-1.0.78.docs.1.zip) | [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-Standalone-Guide-1.0.78.docs.1.sha256.txt) |
-| 教師部署包 | [教師 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-IT-Deployment-1.0.78.docs.1.zip) | [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.78/MyPad-NTPC-IT-Deployment-1.0.78.docs.1.sha256.txt) |
+| 單檔 HTML | [霧藍版](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/blue.html) · [墨綠版](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/forest.html) | [發布驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.79-docs-r1-publication.json) |
+| 雙配色簡報 | [簡報 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-Workshop-v1.0.79-docs-r1.zip) | [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-Workshop-v1.0.79-docs-r1.zip.sha256) |
+| 完整離線部署包 | [離線 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Guide-1.0.79.docs.1.zip) | [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-Standalone-Guide-1.0.79.docs.1.sha256.txt) |
+| 教師部署包 | [教師 ZIP](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-IT-Deployment-1.0.79.docs.1.zip) | [SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.79/MyPad-NTPC-IT-Deployment-1.0.79.docs.1.sha256.txt) |
 
 **投影與分享**　點封面 QR 碼放大，掃描後開啟研習首頁。按「程式下載碼」或簡報工具列的「下載」，可複製安裝檔連結，或放大下載區的 QR 碼並另存 PNG。按 Esc 返回。學生用瀏覽器加入課程，只有教師電腦需要安裝程式。上課用的班級 QR 碼由教師主機另行產生。
 
 **離線使用**　下載任一 HTML 即可播放，圖片與 QR 碼都隨檔保存。完整離線包解壓後開啟 index.html 或 installation/index.html。需要安裝程式時另下載 EXE 或使用含安裝程式的教師部署包。對外下載與帳號登入需要網路。
 
-本次為便利貼共貼與分組權限更新。保留舊附件、原有網址與資料。[公開下載與 QR 碼驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.78-docs-r1-publication.json) 獨立保存於離線包之外。
+本次為便利貼共貼與分組權限更新。保留舊附件、原有網址與資料。[公開下載與 QR 碼驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.79-docs-r1-publication.json) 獨立保存於離線包之外。
 
 [四版本最終交付清單](https://coollinyoung.github.io/mypad-standalone/delivery/) · [PDF 列印版](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261216.pdf) · [HTML 網頁版](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261216.html) · [TXT 純文字版](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261216.txt) · [ZIP 三檔合集](https://coollinyoung.github.io/mypad-standalone/delivery/MyPad-20261216.zip) · [更改顯示名稱操作說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.43.md)
 
@@ -300,7 +308,7 @@ iPad 可用 Apple Pencil。開啟「只用觸控筆書寫」後用手指捲動�
 
 變更設定、發布貼文、留言或按讚時，看板上方不再出現白色長條，貼文位置也不會被往下推。一般結果仍可用螢幕閱讀器聽取。操作失敗或需要手動處理時，請查看左下角的提示。按「×」即可關閉。
 
-目前版本為 v1.0.78。兩套簡報各 51 頁，第 39 頁示範欄位顯示設定，第 40–41 頁示範貼文排程與外觀，第 42 頁介紹 110 款背景及原色預覽，第 43 頁示範四種版面與班級 QR 碼，第 46 頁提供安裝程式、完整離線指南及教學 QR。
+目前版本為 v1.0.79。兩套簡報各 51 頁，第 39 頁示範欄位顯示設定，第 40–41 頁示範貼文排程與外觀，第 42 頁介紹 110 款背景及原色預覽，第 43 頁示範四種版面與班級 QR 碼，第 46 頁提供安裝程式、完整離線指南及教學 QR。
 
 保留先前刪除要求：兩種配色與離線簡報均移除派送包下載按鈕及下載步驟；末頁改為直接下載 Windows 安裝程式。資訊組操作教學保留。後續維護請勿自行恢復簡報中的派送包下載入口。
 
