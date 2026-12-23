@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.67",
+  "edition": "本機版",
+  "date": "2026-12-23",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 332
+  },
+  "passed": 332,
+  "failed": 0,
+  "iphoneSafari": "隔離驗證更新確認、取消及各版修正說明。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.67/MyPad-Standalone-Setup-1.0.67-x64.exe",
+    "sha256": "c606ab5b620043d4cb7b5bba3d3bd7cc3819a03e8e8138efb8be15d555ff1cbd"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
