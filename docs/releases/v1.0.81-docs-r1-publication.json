@@ -1,0 +1,525 @@
+{
+  "figurePointer": {
+    "surfaces": [
+      "wall",
+      "sketch"
+    ],
+    "tools": [
+      "畫筆",
+      "螢光筆",
+      "步驟",
+      "直線",
+      "箭頭",
+      "圖形",
+      "蓋章",
+      "橡皮擦",
+      "框選擦除"
+    ],
+    "handPreserved": true,
+    "backgroundMovePreserved": true,
+    "backgroundSwitch": [
+      "move",
+      "figure",
+      "move",
+      "box"
+    ],
+    "engines": [
+      "chromium",
+      "webkit"
+    ],
+    "hotspot": [
+      2,
+      2
+    ],
+    "color": "#7c3aed",
+    "zoomAfterPan": [
+      10,
+      100,
+      600
+    ],
+    "clickCenter": true,
+    "dragStart": true,
+    "toolSwitch": true,
+    "readOnly": true
+  },
+  "identitySlides": [
+    {
+      "file": "blue.html",
+      "page": 12
+    },
+    {
+      "file": "forest.html",
+      "page": 12
+    }
+  ],
+  "accountRows": [
+    {
+      "edition": "本機版",
+      "engine": "chrome",
+      "desk": 5,
+      "mobile": 4,
+      "aligned": true,
+      "fullEmailInMenu": true
+    },
+    {
+      "edition": "本機版",
+      "engine": "webkit",
+      "desk": 5,
+      "mobile": 4,
+      "aligned": true,
+      "fullEmailInMenu": true
+    }
+  ],
+  "lineBox": [
+    {
+      "edition": "本機版",
+      "engine": "chrome",
+      "line": true,
+      "box": true,
+      "crossing": true,
+      "hollow": true,
+      "undo": true,
+      "ownOnly": true,
+      "readOnly": true,
+      "multiCancel": true,
+      "sync": true
+    },
+    {
+      "edition": "本機版",
+      "engine": "webkit",
+      "line": true,
+      "box": true,
+      "crossing": true,
+      "hollow": true,
+      "undo": true,
+      "ownOnly": true,
+      "readOnly": true,
+      "multiCancel": true,
+      "sync": true
+    }
+  ],
+  "lineCourse": {
+    "edition": "本機版",
+    "wall": 20,
+    "collaboration": 20,
+    "courseSnapshot": true,
+    "zipRoundTrip": true
+  },
+  "batch19": [
+    {
+      "edition": "本機版",
+      "engine": "chrome",
+      "count": 19,
+      "restored": true
+    },
+    {
+      "edition": "本機版",
+      "engine": "webkit",
+      "count": 19,
+      "restored": true
+    }
+  ],
+  "figures": [
+    {
+      "edition": "本機版",
+      "engine": "chrome",
+      "shapes": 19,
+      "wall": 2,
+      "noPhantomMark": true,
+      "studentDrag": true,
+      "teacherClick": true,
+      "readOnly": true
+    },
+    {
+      "edition": "本機版",
+      "engine": "webkit",
+      "shapes": 19,
+      "wall": 2,
+      "noPhantomMark": true,
+      "studentDrag": true,
+      "teacherClick": true,
+      "readOnly": true
+    }
+  ],
+  "figureCourse": {
+    "edition": "本機版",
+    "wall": 19,
+    "collaboration": 19,
+    "courseSnapshot": true,
+    "zipRoundTrip": true
+  },
+  "boardGestures": [
+    {
+      "edition": "本機版",
+      "engine": "chrome",
+      "column": true,
+      "right": true,
+      "two": true,
+      "three": true,
+      "left": 75,
+      "dockX": 75
+    },
+    {
+      "edition": "本機版",
+      "engine": "webkit",
+      "column": true,
+      "right": true,
+      "two": true,
+      "three": true,
+      "left": 75,
+      "dockX": 75
+    }
+  ],
+  "afterMultiTouch": {
+    "edition": "本機版",
+    "engine": "chrome",
+    "column": true,
+    "right": true,
+    "singleFingerAfter": true,
+    "accidentalClicks": 0,
+    "two": true,
+    "three": true,
+    "left": 75,
+    "dockX": 75
+  },
+  "eraserGesture": {
+    "edition": "本機版",
+    "engine": "chrome",
+    "eraserCancelled": true,
+    "tapErase": true,
+    "wheelLimits": true
+  },
+  "boardSlides": [
+    {
+      "file": "blue.html",
+      "page": 41
+    },
+    {
+      "file": "forest.html",
+      "page": 41
+    }
+  ],
+  "physicalTouchDisplayTest": false,
+  "edition": "本機版",
+  "release": "v1.0.81",
+  "documentationRevision": 1,
+  "source": "6090163967116bb129fc77fd7fc520b58aff7303",
+  "releases": [
+    "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.81"
+  ],
+  "date": "2026-12-24",
+  "tests": {
+    "windows": 356
+  },
+  "passed": 356,
+  "failed": 0,
+  "iphoneSafari": {
+    "engine": "Playwright WebKit",
+    "devices": [
+      "iPhone SE",
+      "iPhone 13 Mini",
+      "iPhone 15",
+      "iPhone 15 Pro Max",
+      "iPhone 15 landscape"
+    ],
+    "passed": 55,
+    "failed": 0,
+    "providers": [
+      "NTPC"
+    ],
+    "mockIdentity": true,
+    "realCamera": false,
+    "physicalDevice": false
+  },
+  "isolatedChecks": [
+    "兩面畫布九種工具的紫色箭頭在 Chrome 與 WebKit 通過切換、點選中心、拖曳起點、手型切換、唯讀與平移後 10%、100%、600% 座標驗證。登入帳號與 Google Drive 上下對齊，長信箱、切換身分與登出通過隔離驗證。直線拖曳、框選擦除及共作同步通過。畫筆及共作白板 12 種幾何、7 種文具圖形，點放、拖曳、同步與還原通過隔離驗證。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。 Chrome 與 WebKit 隔離驗證全班及小組白板。授課教師、協同教師及成員均能獨立檢視、在原框外落筆。切成唯讀後可平移與回原點。",
+    "啟動程式傳送 612。模擬 Drive 驗證含前綴的備份檔還原權限、校驗及取消。",
+    "OPS-04 隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。",
+    "兩面畫布九種工具的紫色箭頭在 Chrome 與 WebKit 通過切換、點選中心、拖曳起點、手型切換、唯讀與平移後 10%、100%、600% 座標驗證。登入帳號與 Google Drive 上下對齊，長信箱、切換身分與登出通過隔離驗證。直線拖曳、框選擦除及共作同步通過。畫筆及共作白板 12 種幾何、7 種文具圖形，點放、拖曳、同步與還原通過隔離驗證。Chrome 與 WebKit 隔離測試通過。長欄滾輪、右緣整頁捲動、二至三指換指橫移與底部滑桿同步。共作白板支援雙指與三指平移、滾輪以游標為中心縮放 10%～600%，各人視角獨立。未使用實體大屏。延伸筆跡可同步、收回發文及以課程 ZIP 還原。隔離驗證整機自訂檔名前綴、612 和 613 分別編號、留空沿用舊名及拒絕無效輸入。Drive 採模擬測試。隔離驗證教師選板、匯入備份、帳號權限與 Server、Pad 分流及序號。以 Playwright WebKit 模擬五種 iPhone 直橫向設定，驗證看板 QR 解碼、模擬身分回傳、錯碼後直接重試及貼文操作。未使用實體 iPhone、相機或真實帳號授權。",
+    "隔離教室從齒輪選單執行單板備份與匯入，核對原板不變並另選副本備份。另測啟動入口開啟匯入與選板備份。",
+    "ACT-03 以 Chrome 及 WebKit 各檢查 12 次可視區，直接解碼螢幕及 1000 × 1160 的下載圖，比對相同活動。",
+    "使用隔離看板或雲端預覽建立文字雲，測試 1204×831、1366×768、1024×768、390×844、844×390。各尺寸均正確解碼。",
+    "解開 Windows 安裝程式比對內含看板。未變更正式教室或使用真人帳號。"
+  ],
+  "whiteboardView": [
+    {
+      "edition": "本機版",
+      "engine": "chrome",
+      "zoom": [
+        10,
+        600
+      ],
+      "members": 2,
+      "outside": 2,
+      "readOnlyPan": true,
+      "twoAndThreeFingerPan": true,
+      "wheelZoom": true
+    },
+    {
+      "edition": "本機版",
+      "engine": "webkit",
+      "zoom": [
+        10,
+        600
+      ],
+      "members": 2,
+      "outside": 2,
+      "readOnlyPan": true,
+      "twoAndThreeFingerPan": true,
+      "wheelZoom": true
+    },
+    {
+      "edition": "本機版",
+      "engine": "chrome",
+      "zoom": [
+        10,
+        600
+      ],
+      "roles": [
+        "協同教師",
+        "小組成員"
+      ],
+      "outside": 2,
+      "readOnlyPan": true,
+      "twoAndThreeFingerPan": true,
+      "wheelZoom": true
+    },
+    {
+      "edition": "本機版",
+      "engine": "webkit",
+      "zoom": [
+        10,
+        600
+      ],
+      "roles": [
+        "協同教師",
+        "小組成員"
+      ],
+      "outside": 2,
+      "readOnlyPan": true,
+      "twoAndThreeFingerPan": true,
+      "wheelZoom": true
+    }
+  ],
+  "whiteboardSlide": [
+    {
+      "file": "blue.html",
+      "page": 16
+    },
+    {
+      "file": "forest.html",
+      "page": 16
+    }
+  ],
+  "onlineUpdate": {
+    "prior": "1.0.80",
+    "current": "1.0.81",
+    "signature": true,
+    "downloadAndDigest": true,
+    "cache": true,
+    "noReoffer": true
+  },
+  "installationScope": "解開 Windows 安裝程式核對內容。以更新模組設定前版版號，檢查更新、下載及驗證快取。未覆蓋教師電腦或部署到正式教室。",
+  "liveStudentTesting": false,
+  "productionDataChanged": false,
+  "publicDownloads": 15,
+  "bytes": 588440884,
+  "workshopSlides": [
+    {
+      "file": "blue.html",
+      "total": 51,
+      "backupSlide": 22,
+      "otherSlideChecked": 13
+    },
+    {
+      "file": "forest.html",
+      "total": 51,
+      "backupSlide": 22,
+      "otherSlideChecked": 13
+    }
+  ],
+  "offline": {
+    "name": "MyPad-Standalone-Offline-v1.0.81.zip",
+    "sha256": "72ae5f5fced5416629ef4417dfdeba0091d998062694d8097135c07d88de1d77",
+    "externalSha256Verified": true,
+    "internalChecksums": 7,
+    "instructionsMatch": true,
+    "checksum": "MyPad-Standalone-Offline-v1.0.81.zip.sha256"
+  },
+  "verifiedPublicFiles": 16,
+  "publicReads": [
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/README.md",
+      "bytes": 50263,
+      "sha256": "83eb28bf23b90658064e7891efc7662f37bb674abac209f537d77cfd484fb1b1"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/package.json",
+      "bytes": 2672,
+      "sha256": "73a8edd77cae60b5fe0cbd76324e922ed639c5a7b2c53540570d628a9a4faf7d"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/releases/v1.0.81.md",
+      "bytes": 4259,
+      "sha256": "b173edb5d22af680d2e370c1a23a0b393e9c683b36d0fd39654b7c2807994485"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/releases/v1.0.81-validation.json",
+      "bytes": 1809,
+      "sha256": "e546304cd1ba8fd7100b8e98abbcb601eed0702675a3522b404eeec0aa356677"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/INSTALL.md",
+      "bytes": 65586,
+      "sha256": "8db1f3c796b658bcd72b4ca6b495470627d5fee3d10687bc056e3b0e1b0599c0"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/FINAL-DELIVERY.md",
+      "bytes": 4259,
+      "sha256": "b173edb5d22af680d2e370c1a23a0b393e9c683b36d0fd39654b7c2807994485"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/wall-ink-client.js",
+      "bytes": 52279,
+      "sha256": "350bf0237577f9718307aa7fcdb78217d9c5da44a3cbc408562ca3954bd735eb"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/web/sketch-client.js",
+      "bytes": 40510,
+      "sha256": "09feb0192363995e558a89014e038337513bf42773ec92993cd120f4f6269716"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/test/figure-pointer.test.mjs",
+      "bytes": 7163,
+      "sha256": "6beb4a80324c82f508671b936ce424b09c9a84e3101c1d732f0c276b1a25bb87"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/src/desktop/panel.html",
+      "bytes": 22933,
+      "sha256": "d4da91927ea77a59e6255b0fee61c6938078a17a42146a87c71a5fa29726537f"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/index.html",
+      "bytes": 35652,
+      "sha256": "3f65b01f203c9d505f9fae142b98c7a926aa2932f93d637da611f71156595ce6"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/mypad-standalone/index.html",
+      "bytes": 35652,
+      "sha256": "3f65b01f203c9d505f9fae142b98c7a926aa2932f93d637da611f71156595ce6"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/blue.html",
+      "bytes": 8058515,
+      "sha256": "8da1f1810e9743f1945cc8fda7458fca335fa9725b9bcd1b8cf7e0627bf7eb8d"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/installation/forest.html",
+      "bytes": 8058515,
+      "sha256": "322ae7ab1e5cd7c48edb2f7a7271948e0612e4144a2494cebc87b32c98b19c9c"
+    },
+    {
+      "host": "raw",
+      "url": "https://raw.githubusercontent.com/coollinyoung/mypad-standalone/main/docs/installation/blue.html",
+      "bytes": 8058515,
+      "sha256": "8da1f1810e9743f1945cc8fda7458fca335fa9725b9bcd1b8cf7e0627bf7eb8d"
+    },
+    {
+      "host": "site",
+      "url": "https://coollinyoung.github.io/mypad-standalone/installation/forest.html",
+      "bytes": 8058515,
+      "sha256": "322ae7ab1e5cd7c48edb2f7a7271948e0612e4144a2494cebc87b32c98b19c9c"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Standalone-Setup-1.0.81-x64.exe",
+      "bytes": 149779630,
+      "sha256": "3154ecf9d0b806def71c39dd439f0716bc4d7633ec95ba0ca41181c22f541e31"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/blue.html",
+      "bytes": 8058515,
+      "sha256": "8da1f1810e9743f1945cc8fda7458fca335fa9725b9bcd1b8cf7e0627bf7eb8d"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/forest.html",
+      "bytes": 8058515,
+      "sha256": "322ae7ab1e5cd7c48edb2f7a7271948e0612e4144a2494cebc87b32c98b19c9c"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Standalone-Guide-1.0.81.docs.1.zip",
+      "bytes": 23580075,
+      "sha256": "53d9d97716b737f436282ff8ee7374e5577da05801df7a5e8ae61cfa97fce172"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-NTPC-IT-Deployment-1.0.81.docs.1.zip",
+      "bytes": 153588260,
+      "sha256": "bc8dae354bcdf11dd05610957dc87d39b4a7ff2e02ac052c5ad9d6b8247c269e"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Update.json",
+      "bytes": 466,
+      "sha256": "b7bc38afd0402900b2beb3ca572e71a64432097a54a31b6de5bee9c91f65f81d"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Install-Slides-Blue-1.0.81.zip",
+      "bytes": 23296350,
+      "sha256": "30f7ddc3757b76cc447ad3b62c661430b3ca3ca5a7a487f78dd599801613f6c0"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Install-Slides-Forest-1.0.81.zip",
+      "bytes": 23296486,
+      "sha256": "479221df3c564088f67aedb269e5c5b8b2359cae7b1b66508dabc592ea087ac3"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Standalone-Guide-1.0.81.docs.1.sha256.txt",
+      "bytes": 107,
+      "sha256": "5727f0755a312e2e44322ce0702393b718593e5985ad2e54600e645d63b53dac"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-NTPC-IT-Deployment-1.0.81.docs.1.sha256.txt",
+      "bytes": 109,
+      "sha256": "4ffdb841a53b49815bb5daa6b33f43b778a00041216b4ec7c227ea1eac72cfbc"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-NTPC-Workshop-v1.0.81-docs-r1.zip",
+      "bytes": 11770954,
+      "sha256": "e686cb4b979d6a3373e69db0d91d2cf2c4a6bfd8f45c4c47edadfec947e56b55"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-NTPC-Workshop-v1.0.81-docs-r1.zip.sha256",
+      "bytes": 106,
+      "sha256": "a2884234a689f14e535cf39acfe0a7645567395c2b9528b98dc6d534aab5bcba"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Standalone-Offline-v1.0.81.zip",
+      "bytes": 187009780,
+      "sha256": "72ae5f5fced5416629ef4417dfdeba0091d998062694d8097135c07d88de1d77"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/MyPad-Standalone-Offline-v1.0.81.zip.sha256",
+      "bytes": 103,
+      "sha256": "5e4152b047c7ae0afb405a8310f3c3befdbfd94f4d271c5e065bba5a36290433"
+    },
+    {
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.81/SHA256SUMS.txt",
+      "bytes": 1428,
+      "sha256": "5f5c71d983b62818b4ad9774eb5ba75d3d1c64c9f2a1082cf06a27e60ab425e7"
+    }
+  ]
+}
