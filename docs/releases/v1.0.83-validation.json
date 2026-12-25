@@ -1,0 +1,23 @@
+{
+  "release": "v1.0.83",
+  "edition": "本機版",
+  "date": "2026-12-25",
+  "documentationRevision": 1,
+  "tests": {
+    "windows": 363
+  },
+  "passed": 363,
+  "failed": 0,
+  "iphoneSafari": "五種 iPhone WebKit 設定共 55 次模擬通過。已解開安裝檔，在隔離教室驗證原教師及三面看板、實體內網篩選、首頁啟用、取消與重試。真人登入與校內受管 iPad Safari 的新北教師登入排定 2026-12-26 補測。",
+  "drive": {
+    "newGoogleAuthorization": false,
+    "scope": "隔離環境驗證，未使用真人授權。"
+  },
+  "installer": {
+    "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.83/MyPad-Standalone-Setup-1.0.83-x64.exe",
+    "sha256": "e029da7d635d188c1e4369cb6dc9dce845ad286b5634276a4ed72f427e2be20e"
+  },
+  "preserveOriginal": true,
+  "productionClassroomTest": false,
+  "studentCrossDevice": false
+}
