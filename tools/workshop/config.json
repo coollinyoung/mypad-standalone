@@ -8,14 +8,15 @@
   "blue": "blue.html",
   "green": "forest.html",
   "exe": "MyPad-Standalone-Setup-1.0.88-x64.exe",
-  "zip": "MyPad-Standalone-Guide-1.0.88.docs.1.zip",
-  "sum": "MyPad-Standalone-Guide-1.0.88.docs.1.sha256.txt",
-  "it": "MyPad-NTPC-IT-Deployment-1.0.88.docs.1.zip",
-  "itSum": "MyPad-NTPC-IT-Deployment-1.0.88.docs.1.sha256.txt",
-  "revision": 1,
+  "zip": "MyPad-Standalone-Guide-1.0.88.docs.2.zip",
+  "sum": "MyPad-Standalone-Guide-1.0.88.docs.2.sha256.txt",
+  "it": "MyPad-NTPC-IT-Deployment-1.0.88.docs.2.zip",
+  "itSum": "MyPad-NTPC-IT-Deployment-1.0.88.docs.2.sha256.txt",
+  "revision": 2,
   "pages": 51,
-  "deckName": "MyPad-NTPC-Workshop-v1.0.88-docs-r1",
+  "deckName": "MyPad-NTPC-Workshop-v1.0.88-docs-r2",
   "lead": "用新北市教育帳號登入，帶學生加入看板、分組發文，再把課程備份到 Google Drive。",
   "notes": "教材與作品保存在教師電腦。",
-  "mb": 150
+  "mb": 150,
+  "offline": "MyPad-Standalone-Offline-v1.0.88-docs-r2.zip"
 }

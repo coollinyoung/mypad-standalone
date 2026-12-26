@@ -1,6 +1,6 @@
 # 教師 Google Drive 教材與 ZIP 備份
 
-[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.88/MyPad-Standalone-Offline-v1.0.88.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.88/MyPad-Standalone-Offline-v1.0.88.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
+[完整離線部署包（含 Windows 安裝程式）](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.88/MyPad-Standalone-Offline-v1.0.88-docs-r2.zip) · [獨立 SHA-256](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.88/MyPad-Standalone-Offline-v1.0.88-docs-r2.zip.sha256) · [協同教師與 Google 授權說明](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/CO-TEACHING-DRIVE.md)
 
 ## 取消等待後，只有手動啟動才會再試
 
