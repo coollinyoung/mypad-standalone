@@ -1,7 +1,7 @@
 {
   "name": "mypad-standalone",
   "productName": "MyPad Standalone",
-  "version": "1.0.101",
+  "version": "1.0.102",
   "description": "MyPad Windows 11 新北教育帳號專用共學牆：本機 SQLite 與校園網路教學",
   "author": "coollinyoung",
   "private": true,
@@ -92,8 +92,8 @@
         "zh_TW",
         "en_US"
       ],
-      "shortcutName": "MyPad 一鍵開啟看板"
+      "shortcutName": "MyPad新北專用版"
     }
   },
-  "releaseLabel": "1.0.101"
+  "releaseLabel": "1.0.102"
 }

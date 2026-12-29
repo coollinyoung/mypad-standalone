@@ -1,0 +1,30 @@
+{
+  "version": "1.0.102",
+  "edition": "本機版",
+  "feature": "桌面捷徑更名",
+  "tests": 456,
+  "passed": 456,
+  "failed": 0,
+  "skipped": 0,
+  "groups": {
+    "reg1": 456
+  },
+  "webKitIPhone": 55,
+  "installer": {
+    "nsisMatches": true,
+    "setup": "MyPad-Standalone-Setup-1.0.102-x64.exe",
+    "sha256": "b39b621019a43d72de81b2556847100162f4b94cf19ed73f49e6d6dc59d447b7",
+    "retainedBoards": 3,
+    "initialOriginPreserved": true,
+    "timer": true,
+    "networkScope": "connected hardware only"
+  },
+  "offline": "MyPad-Standalone-Offline-v1.0.102.zip",
+  "checks": [
+    "SDD-SHORTCUT.md",
+    "隔離 NSIS 捷徑測試（全新、舊名、已刪除、已更名），七個捷徑目標均正確",
+    "安裝檔解包後以測試資料啟動，驗證原網路位址、另測手動換卡後保留新選擇"
+  ],
+  "productionDNSChanged": false,
+  "pending": "校內實體網卡雙向切換、無線網路重新認證、校園與權威 DNS 同步、憑證簽發及續期、受管 iPad、真人登入、實機覆蓋安裝及還原、Drive 授權、真實 AI API 及多人負載均另列補測。"
+}

@@ -1,4 +1,8 @@
-# MyPad 本機版 v1.0.101 · 文件修訂 1
+# MyPad 本機版 v1.0.102 · 文件修訂 1
+
+## 桌面捷徑更名為「MyPad新北專用版」
+
+安裝後，請在桌面點兩下「MyPad新北專用版」。若桌面沒有捷徑，請從開始功能表搜尋「MyPad新北專用版」。更新時請先結束授課並關閉 MyPad，沿用原安裝範圍與位置，勿勾選重設。保留原帳號、教室網址、課程資料與設定。 [捷徑與升級驗收規格](SDD-SHORTCUT.md)
 
 ## 換網卡首次連線提示與 DNS 更新重試
 
@@ -10,7 +14,7 @@
 
 ## 共用登入站正式部署驗收（2026-12-28）
 
-先前共用登入站已修正 DNS 位址更新逾時。本次的拒絕連線重試功能需更新教師主機程式。
+先前共用登入站已修正 DNS 位址更新逾時。拒絕連線重試功能需更新教師主機程式。
 
 四版相關自動測試 189 項全部通過（共用服務及 Windows 免啟用碼版 129、本機版 21、板橋國小版 21、macOS 版 18）。原登入站 8 項線上檢查在部署後兩輪均符合預期。校內實機、正式 DNS 寫入與同步、真人登入及受管 iPad 另列補測。
 
@@ -31,9 +35,11 @@
 
 保留原專屬網址、教師帳號、教材及備份。真實 IP 和虛擬 IP 均核對 DNS、公開憑證及 HTTPS。學生請掃當次新碼。不要略過安全警告。
 
-## v1.0.101 本次驗收
+## v1.0.102 本次驗收
 
-[本版測試與待驗項目](releases/v1.0.101-validation.json) · [正式下載與更新驗收](releases/v1.0.101-docs-r1-publication.json)
+456 項自動測試與 55 次 iPhone WebKit 模擬通過。隔離執行 NSIS 捷徑邏輯，確認四種情境及七個捷徑目標。安裝檔解包啟動後，原測試教師、三個看板與原網卡設定保留，另測手動切換網卡後保留新選擇。Windows 實機覆蓋安裝及真人校內操作另列補測。
+
+[本版測試與待驗項目](releases/v1.0.102-validation.json) · [正式下載與更新驗收](releases/v1.0.102-docs-r1-publication.json)
 
 ## OpenAI 與 Gemini 生成及預覽修正
 
@@ -85,7 +91,7 @@ ACT-08 以合成貼文、留言和模擬模型檢查權限、文字預覽、加�
 
 ACT-07 驗收涵蓋教師及協同教師查閱、學生拒絕、同名與零參與、篩選、排序、編輯刪除還原、匿名投影、觸控定位和 Excel 明細。各版最終測試數及公開下載校驗見本版發布紀錄。真人與實機另列補測。
 
-[啟動失敗自動診斷](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.101-docs-r1-publication.json)
+[啟動失敗自動診斷](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/INSTALL.md) · [公開下載和線上更新驗收](https://github.com/coollinyoung/mypad-standalone/blob/main/docs/releases/v1.0.102-docs-r1-publication.json)
 
 ## 歷次驗收紀錄
 
