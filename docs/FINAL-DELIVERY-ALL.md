@@ -1,5 +1,15 @@
 # MyPad 四版本最終交付清單
 
+## MyPad 新北專用版 v1.0.103
+
+[安裝檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.103/MyPad-Standalone-Setup-1.0.103-x64.exe) · [完整離線部署包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.103/MyPad-Standalone-Offline-v1.0.103.zip) · [校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.103/MyPad-Standalone-Offline-v1.0.103.zip.sha256)
+
+便利貼和 AI 助教可保留草稿，評量區分繳交狀態、保護覆核與引導設定，貼文標題和內文一起檢查。大型課程可匯出 ZIP，複製看板可清除、沿用或平移時間。
+
+下課後先備份，使用原版別的軟體更新，保留原網址、帳號與教學資料。
+
+## 歷次交付
+
 ## 桌面捷徑更名為「MyPad新北專用版」
 
 安裝後，請在桌面點兩下「MyPad新北專用版」。若桌面沒有捷徑，請從開始功能表搜尋「MyPad新北專用版」。更新時請先結束授課並關閉 MyPad，沿用原安裝範圍與位置，勿勾選重設。保留原帳號、教室網址、課程資料與設定。 [捷徑與升級驗收規格](SDD-SHORTCUT.md)
