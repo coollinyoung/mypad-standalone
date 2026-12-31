@@ -1,0 +1,185 @@
+{
+  "product": "MyPad 新北專用版 v1.0.104",
+  "tag": "v1.0.104",
+  "release": "https://github.com/coollinyoung/mypad-standalone/releases/tag/v1.0.104",
+  "commit": "beedc67c895dbee82cfb1ef0c8f7edeb5f617821",
+  "revision": 1,
+  "automated": {
+    "version": "1.0.104",
+    "edition": "新北專用版",
+    "tests": {
+      "final-reg1": 466
+    },
+    "passed": 466,
+    "failed": 0,
+    "skipped": 0,
+    "iphoneWebKit": 55,
+    "requirements": [
+      "B01",
+      "B02",
+      "B04",
+      "B05",
+      "B06"
+    ],
+    "notes": "自動測試 466 項通過，另完成 55 次 iPhone WebKit 模擬。",
+    "limitations": "真人登入、真實 Google Drive 備份還原、外部 AI 服務、校內網路、實體手機與多人負載仍待補測。自動測試採合成資料。 下課後先備份，使用原版別的軟體更新，保留原網址、帳號與教學資料。",
+    "realWorldAcceptance": false
+  },
+  "update": {
+    "prior": "1.0.103",
+    "current": "1.0.104",
+    "signature": true,
+    "downloadAndDigest": true,
+    "cache": true,
+    "noReoffer": true
+  },
+  "downloadCount": 18,
+  "downloadVerification": "anonymous HTTPS / bytes / SHA-256",
+  "assets": [
+    {
+      "file": "MyPad-NTPC-IT-Deployment-1.0.104.docs.1.zip",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-NTPC-IT-Deployment-1.0.104.docs.1.zip",
+      "sha256": "e208df85c505ccd9777f84c18cd61f7bcdc96964b15840b6e2b64ba5cfbb10bb",
+      "bytes": 171050434,
+      "downloaded": "2026-12-31T08:31:28.015Z"
+    },
+    {
+      "file": "MyPad-Standalone-Offline-v1.0.104.zip",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Offline-v1.0.104.zip",
+      "sha256": "2d4658188ac3088ea0697835056dd7a3aeb3550ca4e77d5974550ca58f515fb7",
+      "bytes": 198808163,
+      "downloaded": "2026-12-31T08:31:31.784Z"
+    },
+    {
+      "file": "MyPad-Standalone-Guide-1.0.104.docs.1.zip",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Guide-1.0.104.docs.1.zip",
+      "sha256": "e278a4890e2d8e02e94cb29284701a12e7a25a86d25eaaef8053cb98f1ce4ec3",
+      "bytes": 29163374,
+      "downloaded": "2026-12-31T08:31:37.309Z"
+    },
+    {
+      "file": "MyPad-Install-Slides-Forest-1.0.104.zip",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Install-Slides-Forest-1.0.104.zip",
+      "sha256": "329f2582be61070ea8ffd859c2f37f8cb0f655733cdb3c41e3ef61dd2ddab8d7",
+      "bytes": 27013126,
+      "downloaded": "2026-12-31T08:31:41.762Z"
+    },
+    {
+      "file": "MyPad-Standalone-Setup-1.0.104-x64.exe",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Setup-1.0.104-x64.exe",
+      "sha256": "9b2976b27749a7f79970130a8eebb0071d27c0729f5033afd35db0b3a41b7a38",
+      "bytes": 149865137,
+      "downloaded": "2026-12-31T08:31:44.741Z"
+    },
+    {
+      "file": "MyPad-Install-Slides-Blue-1.0.104.zip",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Install-Slides-Blue-1.0.104.zip",
+      "sha256": "9923c902f75cda723eec3ba8afe8efb5a3d83450329969af474e851f3c371340",
+      "bytes": 27012988,
+      "downloaded": "2026-12-31T08:31:45.719Z"
+    },
+    {
+      "file": "MyPad-NTPC-Workshop-v1.0.104-docs-r1.zip",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-NTPC-Workshop-v1.0.104-docs-r1.zip",
+      "sha256": "b19858c31165e90ce5dcf85eeb29b4e60e57c6b8d9d6f84854816bd1656c323e",
+      "bytes": 14031175,
+      "downloaded": "2026-12-31T08:31:47.927Z"
+    },
+    {
+      "file": "blue.html",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/blue.html",
+      "sha256": "52f1e6616e94c063d89acade5c2b108692bf06dfd8a89cb7dda36b38c267d228",
+      "bytes": 9883743,
+      "downloaded": "2026-12-31T08:31:48.130Z"
+    },
+    {
+      "file": "MyPad-Teacher-Workshop.pptx",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Teacher-Workshop.pptx",
+      "sha256": "4bcb655a30c9335af3f7bf8edba4c06e6c94fcbde6a4d561dd6a3623ad1e2123",
+      "bytes": 1088722,
+      "downloaded": "2026-12-31T08:31:49.023Z"
+    },
+    {
+      "file": "MyPad-AI-Lesson.html",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-AI-Lesson.html",
+      "sha256": "06223ead016a5144d968bdc3ceda0cb73aa6680c65b40f2e537c775b53ad8c41",
+      "bytes": 570020,
+      "downloaded": "2026-12-31T08:31:49.718Z"
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/SHA256SUMS.txt",
+      "sha256": "6f03cc50093abb36009f2b86169143396d16e1f870e070ab7bf4b4a7e7af6ee5",
+      "bytes": 1721,
+      "downloaded": "2026-12-31T08:31:50.218Z"
+    },
+    {
+      "file": "MyPad-Update.json",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Update.json",
+      "sha256": "a22cfc37b1ba4b88b2bd345cb1e924a6c906f592f6611c3a65002a0260169a55",
+      "bytes": 470,
+      "downloaded": "2026-12-31T08:31:50.291Z"
+    },
+    {
+      "file": "forest.html",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/forest.html",
+      "sha256": "82c7749ead15a23dc45b486fb6aca69c3aeead1fe521ed40f68360bfd12e3230",
+      "bytes": 9883743,
+      "downloaded": "2026-12-31T08:31:50.499Z"
+    },
+    {
+      "file": "MyPad-NTPC-IT-Deployment-1.0.104.docs.1.sha256.txt",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-NTPC-IT-Deployment-1.0.104.docs.1.sha256.txt",
+      "sha256": "7b0ce011b965cc3a5c4a263f03ae0f3f756a0a19755632f9b265800a34d570e2",
+      "bytes": 110,
+      "downloaded": "2026-12-31T08:31:50.786Z"
+    },
+    {
+      "file": "MyPad-Standalone-Guide-1.0.104.docs.1.sha256.txt",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Guide-1.0.104.docs.1.sha256.txt",
+      "sha256": "0d5a456ee603add35941152880e40089b1bcfd8be32297b6031ce9dc46c24715",
+      "bytes": 108,
+      "downloaded": "2026-12-31T08:31:50.998Z"
+    },
+    {
+      "file": "MyPad-NTPC-Workshop-v1.0.104-docs-r1.zip.sha256",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-NTPC-Workshop-v1.0.104-docs-r1.zip.sha256",
+      "sha256": "bbc2680abd883a83c2806d3310070c11eb4cfe2f90458ded3c9d178b5703e0bf",
+      "bytes": 107,
+      "downloaded": "2026-12-31T08:31:51.270Z"
+    },
+    {
+      "file": "MyPad-Teacher-Workshop.pptx.sha256",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Teacher-Workshop.pptx.sha256",
+      "sha256": "8d183b53c368bee8217a1afcb0cca4eb2895e00f837bba94b095c642688baa8a",
+      "bytes": 94,
+      "downloaded": "2026-12-31T08:31:51.743Z"
+    },
+    {
+      "file": "MyPad-Standalone-Offline-v1.0.104.zip.sha256",
+      "tag": "v1.0.104",
+      "url": "https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Offline-v1.0.104.zip.sha256",
+      "sha256": "91463d335db7dc269a76bd782462867e9a18046f7e041cf2fa39194889527e8f",
+      "bytes": 104,
+      "downloaded": "2026-12-31T08:31:51.884Z"
+    }
+  ],
+  "productionClassroomChanged": false
+}
