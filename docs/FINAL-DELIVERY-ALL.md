@@ -1,5 +1,15 @@
 # MyPad 四版本最終交付清單
 
+## MyPad 新北專用版 v1.0.105
+
+[安裝檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.105/MyPad-Standalone-Setup-1.0.105-x64.exe) · [完整離線部署包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.105/MyPad-Standalone-Offline-v1.0.105.zip) · [校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.105/MyPad-Standalone-Offline-v1.0.105.zip.sha256)
+
+教師可在「課堂教學」追蹤進度、設定作品公開時機、分組討論、切換教學階段、退回重交、同步倒數及收集離堂回饋。
+
+下課後先備份，使用原版別的軟體更新，保留原網址、帳號與教學資料。
+
+## 歷次交付
+
 ## MyPad 新北專用版 v1.0.104
 
 [安裝檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Setup-1.0.104-x64.exe) · [完整離線部署包](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Offline-v1.0.104.zip) · [校驗檔](https://github.com/coollinyoung/mypad-standalone/releases/download/v1.0.104/MyPad-Standalone-Offline-v1.0.104.zip.sha256)
